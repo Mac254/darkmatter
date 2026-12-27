@@ -1,4 +1,9 @@
-# Darkmatter
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
+    <img src="assets/logo-light.svg" alt="DarkMatter IDE" width="420">
+  </picture>
+</h1>
 
 A complete code editor built on Neovim. It has familiar shortcuts, menus you can click, an extension manager, themes, debugging, tests and Git. It runs in a terminal or in its own window.
 
