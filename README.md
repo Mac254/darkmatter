@@ -59,3 +59,7 @@ Press `Space` and wait to see everything else.
 ## Credits
 
 Built on [Neovim](https://neovim.io), [LazyVim](https://www.lazyvim.org) and [lazy.nvim](https://lazy.folke.io), with plugins from many authors.
+
+## Licence
+
+[MIT](LICENSE). Plugins keep their own licences.
