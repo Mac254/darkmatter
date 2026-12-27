@@ -200,6 +200,13 @@ test("dividers are found between panels", function()
   equal(find(boxes, 32, 50, 32), nil)
 end)
 
+test("line authors are shown until hidden", function()
+  local authors = require("darkmatter.authors")
+  equal(authors.enabled(), true)
+  state.set("line_authors", false)
+  equal(authors.enabled(), false)
+end)
+
 test("a dragged panel goes to the nearest side", function()
   local side_at = require("darkmatter.panels").side_at
   equal(side_at(0.05, 0.5), "left")

@@ -69,6 +69,15 @@ return {
   },
   { "akinsho/bufferline.nvim", enabled = false },
   {
+    "lewis6991/gitsigns.nvim",
+    opts = function(_, opts)
+      opts.current_line_blame = require("darkmatter.authors").enabled()
+      opts.current_line_blame_opts = { delay = 300, virt_text_pos = "eol" }
+      opts.current_line_blame_formatter = "    <author>, <author_time:%R> · <summary>"
+      opts.current_line_blame_formatter_nc = "    Not committed yet"
+    end,
+  },
+  {
     "folke/noice.nvim",
     opts = { presets = { lsp_doc_border = true } },
   },

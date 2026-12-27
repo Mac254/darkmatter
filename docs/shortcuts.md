@@ -56,6 +56,18 @@ The terminal and Claude panels have three buttons at the top right:
 | Find in file | `Ctrl+F` | `/` |
 | Search workspace | `Ctrl+Shift+F` | `Space` `/` |
 
+## Line authors
+
+The end of the current line shows who last changed it, when, and why.
+
+| Action | Shortcut |
+| --- | --- |
+| Full details for this line | `Space` `g` `h` `b` |
+| Authors of the whole file | `Space` `g` `h` `Shift+B` |
+| Show or hide the label | `Space` `g` `h` `a` |
+
+These are in the **Git** menu too. They need a file saved in a Git repository.
+
 ## Claude
 
 These need the Claude Code extension and the [Claude Code](https://claude.com/claude-code) app.

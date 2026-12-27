@@ -24,6 +24,12 @@ local function code(name)
   end
 end
 
+local function authors(name)
+  return function()
+    require("darkmatter.authors")[name]()
+  end
+end
+
 local function extension(command, feature)
   return function()
     if vim.fn.exists(":" .. command:match("^%w+")) == 2 then
@@ -98,6 +104,9 @@ M.items = {
       { "Changes", cmd("Neotree focus git_status"), "Ctrl+Shift+G" },
       { "Compare Changes", extension("DiffviewOpen", "Diff viewer"), "Space g v" },
       { "File History", extension("DiffviewFileHistory %", "Diff viewer"), "Space g h f" },
+      { "Who Wrote This Line", authors("line"), "Space g h b" },
+      { "Authors of This File", authors("file"), "Space g h B" },
+      { "Show or Hide Line Authors", authors("toggle"), "Space g h a" },
       { "Branches", pick("git_branches") },
       { "Commit Log", pick("git_log"), "Space g l" },
     },
