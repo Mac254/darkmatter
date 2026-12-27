@@ -1,5 +1,7 @@
 # Keyboard shortcuts
 
+See also [every menu action](menus.md).
+
 Some terminals do not send `Ctrl+Shift` combinations. Use the `Space` version there, or use the window mode.
 
 ## General
@@ -55,6 +57,27 @@ The terminal and Claude panels have three buttons at the top right:
 | Quick fix | `Ctrl+.` | `Space` `c` `a` |
 | Find in file | `Ctrl+F` | `/` |
 | Search workspace | `Ctrl+Shift+F` | `Space` `/` |
+
+## Problems
+
+| Action | Shortcut |
+| --- | --- |
+| Next or previous problem | `F8`, `Shift+F8` |
+| Quick fix | `Ctrl+.` |
+| List all problems | `Ctrl+Shift+M` |
+
+## Git
+
+| Action | Shortcut |
+| --- | --- |
+| Compare | `Space` `g` `v` |
+| Close the comparison | `Space` `g` `Shift+V` |
+| Next or previous change | `F7`, `Shift+F7` |
+| Stage or undo this change | `Space` `g` `h` `s`, `Space` `g` `h` `r` |
+| Commit | `Space` `g` `c` |
+| Push, pull | `Space` `g` `p`, `Space` `g` `Shift+P` |
+| New branch | `Space` `g` `n` |
+| File history | `Space` `g` `h` `f` |
 
 ## Line authors
 

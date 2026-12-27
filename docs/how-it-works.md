@@ -1,0 +1,91 @@
+# How Darkmatter works
+
+For anyone changing the code. It explains each part and why it is built that way.
+
+## The layers
+
+1. **Neovim** edits text and talks to language servers.
+2. **LazyVim** and its plugins supply completion, search, Git marks and more. Versions are fixed in `lazy-lock.json`.
+3. **`lua/plugins`** changes the settings of those plugins.
+4. **`lua/darkmatter`** is the code written here: menus, panels, suggestions, projects and the rest.
+5. **The Darkmatter window** is Neovide with one patch that draws a background image. Kitty also works, and so does any terminal without images.
+
+`bin/darkmatter` starts it with `NVIM_APPNAME=darkmatter`, so it never touches another Neovim setup.
+
+## Where things are kept
+
+| Path | Holds |
+| --- | --- |
+| `~/.config/darkmatter` | This repository |
+| `~/.config/darkmatter/lua/user` | Your settings, never changed by updates |
+| `~/.local/share/darkmatter/settings.json` | Theme, panel sizes and other choices |
+| `~/.local/share/darkmatter/projects.json` | Recent projects |
+| `~/.local/share/darkmatter/extensions.json` | Installed extensions |
+
+## The modules in `lua/darkmatter`
+
+| Module | Does |
+| --- | --- |
+| `init` | Starts everything and holds the `:Darkmatter` commands |
+| `state` | Reads and writes the files above |
+| `menus`, `toolbar`, `tabs` | The top bar, its menus and the file tabs |
+| `tips` | The boxes shown when the mouse rests on something |
+| `panels`, `panel_buttons` | Resizing, moving, hiding and closing panels |
+| `typing` | Sends keys to the terminal when a terminal panel is in normal mode |
+| `usage` | Counts how the project uses names, and ranks suggestions |
+| `problems` | Error colours, jumping and finding the problem under the mouse |
+| `git` | Compare, commit, push, pull, branches and stashes |
+| `authors` | Who wrote the current line |
+| `reading` | Markdown view |
+| `code` | Definitions, usages and peeking |
+| `projects`, `background`, `catalog`, `claude`, `health` | Projects, wallpapers, extension list, Claude and health check |
+
+## Suggestions
+
+`usage/init.lua` runs `rg` over the project and pipes the lines into `usage/tokens.awk`. Both are separate processes, so typing never waits for them. The script returns four counts:
+
+- **words**: how often each name appears
+- **members**: how often a name comes after a dot
+- **follows**: how often one name comes straight after another
+- **third**: the same for three names in a row
+
+It also returns the lines that appear more than once. The result is read in small steps to keep the editor responsive. Ignored files, very large files, and formats such as JSON, Markdown and SVG are skipped. Your home folder is never indexed.
+
+`rank` then adds a score to each suggestion from the language server. It uses the logarithm of each count, so a name used 200 times does not bury everything else. The weights are in `M.weights`.
+
+They were chosen by hiding real names in three files of a TypeScript project, asking for suggestions after one letter or a dot, and checking where the right name came. Three other files gave this result:
+
+| Right name is | Before | After |
+| --- | --- | --- |
+| First | 71 of 184 | 113 of 184 |
+| In the first three | 147 of 184 | 152 of 184 |
+| In the first five | 152 of 184 | 160 of 184 |
+
+The project index included those files, so expect a little less on brand new code.
+
+When the language server has no answer, `usage/source.lua` offers names from the project.
+
+## Choices worth knowing
+
+- **Menus are drawn here**, because Neovim's own pop-up menus cannot show descriptions.
+- **`winrestview` is wrapped** in `code.lua`. Neovim 0.12 adds a blank row to whichever window is active when it draws the usages line, which shifted open pop-ups.
+- **Pull uses `--ff-only`**, so it never creates a merge.
+- **Git runs without a terminal**, so a missing password fails with a message. It cannot freeze the editor.
+- **Panels have their own side** in `vim.w.darkmatter_side`, because the Claude plugin always reopens on the right.
+- **Neovide is patched, not replaced.** The patch is small, so moving to a new version stays easy.
+
+## What was built, in order
+
+1. The base: extensions, themes, toolbar, keyboard shortcuts, ESLint and Prettier, and Claude
+2. Projects with history, wallpapers, definitions and usages
+3. The Darkmatter window, its icon and logo
+4. Resizable and movable panels with hide, fill and close buttons
+5. Line authors
+6. Suggestions ranked by project use
+7. Error highlighting, Git and compare tools, hover tips, terminal typing and Markdown view
+
+## Limits
+
+- VS Code extensions do not work.
+- `↓` counts do not update until you pull or fetch.
+- The first suggestions after opening a project wait for the language server.

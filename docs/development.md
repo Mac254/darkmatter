@@ -1,5 +1,7 @@
 # Development
 
+Read [how it works](how-it-works.md) first.
+
 ## Layout
 
 | Path | Purpose |
@@ -22,6 +24,12 @@ scripts/check.sh
 ```
 
 This checks formatting, shell scripts and the test suite. The same script runs on every push.
+
+After changing a menu, update its guide:
+
+```bash
+UPDATE_DOCS=1 scripts/check.sh
+```
 
 ## Update the Darkmatter window
 

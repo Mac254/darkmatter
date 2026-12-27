@@ -33,11 +33,11 @@ darkmatter --last
 
 | Area | Included |
 | --- | --- |
-| Code | Completion, diagnostics, go to definition, rename, quick fixes, format on save |
+| Code | Completion ranked by how your project uses names, highlighted errors, go to definition, rename, quick fixes, format on save |
 | Projects | Recent projects on the start screen, and each one reopens with the files you left open |
 | Files | Explorer, tabs, quick open, workspace search and replace, sessions |
 | Run | Debugger, test runner, task runner, terminal |
-| Git | Changes in the gutter, source control view, side-by-side diffs, file history |
+| Git | Compare with a commit, branch, file or the clipboard, commit, push, pull, history and line authors |
 | Claude | Chat beside your code, share a selection, review each change before it lands |
 | Look | 18 themes with live preview, light and dark |
 | Extensions | More than 40, from languages to databases and AI |
@@ -58,10 +58,13 @@ Press `Space` and wait to see everything else.
 ## Guides
 
 - [Install and update](docs/install.md)
+- [Using Darkmatter](docs/guide.md)
+- [Every menu action](docs/menus.md)
 - [Keyboard shortcuts](docs/shortcuts.md)
 - [Extensions](docs/extensions.md)
 - [Themes](docs/themes.md)
 - [Settings](docs/settings.md)
+- [How it works](docs/how-it-works.md)
 - [Development](docs/development.md)
 
 ## Credits
