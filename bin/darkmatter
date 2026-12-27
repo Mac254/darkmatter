@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+export NVIM_APPNAME=darkmatter
+
+usage() {
+  printf '%s\n' \
+    'Usage: darkmatter [options] [file or folder ...]' \
+    '' \
+    '  --gui       open in a Neovide window' \
+    '  --last      reopen the last project' \
+    '  --update    download the latest version and plugins' \
+    '  --health    check the installation' \
+    '  --version   show version information' \
+    '  --help      show this help' \
+    '' \
+    'Other options are passed to Neovim.'
+}
+
+if ! command -v node >/dev/null 2>&1; then
+  node_versions="${NVM_DIR:-$HOME/.nvm}/versions/node"
+  if [ -d "$node_versions" ]; then
+    newest="$(find "$node_versions" -mindepth 1 -maxdepth 1 -name 'v*' | sort -V | tail -n 1)"
+    if [ -n "$newest" ]; then
+      export PATH="$newest/bin:$PATH"
+    fi
+  fi
+fi
+
+if ! command -v nvim >/dev/null 2>&1; then
+  echo 'Darkmatter needs Neovim 0.11.2 or newer: https://neovim.io' >&2
+  exit 1
+fi
+
+case "${1:-}" in
+  --help)
+    usage
+    ;;
+  --gui)
+    shift
+    background="${XDG_DATA_HOME:-$HOME/.local/share}/darkmatter/background"
+    if [ -f "$background" ] && command -v kitty >/dev/null 2>&1; then
+      { read -r image && read -r dim && read -r color && read -r folder; } <"$background"
+      if [ -n "$folder" ] && [ -d "$folder" ]; then
+        picked="$(find "$folder" -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) | sort -R | head -n 1 || true)"
+        image="${picked:-$image}"
+      fi
+      if [ -f "$image" ]; then
+        export DARKMATTER_WINDOW=kitty
+        exec kitty --class darkmatter --title Darkmatter \
+          -o "background_image=$image" -o background_image_layout=cscaled \
+          -o "background_tint=$dim" -o "background=$color" -o background_opacity=1 \
+          -o allow_remote_control=yes -o confirm_os_window_close=0 \
+          nvim "$@"
+      fi
+    fi
+    if ! command -v neovide >/dev/null 2>&1; then
+      echo 'The window mode needs Neovide: https://neovide.dev' >&2
+      exit 1
+    fi
+    files=()
+    options=()
+    for argument in "$@"; do
+      case "$argument" in
+        -* | +*) options+=("$argument") ;;
+        *) files+=("$argument") ;;
+      esac
+    done
+    exec neovide --no-tabs --wayland_app_id darkmatter --x11-wm-class darkmatter \
+      ${files[@]+"${files[@]}"} -- ${options[@]+"${options[@]}"}
+    ;;
+  --last)
+    exec nvim '+Darkmatter last'
+    ;;
+  --update)
+    exec nvim '+Darkmatter update'
+    ;;
+  --health)
+    exec nvim '+checkhealth darkmatter'
+    ;;
+  --version)
+    nvim --headless "+lua io.stdout:write(require('darkmatter').name .. ' ' .. require('darkmatter').version .. '\n')" +qa
+    nvim --version | head -n 1
+    ;;
+  *)
+    exec nvim "$@"
+    ;;
+esac

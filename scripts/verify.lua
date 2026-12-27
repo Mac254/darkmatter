@@ -11,7 +11,7 @@ if #missing > 0 then
   vim.cmd("cquit 1")
 end
 
-local failed = require("lovince.tools").install(240000)
+local failed = require("darkmatter.tools").install(240000)
 
 if #failed > 0 then
   io.stdout:write("\nThese tools will be retried later: " .. table.concat(failed, ", ") .. "\n")

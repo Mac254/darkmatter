@@ -1,5 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Lovince IDE">
-  <rect x="8" y="8" width="112" height="112" rx="26" fill="#1f1f24"/>
-  <path d="M42 34v54h34" fill="none" stroke="#dfdfe0" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M70 40l18 18-18 18" fill="none" stroke="#409cff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
