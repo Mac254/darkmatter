@@ -200,6 +200,16 @@ test("dividers are found between panels", function()
   equal(find(boxes, 32, 50, 32), nil)
 end)
 
+test("a dragged panel goes to the nearest side", function()
+  local side_at = require("darkmatter.panels").side_at
+  equal(side_at(0.05, 0.5), "left")
+  equal(side_at(0.95, 0.5), "right")
+  equal(side_at(0.5, 0.95), "bottom")
+  equal(side_at(0.5, 0.02), "top")
+  equal(side_at(0.5, 0.5), nil)
+  equal(side_at(0.2, 0.9), "bottom")
+end)
+
 test("the claude panel is recognised by its command", function()
   local is_claude = require("darkmatter.panel_buttons").is_claude
   local buffer = vim.api.nvim_create_buf(false, true)

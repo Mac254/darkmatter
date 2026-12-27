@@ -86,6 +86,7 @@ M.items = {
       { "Outline", extension("Outline", "Symbol outline"), "Space c s" },
       { "Problems", cmd("Trouble diagnostics toggle"), "Ctrl+Shift+M" },
       { "Notifications", pick("notifications"), "Space n" },
+      { "Reset Layout", darkmatter("layout") },
       { "Themes", darkmatter("themes"), "Space i t" },
       { "Background Image", darkmatter("background"), "Space i b" },
       { "Extensions", darkmatter("extensions"), "Ctrl+Shift+X" },

@@ -12,6 +12,10 @@ function M.settings()
   require("darkmatter.user").pick()
 end
 
+function M.layout()
+  require("darkmatter.panels").reset_layout()
+end
+
 function M.update()
   require("darkmatter.maintenance").update()
 end
@@ -60,6 +64,7 @@ M.commands = {
   themes = M.themes,
   background = M.background,
   settings = M.settings,
+  layout = M.layout,
   update = M.update,
   health = M.health,
   menu = M.menu,

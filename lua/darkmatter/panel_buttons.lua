@@ -2,10 +2,7 @@ local M = {}
 
 local header = "%{%v:lua.require'darkmatter.panel_buttons'.render()%}"
 
-local function panel_kind(window)
-  local position = (vim.w[window].snacks_win or {}).position
-  return ({ bottom = "terminal", right = "side" })[position]
-end
+local titles = { explorer = "Explorer", terminal = "Terminal", claude = "Claude" }
 
 local function instance(buffer)
   return vim.iter(Snacks.terminal.list()):find(function(terminal)
@@ -36,14 +33,22 @@ end
 function M.render()
   local window = vim.api.nvim_get_current_win()
   local buffer = vim.api.nvim_get_current_buf()
-  local title = M.is_claude(buffer) and "Claude" or "Terminal"
+  local kind = require("darkmatter.panels").kind_of(window) or (M.is_claude(buffer) and "claude" or "terminal")
   local zoomed = vim.w[window].darkmatter_zoom ~= nil
   local function button(action, label)
     return ("%%%d@v:lua.DarkmatterPanel%s@ %s %%X"):format(window, action, label)
   end
+  if kind == "explorer" then
+    return table.concat({
+      "%#DarkmatterTabActive# ⠿ ",
+      titles[kind],
+      "%#DarkmatterTab#%=",
+      button("Minimize", "×"),
+    })
+  end
   return table.concat({
-    "%#DarkmatterTabActive# ",
-    title,
+    zoomed and "%#DarkmatterTabActive# " or "%#DarkmatterTabActive# ⠿ ",
+    titles[kind],
     "%#DarkmatterTab#%=",
     button("Minimize", "−"),
     button("Maximize", zoomed and "❐" or "□"),
@@ -124,8 +129,8 @@ end
 
 local function attach()
   for _, window in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
-    local terminal = vim.bo[vim.api.nvim_win_get_buf(window)].buftype == "terminal"
-    if terminal and panel_kind(window) and vim.wo[window].winbar ~= header then
+    local docked = vim.api.nvim_win_get_config(window).relative == ""
+    if docked and require("darkmatter.panels").kind_of(window) and vim.wo[window].winbar ~= header then
       vim.wo[window][0].winbar = header
     end
   end

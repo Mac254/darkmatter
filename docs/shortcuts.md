@@ -32,6 +32,8 @@ Some terminals do not send `Ctrl+Shift` combinations. Use the `Space` version th
 
 Drag the line between two sections to resize them. The line lights up when the mouse is on it. Double-click it to go back to the normal size. The explorer, terminal and Claude panel keep the size you choose.
 
+Move the explorer, terminal or Claude panel by dragging its header. Drop it near the left, right, top or bottom, where a coloured area shows its new place. Dropping it in the middle leaves it where it was. **View › Reset Layout** puts everything back.
+
 The terminal and Claude panels have three buttons at the top right:
 
 | Button | What it does |
