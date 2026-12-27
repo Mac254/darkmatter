@@ -32,6 +32,14 @@ Some terminals do not send `Ctrl+Shift` combinations. Use the `Space` version th
 
 Drag the line between two sections to resize them. The line lights up when the mouse is on it. Double-click it to go back to the normal size. The explorer, terminal and Claude panel keep the size you choose.
 
+The terminal and Claude panels have three buttons at the top right:
+
+| Button | What it does |
+| --- | --- |
+| `−` | Hide the panel. It keeps running, so open it again with its shortcut |
+| `□` | Fill the window. Click `❐` to go back |
+| `×` | Close it for good. It asks first if something is still running |
+
 ## Code
 
 | Action | Shortcut | Alternative |

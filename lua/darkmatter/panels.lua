@@ -71,6 +71,15 @@ local function under_mouse()
   return M.find(boxes, mouse.screenrow - 1, mouse.screencol - 1, status_row())
 end
 
+local function without_divider(value)
+  return table.concat(
+    vim.tbl_filter(function(part)
+      return part ~= "" and part ~= highlight
+    end, vim.split(value, ",")),
+    ","
+  )
+end
+
 local function clear()
   for window, original in pairs(lit) do
     if vim.api.nvim_win_is_valid(window) then
@@ -78,6 +87,12 @@ local function clear()
     end
   end
   lit = {}
+  for _, window in ipairs(docked_windows()) do
+    local value = vim.wo[window].winhighlight
+    if value:find(highlight, 1, true) then
+      vim.wo[window][0].winhighlight = without_divider(value)
+    end
+  end
 end
 
 local function light(divider)
@@ -89,7 +104,7 @@ local function light(divider)
   end
   clear()
   for _, window in ipairs(wanted) do
-    local original = vim.wo[window].winhighlight
+    local original = without_divider(vim.wo[window].winhighlight)
     local parts = vim.tbl_filter(function(part)
       return part ~= "" and not vim.startswith(part, "WinSeparator:")
     end, vim.split(original, ","))
@@ -170,6 +185,10 @@ local function reset(divider)
   else
     vim.cmd((divider.direction == "vertical" and "horizontal" or "vertical") .. " wincmd =")
   end
+end
+
+function M.swallow_release()
+  drag = { sizes = {}, swallow = true }
 end
 
 local function finish()

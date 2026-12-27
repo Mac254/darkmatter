@@ -200,6 +200,20 @@ test("dividers are found between panels", function()
   equal(find(boxes, 32, 50, 32), nil)
 end)
 
+test("the claude panel is recognised by its command", function()
+  local is_claude = require("darkmatter.panel_buttons").is_claude
+  local buffer = vim.api.nvim_create_buf(false, true)
+  for name, expected in pairs({
+    ["term://~/code//12:/home/me/.local/bin/claude"] = true,
+    ["term://~/code//12:claude --continue"] = true,
+    ["term://~/claude//12:/usr/bin/zsh"] = false,
+  }) do
+    vim.api.nvim_buf_set_name(buffer, name)
+    equal(is_claude(buffer), expected)
+  end
+  vim.api.nvim_buf_delete(buffer, { force = true })
+end)
+
 test("user templates are valid Lua", function()
   for _, file in ipairs(require("darkmatter.user").files) do
     local path = vim.fn.stdpath("config") .. "/templates/" .. file.path:gsub("^lua/", "")

@@ -1,0 +1,164 @@
+local M = {}
+
+local header = "%{%v:lua.require'darkmatter.panel_buttons'.render()%}"
+
+local function panel_kind(window)
+  local position = (vim.w[window].snacks_win or {}).position
+  return ({ bottom = "terminal", right = "side" })[position]
+end
+
+local function instance(buffer)
+  return vim.iter(Snacks.terminal.list()):find(function(terminal)
+    return terminal.buf == buffer
+  end)
+end
+
+local function focus(window)
+  if vim.api.nvim_win_is_valid(window) then
+    vim.api.nvim_set_current_win(window)
+    vim.cmd.startinsert()
+  end
+end
+
+function M.is_claude(buffer)
+  return vim.fs.basename(vim.api.nvim_buf_get_name(buffer):match("[^:]*$")):match("^claude") ~= nil
+end
+
+function M.is_busy(buffer)
+  if M.is_claude(buffer) then
+    return true
+  end
+  local job = vim.b[buffer].terminal_job_id
+  local ok, pid = pcall(vim.fn.jobpid, job)
+  return ok and #vim.api.nvim_get_proc_children(pid) > 0
+end
+
+function M.render()
+  local window = vim.api.nvim_get_current_win()
+  local buffer = vim.api.nvim_get_current_buf()
+  local title = M.is_claude(buffer) and "Claude" or "Terminal"
+  local zoomed = vim.w[window].darkmatter_zoom ~= nil
+  local function button(action, label)
+    return ("%%%d@v:lua.DarkmatterPanel%s@ %s %%X"):format(window, action, label)
+  end
+  return table.concat({
+    "%#DarkmatterTabActive# ",
+    title,
+    "%#DarkmatterTab#%=",
+    button("Minimize", "−"),
+    button("Maximize", zoomed and "❐" or "□"),
+    button("Close", "×"),
+  })
+end
+
+local function origin_of(window)
+  return vim.w[window].darkmatter_zoom or window
+end
+
+function M.maximize(window)
+  local origin = vim.w[window].darkmatter_zoom
+  if origin then
+    vim.api.nvim_win_close(window, true)
+    return focus(origin)
+  end
+  local zoom = vim.api.nvim_open_win(vim.api.nvim_win_get_buf(window), true, {
+    relative = "editor",
+    row = 1,
+    col = 0,
+    width = vim.o.columns,
+    height = vim.o.lines - vim.o.cmdheight - 2,
+    style = "minimal",
+    border = "none",
+    zindex = 40,
+  })
+  vim.w[zoom].darkmatter_zoom = window
+  vim.wo[zoom][0].winbar = header
+  vim.wo[zoom][0].winhighlight = "NormalFloat:Normal"
+  vim.api.nvim_create_autocmd("WinClosed", {
+    pattern = tostring(window),
+    once = true,
+    callback = vim.schedule_wrap(function()
+      if vim.api.nvim_win_is_valid(zoom) then
+        vim.api.nvim_win_close(zoom, true)
+      end
+    end),
+  })
+  vim.cmd.startinsert()
+end
+
+function M.minimize(window)
+  local origin = origin_of(window)
+  local terminal = instance(vim.api.nvim_win_get_buf(window))
+  if origin ~= window then
+    vim.api.nvim_win_close(window, true)
+  end
+  if terminal then
+    terminal:hide()
+  elseif vim.api.nvim_win_is_valid(origin) then
+    vim.api.nvim_win_close(origin, true)
+  end
+end
+
+function M.close(window)
+  local buffer = vim.api.nvim_win_get_buf(window)
+  local function finish()
+    if vim.api.nvim_buf_is_valid(buffer) then
+      local ignored = vim.o.eventignore
+      vim.opt.eventignore:append("TermClose")
+      pcall(vim.api.nvim_buf_delete, buffer, { force = true })
+      vim.o.eventignore = ignored
+    end
+  end
+  if not M.is_busy(buffer) then
+    return finish()
+  end
+  local prompt = M.is_claude(buffer) and "End this Claude session?" or "A program is still running. Stop it?"
+  vim.ui.select({ "Close", "Cancel" }, { prompt = prompt }, function(choice)
+    if choice == "Close" then
+      finish()
+    else
+      focus(window)
+    end
+  end)
+end
+
+local function attach()
+  for _, window in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+    local terminal = vim.bo[vim.api.nvim_win_get_buf(window)].buftype == "terminal"
+    if terminal and panel_kind(window) and vim.wo[window].winbar ~= header then
+      vim.wo[window][0].winbar = header
+    end
+  end
+end
+
+local function resize_zoom()
+  for _, window in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+    if vim.w[window].darkmatter_zoom then
+      vim.api.nvim_win_set_config(window, {
+        width = vim.o.columns,
+        height = vim.o.lines - vim.o.cmdheight - 2,
+      })
+    end
+  end
+end
+
+function M.setup()
+  for name, action in pairs({ Minimize = M.minimize, Maximize = M.maximize, Close = M.close }) do
+    _G["DarkmatterPanel" .. name] = function(window)
+      require("darkmatter.panels").swallow_release()
+      vim.schedule(function()
+        if vim.api.nvim_win_is_valid(window) then
+          action(window)
+        end
+      end)
+    end
+  end
+  local group = vim.api.nvim_create_augroup("darkmatter_panel_buttons", { clear = true })
+  vim.api.nvim_create_autocmd({ "BufWinEnter", "TermOpen", "WinEnter" }, {
+    group = group,
+    callback = vim.schedule_wrap(attach),
+  })
+  vim.api.nvim_create_autocmd("VimResized", { group = group, callback = resize_zoom })
+end
+
+return M
