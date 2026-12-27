@@ -1,0 +1,61 @@
+# Lovince IDE
+
+A complete code editor built on Neovim. It has familiar shortcuts, menus you can click, an extension manager, themes, debugging, tests and Git. It runs in a terminal or in its own window.
+
+It keeps its own settings and plugins, so it does not change an existing Neovim setup.
+
+## Install
+
+You need Neovim 0.11.2 or newer, Git, curl, tar, ripgrep and a C compiler. Node.js is needed for web languages. [Commands for each system](docs/install.md).
+
+```bash
+git clone https://github.com/Mac254/lovince-ide.git ~/.config/lovince-ide
+~/.config/lovince-ide/install.sh
+```
+
+Then start it:
+
+```bash
+lovince
+lovince path/to/project
+lovince --gui
+```
+
+`--gui` needs [Neovide](https://neovide.dev). A [Nerd Font](https://www.nerdfonts.com) is needed for icons.
+
+## What is included
+
+| Area | Included |
+| --- | --- |
+| Code | Completion, diagnostics, go to definition, rename, quick fixes, format on save |
+| Files | Explorer, tabs, quick open, workspace search and replace, sessions |
+| Run | Debugger, test runner, task runner, terminal |
+| Git | Changes in the gutter, source control view, side-by-side diffs, file history |
+| Look | 18 themes with live preview, light and dark |
+| Extensions | More than 40, from languages to databases and AI |
+
+## First steps
+
+| Action | Shortcut |
+| --- | --- |
+| Open a file | `Ctrl+P` |
+| Command palette | `F1` |
+| All menus | `Space` `m` |
+| Extensions | `Space` `i` `x` |
+| Themes | `Space` `i` `t` |
+| Settings | `Space` `i` `s` |
+
+Press `Space` and wait to see everything else.
+
+## Guides
+
+- [Install and update](docs/install.md)
+- [Keyboard shortcuts](docs/shortcuts.md)
+- [Extensions](docs/extensions.md)
+- [Themes](docs/themes.md)
+- [Settings](docs/settings.md)
+- [Development](docs/development.md)
+
+## Credits
+
+Built on [Neovim](https://neovim.io), [LazyVim](https://www.lazyvim.org) and [lazy.nvim](https://lazy.folke.io), with plugins from many authors.
