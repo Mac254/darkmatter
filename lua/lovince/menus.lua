@@ -41,6 +41,10 @@ local function neotest(action)
   end
 end
 
+local function claude(command)
+  return require("lovince.claude").command(command)
+end
+
 M.items = {
   {
     label = "File",
@@ -126,6 +130,17 @@ M.items = {
     },
   },
   {
+    label = "Claude",
+    items = {
+      { "Open or Close Claude", claude("ClaudeCode"), "Alt+C" },
+      { "Continue Last Chat", claude("ClaudeCode --continue"), "Space a C" },
+      { "Choose a Past Chat", claude("ClaudeCode --resume"), "Space a r" },
+      { "Share This File", claude("ClaudeCodeAdd %"), "Space a b" },
+      { "Accept Change", claude("ClaudeCodeDiffAccept"), "Space a a" },
+      { "Reject Change", claude("ClaudeCodeDiffDeny"), "Space a d" },
+    },
+  },
+  {
     label = "Help",
     items = {
       { "Keyboard Shortcuts", pick("keymaps"), "Space s k" },
@@ -143,6 +158,7 @@ local context_menu = {
   { "n", "Rename Symbol", "<Cmd>lua vim.lsp.buf.rename()<CR>" },
   { "nv", "Quick Fix", "<Cmd>lua vim.lsp.buf.code_action()<CR>" },
   { "nv", "Format", "<Cmd>lua LazyVim.format({ force = true })<CR>" },
+  { "v", "Ask Claude", "<Cmd>lua require('lovince.claude').run('ClaudeCodeSend')<CR>" },
   { "v", "Cut", '"+d' },
   { "v", "Copy", '"+y' },
   { "nv", "Paste", '"+p' },

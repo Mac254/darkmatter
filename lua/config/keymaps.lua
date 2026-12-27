@@ -7,6 +7,8 @@ local function picker(name, opts)
   end
 end
 
+local claude = require("lovince.claude").command
+
 local function dap(name)
   return function()
     lovince.with_module("dap", "debugger", function(module)
@@ -69,6 +71,9 @@ map("n", "<F9>", dap("toggle_breakpoint"), { desc = "Toggle breakpoint" })
 map("n", "<F10>", dap("step_over"), { desc = "Step over" })
 map("n", "<F11>", dap("step_into"), { desc = "Step into" })
 map("n", "<S-F11>", dap("step_out"), { desc = "Step out" })
+
+map({ "n", "i", "t" }, "<A-c>", claude("ClaudeCode"), { desc = "Open or close Claude" })
+map("x", "<A-c>", claude("ClaudeCodeSend"), { desc = "Ask Claude about the selection" })
 
 map("n", "<leader>m", lovince.menu, { desc = "Menu" })
 map("n", "<leader>ix", lovince.extensions, { desc = "Extensions" })

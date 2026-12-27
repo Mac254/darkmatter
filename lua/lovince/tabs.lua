@@ -1,0 +1,173 @@
+local M = {}
+
+local expression = "%{%v:lua.require'lovince.tabs'.render()%}"
+
+local function is_editor(window)
+  return vim.api.nvim_win_get_config(window).relative == "" and vim.bo[vim.api.nvim_win_get_buf(window)].buftype == ""
+end
+
+function M.buffers(current)
+  return vim.tbl_filter(function(buffer)
+    if not vim.bo[buffer].buflisted or vim.bo[buffer].buftype ~= "" then
+      return false
+    end
+    return buffer == current or vim.bo[buffer].modified or vim.api.nvim_buf_get_name(buffer) ~= ""
+  end, vim.api.nvim_list_bufs())
+end
+
+function M.labels(buffers)
+  local count = {}
+  local names = {}
+  for _, buffer in ipairs(buffers) do
+    local path = vim.api.nvim_buf_get_name(buffer)
+    local name = path == "" and "Untitled" or vim.fn.fnamemodify(path, ":t")
+    names[buffer] = name
+    count[name] = (count[name] or 0) + 1
+  end
+  for _, buffer in ipairs(buffers) do
+    local path = vim.api.nvim_buf_get_name(buffer)
+    if path ~= "" and count[names[buffer]] > 1 then
+      names[buffer] = vim.fn.fnamemodify(path, ":h:t") .. "/" .. names[buffer]
+    end
+  end
+  return names
+end
+
+local function icon_for(name, active)
+  local ok, icons = pcall(require, "mini.icons")
+  if not ok then
+    return "", nil
+  end
+  local icon, source = icons.get("file", name)
+  local group = "LovinceTabIcon" .. source .. (active and "Active" or "")
+  if vim.fn.hlexists(group) == 0 or vim.tbl_isempty(vim.api.nvim_get_hl(0, { name = group })) then
+    vim.api.nvim_set_hl(0, group, {
+      fg = vim.api.nvim_get_hl(0, { name = source, link = false }).fg,
+      bg = vim.api.nvim_get_hl(0, { name = active and "LovinceTabActive" or "LovinceTab", link = false }).bg,
+    })
+  end
+  return icon .. " ", group
+end
+
+local function visible_range(widths, current, available)
+  local first, last = current, current
+  local used = widths[current] or 0
+  while true do
+    local grew = false
+    if widths[last + 1] and used + widths[last + 1] <= available then
+      last = last + 1
+      used = used + widths[last]
+      grew = true
+    end
+    if widths[first - 1] and used + widths[first - 1] <= available then
+      first = first - 1
+      used = used + widths[first]
+      grew = true
+    end
+    if not grew then
+      return first, last
+    end
+  end
+end
+
+function M.render()
+  local current = vim.api.nvim_get_current_buf()
+  local buffers = M.buffers(current)
+  local labels = M.labels(buffers)
+  local widths = {}
+  local position = 1
+  for index, buffer in ipairs(buffers) do
+    widths[index] = vim.api.nvim_strwidth(labels[buffer]) + 7
+    if buffer == current then
+      position = index
+    end
+  end
+
+  local available = vim.api.nvim_win_get_width(0) - 4
+  local first, last = visible_range(widths, position, available)
+  local parts = { first > 1 and "%#LovinceTab#‹ " or "" }
+  for index = first, last do
+    local buffer = buffers[index]
+    local active = buffer == current
+    local base = active and "LovinceTabActive" or "LovinceTab"
+    local icon, icon_group = icon_for(labels[buffer], active)
+    parts[#parts + 1] = ("%%#%s#%%%d@v:lua.LovinceTabClick@ %%#%s#%s%%#%s#%s %%X"):format(
+      base,
+      buffer,
+      icon_group or base,
+      icon,
+      base,
+      (labels[buffer]:gsub("%%", "%%%%"))
+    )
+    parts[#parts + 1] = ("%%%d@v:lua.LovinceTabClose@%s %%X"):format(buffer, vim.bo[buffer].modified and "●" or "×")
+  end
+  parts[#parts + 1] = last < #buffers and "%#LovinceTab# ›" or "%#LovinceTab#"
+  return table.concat(parts)
+end
+
+local function close(buffer)
+  vim.schedule(function()
+    Snacks.bufdelete(buffer)
+  end)
+end
+
+local function attach(window)
+  local current = vim.wo[window].winbar
+  local wanted = is_editor(window) and expression or ""
+  if current ~= wanted and (wanted ~= "" or current == expression) then
+    vim.api.nvim_set_option_value("winbar", wanted, { scope = "local", win = window })
+  end
+end
+
+local function colors()
+  local function get(name)
+    return vim.api.nvim_get_hl(0, { name = name, link = false })
+  end
+  for _, group in ipairs(vim.fn.getcompletion("LovinceTabIcon", "highlight")) do
+    vim.api.nvim_set_hl(0, group, {})
+  end
+  local normal, bar, muted = get("Normal"), get("StatusLine"), get("Comment")
+  local set = vim.api.nvim_set_hl
+  set(0, "LovinceToolbar", { fg = normal.fg, bg = bar.bg })
+  set(0, "LovinceToolbarTitle", { fg = muted.fg, bg = bar.bg })
+  set(0, "LovinceToolbarRun", { fg = get("DiagnosticOk").fg, bg = bar.bg })
+  set(0, "LovinceTab", { fg = muted.fg, bg = bar.bg })
+  set(0, "LovinceTabActive", { fg = normal.fg, bg = normal.bg, bold = true })
+end
+
+function M.setup()
+  _G.LovinceTabClick = function(buffer, _, button)
+    if button == "m" then
+      return close(buffer)
+    end
+    local window = vim.fn.getmousepos().winid
+    vim.schedule(function()
+      if vim.api.nvim_win_is_valid(window) and vim.api.nvim_buf_is_valid(buffer) then
+        vim.api.nvim_set_current_win(window)
+        vim.api.nvim_win_set_buf(window, buffer)
+      end
+    end)
+  end
+  _G.LovinceTabClose = close
+
+  colors()
+  local group = vim.api.nvim_create_augroup("lovince_tabs", { clear = true })
+  vim.api.nvim_create_autocmd("ColorScheme", { group = group, callback = colors })
+  vim.api.nvim_create_autocmd({ "BufWinEnter", "WinEnter", "TermOpen" }, {
+    group = group,
+    callback = function()
+      attach(vim.api.nvim_get_current_win())
+    end,
+  })
+  vim.api.nvim_create_autocmd({ "BufAdd", "BufDelete", "BufModifiedSet" }, {
+    group = group,
+    callback = vim.schedule_wrap(function()
+      vim.cmd("redrawstatus!")
+    end),
+  })
+  for _, window in ipairs(vim.api.nvim_list_wins()) do
+    attach(window)
+  end
+end
+
+return M

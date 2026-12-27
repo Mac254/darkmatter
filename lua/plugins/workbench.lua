@@ -33,7 +33,24 @@ return {
     opts = {
       close_if_last_window = true,
       popup_border_style = "rounded",
-      window = { position = "left", width = 34 },
+      window = {
+        position = "left",
+        width = 34,
+        mappings = {
+          ["<LeftRelease>"] = {
+            function(state)
+              require("lovince.explorer").release(state)
+            end,
+            desc = "open",
+          },
+          ["<2-LeftMouse>"] = {
+            function()
+              require("lovince.explorer").double_click()
+            end,
+            desc = "open",
+          },
+        },
+      },
       filesystem = {
         follow_current_file = { enabled = true },
         use_libuv_file_watcher = true,
@@ -41,17 +58,7 @@ return {
       },
     },
   },
-  {
-    "akinsho/bufferline.nvim",
-    opts = {
-      options = {
-        always_show_bufferline = true,
-        show_close_icon = false,
-        separator_style = "thin",
-        offsets = { { filetype = "neo-tree", text = "Explorer", highlight = "Directory", text_align = "left" } },
-      },
-    },
-  },
+  { "akinsho/bufferline.nvim", enabled = false },
   {
     "folke/noice.nvim",
     opts = { presets = { lsp_doc_border = true } },

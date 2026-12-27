@@ -338,8 +338,8 @@ M.items = {
     id = "claude-code",
     category = "AI",
     name = "Claude Code",
-    module = lazyvim("ai.claudecode"),
-    about = "Use the Claude Code CLI inside the editor",
+    module = own("claude"),
+    about = "Chat, share code and review changes (needs Claude Code)",
   },
   {
     id = "avante",

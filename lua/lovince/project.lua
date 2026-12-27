@@ -16,6 +16,9 @@ function M.open_argument()
         vim.api.nvim_buf_delete(buffer, { force = true })
       end
       vim.schedule(function()
+        if vim.bo.filetype ~= "snacks_dashboard" then
+          Snacks.dashboard.open({ buf = vim.api.nvim_get_current_buf(), win = vim.api.nvim_get_current_win() })
+        end
         vim.cmd("Neotree show")
       end)
     end,

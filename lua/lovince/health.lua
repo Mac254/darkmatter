@@ -13,6 +13,7 @@ local recommended = {
   { "node", "runs most web language servers" },
   { "npm", "installs web language servers" },
   { "unzip", "unpacks some language tools" },
+  { "claude", "powers the Claude Code extension" },
   { "lazygit", "adds a full Git interface" },
 }
 

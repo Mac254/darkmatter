@@ -65,7 +65,8 @@ function M.setup()
   })
 
   require("lovince.menus").setup()
-  require("lovince.menubar").setup()
+  require("lovince.toolbar").setup()
+  require("lovince.tabs").setup()
   require("lovince.extensions").setup()
 end
 

@@ -115,6 +115,27 @@ test("every menu entry is registered", function()
   end
 end)
 
+test("files with the same name show their folder", function()
+  local tabs = require("lovince.tabs")
+  local first = vim.fn.bufadd("/tmp/one/index.ts")
+  local second = vim.fn.bufadd("/tmp/two/index.ts")
+  local other = vim.fn.bufadd("/tmp/two/main.ts")
+  equal(tabs.labels({ first, second, other }), {
+    [first] = "one/index.ts",
+    [second] = "two/index.ts",
+    [other] = "main.ts",
+  })
+end)
+
+test("the toolbar and tabs render", function()
+  local toolbar = vim.api.nvim_eval_statusline(require("lovince.toolbar").render(), { use_tabline = true })
+  for _, menu in ipairs(menus.items) do
+    assert(toolbar.str:find(menu.label, 1, true), menu.label .. " missing from the toolbar")
+  end
+  local tabs = vim.api.nvim_eval_statusline(require("lovince.tabs").render(), { use_winbar = true })
+  assert(tabs.str:find("Untitled", 1, true), tabs.str)
+end)
+
 test("user templates are valid Lua", function()
   for _, file in ipairs(require("lovince.user").files) do
     local path = vim.fn.stdpath("config") .. "/templates/" .. file.path:gsub("^lua/", "")
