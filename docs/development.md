@@ -6,13 +6,13 @@
 | --- | --- |
 | `lua/config` | Startup, options and shortcuts |
 | `lua/plugins` | Changes to bundled plugins |
-| `lua/lovince` | Extensions, themes, menus, updates and health check |
-| `lua/lovince/ext` | Extensions maintained here |
-| `colors` | Lovince themes |
+| `lua/darkmatter` | Extensions, themes, menus, updates and health check |
+| `lua/darkmatter/ext` | Extensions maintained here |
+| `colors` | Darkmatter themes |
 | `templates/user` | Starting point for user settings |
 | `lazy-lock.json` | Plugin versions shipped with this release |
 
-Choices such as the theme and installed extensions live in `~/.local/share/lovince-ide`, not in the repository.
+Choices such as the theme and installed extensions live in `~/.local/share/darkmatter`, not in the repository.
 
 ## Check a change
 
@@ -24,8 +24,8 @@ This checks formatting, shell scripts and the test suite. The same script runs o
 
 ## Add an extension
 
-Add an entry to `lua/lovince/catalog.lua`. Point `module` at a LazyVim extra, or add a file to `lua/lovince/ext`.
+Add an entry to `lua/darkmatter/catalog.lua`. Point `module` at a LazyVim extra, or add a file to `lua/darkmatter/ext`.
 
 ## Update the shipped plugins
 
-Run `:Lazy sync`, run the checks, then copy `~/.local/share/lovince-ide/lazy-lock.json` over `lazy-lock.json` and commit it.
+Run `:Lazy sync`, run the checks, then copy `~/.local/share/darkmatter/lazy-lock.json` over `lazy-lock.json` and commit it.

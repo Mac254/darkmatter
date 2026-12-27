@@ -9,6 +9,8 @@ Some terminals do not send `Ctrl+Shift` combinations. Use the `Space` version th
 | Command palette | `F1` | `Ctrl+Shift+P` |
 | Menus | `Space` `m` | Click the toolbar |
 | Open a file | `Ctrl+P` | `Space` `Space` |
+| Open a project | `Alt+P` | `Space` `f` `p` |
+| Open a folder | `Space` `f` `o` | |
 | Save | `Ctrl+S` | |
 | New file | `Ctrl+N` | `Space` `f` `n` |
 | Undo, redo | `Ctrl+Z`, `Ctrl+Y` | `u`, `Ctrl+R` |
@@ -32,8 +34,11 @@ Some terminals do not send `Ctrl+Shift` combinations. Use the `Space` version th
 
 | Action | Shortcut | Alternative |
 | --- | --- | --- |
-| Go to definition | `F12` | `gd` |
-| Find references | `Shift+F12` | `gr` |
+| Go to definition | `F12` | `Ctrl` and click |
+| Peek at a definition | `Alt+F12` | `Space` `c` `p` |
+| Find usages | `Shift+F12` | `gr` |
+| Usages panel | `Space` `c` `u` | |
+| Go back, go forward | `Alt+Left`, `Alt+Right` | `Ctrl+O`, `Ctrl+I` |
 | Rename | `F2` | `Space` `c` `r` |
 | Quick fix | `Ctrl+.` | `Space` `c` `a` |
 | Find in file | `Ctrl+F` | `/` |

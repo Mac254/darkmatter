@@ -1,4 +1,4 @@
-# Lovince IDE
+# Darkmatter
 
 A complete code editor built on Neovim. It has familiar shortcuts, menus you can click, an extension manager, themes, debugging, tests and Git. It runs in a terminal or in its own window.
 
@@ -9,16 +9,17 @@ It keeps its own settings and plugins, so it does not change an existing Neovim 
 You need Neovim 0.11.2 or newer, Git, curl, tar, ripgrep and a C compiler. Node.js is needed for web languages. [Commands for each system](docs/install.md).
 
 ```bash
-git clone https://github.com/Mac254/lovince-ide.git ~/.config/lovince-ide
-~/.config/lovince-ide/install.sh
+git clone https://github.com/Mac254/darkmatter.git ~/.config/darkmatter
+~/.config/darkmatter/install.sh
 ```
 
 Then start it:
 
 ```bash
-lovince
-lovince path/to/project
-lovince --gui
+darkmatter
+darkmatter path/to/project
+darkmatter --gui
+darkmatter --last
 ```
 
 `--gui` needs [Neovide](https://neovide.dev). A [Nerd Font](https://www.nerdfonts.com) is needed for icons.
@@ -28,6 +29,7 @@ lovince --gui
 | Area | Included |
 | --- | --- |
 | Code | Completion, diagnostics, go to definition, rename, quick fixes, format on save |
+| Projects | Recent projects on the start screen, and each one reopens with the files you left open |
 | Files | Explorer, tabs, quick open, workspace search and replace, sessions |
 | Run | Debugger, test runner, task runner, terminal |
 | Git | Changes in the gutter, source control view, side-by-side diffs, file history |

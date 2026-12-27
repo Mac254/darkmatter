@@ -1,15 +1,15 @@
 # Themes
 
-Open the list with `Space` `i` `t` or `:Lovince themes`. Move through it to preview each theme, press `Enter` to keep one, or `Esc` to go back.
+Open the list with `Space` `i` `t` or `:Darkmatter themes`. Move through it to preview each theme, press `Enter` to keep one, or `Esc` to go back.
 
-Lovince Dark and Lovince Light are made for this editor. Tokyo Night, Catppuccin, VS Code, GitHub, Kanagawa, Rosé Pine, Gruvbox and Nightfox are also included.
+Darkmatter Dark and Darkmatter Light are made for this editor. Tokyo Night, Catppuccin, VS Code, GitHub, Kanagawa, Rosé Pine, Gruvbox and Nightfox are also included.
 
 ## Make your own
 
-Create a file in `~/.config/lovince-ide/colors`, for example `ocean.lua`:
+Create a file in `~/.config/darkmatter/colors`, for example `ocean.lua`:
 
 ```lua
-require("lovince.theme").load("ocean", {
+require("darkmatter.theme").load("ocean", {
   background = "dark",
   bg = "#0f1c24",
   bg_dark = "#0b151b",
@@ -32,3 +32,13 @@ require("lovince.theme").load("ocean", {
 It appears in the theme list straight away, and updates never touch it. The colours apply to the editor, explorer, menus, tabs, terminal and every bundled plugin.
 
 To set code colours separately, add a `syntax` table with any of `keyword`, `string`, `number`, `constant`, `type`, `func`, `property`, `tag` and `attribute`.
+
+## Background image
+
+Open `Space` `i` `b`, or **View › Background Image**, and choose a picture. Pictures come from `~/Pictures/Wallpapers` or `~/Pictures`, or any folder you choose.
+
+- `Space` `i` `n` moves to the next picture.
+- **New Image Each Time** picks a different one whenever you open the window.
+- **Change Dimming** sets how strongly the picture is toned down behind your code.
+
+The picture shows in the window version, `darkmatter --gui`. This needs [Kitty](https://sw.kovidgoyal.net/kitty/), because Neovide cannot show images. Menus and lists keep a solid background so they stay readable.

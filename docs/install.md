@@ -16,11 +16,11 @@ Optional: Node.js for web languages, [Neovide](https://neovide.dev) for the wind
 ## Install
 
 ```bash
-git clone https://github.com/Mac254/lovince-ide.git ~/.config/lovince-ide
-~/.config/lovince-ide/install.sh
+git clone https://github.com/Mac254/darkmatter.git ~/.config/darkmatter
+~/.config/darkmatter/install.sh
 ```
 
-If you clone somewhere else, the installer links `~/.config/lovince-ide` to that folder.
+If you clone somewhere else, the installer links `~/.config/darkmatter` to that folder.
 
 | Option | Effect |
 | --- | --- |
@@ -31,16 +31,16 @@ Language servers and other tools download with the plugins.
 
 ## Update
 
-Run `lovince --update`, or `:Lovince update` inside the editor. This installs the plugin versions tested with that release. Your settings, theme and extensions stay as they are.
+Run `darkmatter --update`, or `:Darkmatter update` inside the editor. This installs the plugin versions tested with that release. Your settings, theme and extensions stay as they are.
 
 ## Fix a problem
 
-Run `lovince --health`. It lists missing tools and what they are for.
+Run `darkmatter --health`. It lists missing tools and what they are for.
 
 ## Uninstall
 
 ```bash
-~/.config/lovince-ide/uninstall.sh
+~/.config/darkmatter/uninstall.sh
 ```
 
 Add `--purge` to also remove plugins, language tools and saved choices.

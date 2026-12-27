@@ -1,6 +1,6 @@
 # Settings
 
-Open them with `Space` `i` `s`. There are three files, all in `~/.config/lovince-ide/lua/user`:
+Open them with `Space` `i` `s`. There are three files, all in `~/.config/darkmatter/lua/user`:
 
 | File | Use it for |
 | --- | --- |
@@ -10,4 +10,4 @@ Open them with `Space` `i` `s`. There are three files, all in `~/.config/lovince
 
 They load last, so they win over the defaults. Updates never change them. Restart to apply your changes.
 
-If one of your files has an error, Lovince IDE still starts and shows the message.
+If one of your files has an error, Darkmatter still starts and shows the message.
