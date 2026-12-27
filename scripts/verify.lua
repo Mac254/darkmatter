@@ -1,0 +1,14 @@
+local missing = {}
+
+for name, plugin in pairs(require("lazy.core.config").plugins) do
+  if not plugin._.installed then
+    missing[#missing + 1] = name
+  end
+end
+
+if #missing > 0 then
+  io.stderr:write("Plugins not installed: " .. table.concat(missing, ", ") .. "\n")
+  vim.cmd("cquit 1")
+end
+
+vim.cmd("qall!")

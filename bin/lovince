@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+export NVIM_APPNAME=lovince-ide
+
+usage() {
+  printf '%s\n' \
+    'Usage: lovince [options] [file or folder ...]' \
+    '' \
+    '  --gui       open in a Neovide window' \
+    '  --update    download the latest version and plugins' \
+    '  --health    check the installation' \
+    '  --version   show version information' \
+    '  --help      show this help' \
+    '' \
+    'Other options are passed to Neovim.'
+}
+
+if ! command -v node >/dev/null 2>&1; then
+  node_versions="${NVM_DIR:-$HOME/.nvm}/versions/node"
+  if [ -d "$node_versions" ]; then
+    newest="$(find "$node_versions" -mindepth 1 -maxdepth 1 -name 'v*' | sort -V | tail -n 1)"
+    if [ -n "$newest" ]; then
+      export PATH="$newest/bin:$PATH"
+    fi
+  fi
+fi
+
+if ! command -v nvim >/dev/null 2>&1; then
+  echo 'Lovince IDE needs Neovim 0.11.2 or newer: https://neovim.io' >&2
+  exit 1
+fi
+
+case "${1:-}" in
+  --help)
+    usage
+    ;;
+  --gui)
+    shift
+    if ! command -v neovide >/dev/null 2>&1; then
+      echo 'The window mode needs Neovide: https://neovide.dev' >&2
+      exit 1
+    fi
+    exec neovide --wayland_app_id lovince-ide --x11-wm-class lovince-ide -- "$@"
+    ;;
+  --update)
+    exec nvim '+Lovince update'
+    ;;
+  --health)
+    exec nvim '+checkhealth lovince'
+    ;;
+  --version)
+    nvim --headless "+lua io.stdout:write(require('lovince').name .. ' ' .. require('lovince').version .. '\n')" +qa
+    nvim --version | head -n 1
+    ;;
+  *)
+    exec nvim "$@"
+    ;;
+esac
