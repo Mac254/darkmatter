@@ -1,0 +1,141 @@
+# Every menu action
+
+Hold the mouse over a menu or button to see the same text in Darkmatter.
+
+## File
+
+Open, save and quit.
+
+| Action | What it does | Shortcut |
+| --- | --- | --- |
+| New File | Starts an empty file. | `Ctrl+N` |
+| Open File | Finds a file by typing part of its name. | `Ctrl+P` |
+| Open Recent | Lists files you opened before. | `Space` `f` `r` |
+| Open Project | Switches to another project and its open files. | `Alt+P` |
+| Open Folder | Opens any folder as a project. | `Space` `f` `o` |
+| Save | Saves this file. | `Ctrl+S` |
+| Save All | Saves every changed file. |  |
+| Settings | Opens your own settings files. | `Space` `i` `s` |
+| Quit | Closes Darkmatter. Asks about unsaved files. | `Space` `q` `q` |
+
+## Search
+
+Find text, files and definitions.
+
+| Action | What it does | Shortcut |
+| --- | --- | --- |
+| Find in File | Searches the open file. | `Ctrl+F` |
+| Find in Workspace | Searches every file in the project. | `Ctrl+Shift+F` |
+| Find and Replace | Changes text across the project, with a preview. | `Space` `s` `r` |
+| Go to Definition | Jumps to where this name is defined. | `F12` |
+| Peek Definition | Shows the definition without leaving this file. | `Alt+F12` |
+| Find Usages | Lists every place this name is used. | `Shift+F12` |
+| Go to Symbol | Jumps to a function or variable in this file. | `Ctrl+Shift+O` |
+| Command Palette | Finds any command by name. | `F1` |
+
+## View
+
+Panels, problems, themes and reading.
+
+| Action | What it does | Shortcut |
+| --- | --- | --- |
+| Explorer | Shows or hides the project files. | `Ctrl+B` |
+| Outline | Lists the functions and headings in this file. | `Space` `c` `s` |
+| Problems | Lists the errors and warnings. | `Ctrl+Shift+M` |
+| Next Problem | Jumps to the next error and explains it. | `F8` |
+| Previous Problem | Jumps to the error before and explains it. | `Shift+F8` |
+| Markdown Reading View | Switches between formatted and plain Markdown. | `Space` `u` `m` |
+| Markdown in Browser | Shows this Markdown file as a web page. | `Space` `c` `p` |
+| Notifications | Shows earlier messages. | `Space` `n` |
+| Reset Layout | Puts every panel back in its first place. |  |
+| Themes | Changes the colours, with a live preview. | `Space` `i` `t` |
+| Background Image | Chooses a wallpaper for the window. | `Space` `i` `b` |
+| Extensions | Adds or removes languages and tools. | `Ctrl+Shift+X` |
+
+## Git
+
+Compare, commit, push and history.
+
+| Action | What it does | Shortcut |
+| --- | --- | --- |
+| Changes | Lists the files you changed. | `Ctrl+Shift+G` |
+| Compare | Compares with a commit, branch, file or the clipboard. | `Space` `g` `v` |
+| Close Comparison | Leaves the side-by-side view. | `Space` `g` `V` |
+| Next Change | Jumps to the next edited part of this file. | `F7` |
+| Previous Change | Jumps to the edited part before. | `Shift+F7` |
+| Show This Change | Shows the old text above the new text. | `Space` `g` `h` `p` |
+| Stage This Change | Adds only this part to the next commit. | `Space` `g` `h` `s` |
+| Undo This Change | Throws away your edits to this part of the file. | `Space` `g` `h` `r` |
+| Commit | Saves your changes to Git with a message. | `Space` `g` `c` |
+| Pull | Gets new commits. Stops if the branches have split. | `Space` `g` `P` |
+| Push | Sends your commits to the server. | `Space` `g` `p` |
+| Switch Branch | Lists branches and moves to the one you pick. |  |
+| New Branch | Creates a branch and moves to it. | `Space` `g` `n` |
+| Put Changes Aside | Stores all changes, new files too, for later. |  |
+| Bring Changes Back | Restores the changes you put aside last. |  |
+| File History | Shows each commit that changed this file. | `Space` `g` `h` `f` |
+| Commit Log | Lists the commits of this project. | `Space` `g` `l` |
+| Who Wrote This Line | Shows the commit and author of this line. | `Space` `g` `h` `b` |
+| Authors of This File | Shows the author beside every line. | `Space` `g` `h` `B` |
+| Show or Hide Line Authors | Turns the author label at the line end on or off. | `Space` `g` `h` `a` |
+
+## Run
+
+Tasks, tests and debugging.
+
+| Action | What it does | Shortcut |
+| --- | --- | --- |
+| Run Task | Runs a script such as a build or dev server. | `Space` `o` `o` |
+| Run Nearest Test | Runs the test at the cursor. | `Space` `t` `r` |
+| Run Test File | Runs every test in this file. | `Space` `t` `t` |
+| Start Debugging | Starts the program, or continues after a pause. | `F5` |
+| Toggle Breakpoint | Pauses the program at this line when debugging. | `F9` |
+| Stop Debugging | Ends the program being debugged. | `Shift+F5` |
+
+## Terminal
+
+Open and hide terminals.
+
+| Action | What it does | Shortcut |
+| --- | --- | --- |
+| Toggle Terminal | Shows or hides the terminal. It keeps running. | `` Ctrl+` `` |
+| New Terminal | Opens one more terminal. |  |
+| Terminal on the Right | Opens a terminal beside the code. |  |
+
+## Claude
+
+Chat, share code and review edits.
+
+| Action | What it does | Shortcut |
+| --- | --- | --- |
+| Open or Close Claude | Shows or hides Claude. It keeps running. | `Alt+C` |
+| Continue Last Chat | Opens Claude with the latest chat. | `Space` `a` `C` |
+| Choose a Past Chat | Lists earlier chats to reopen. | `Space` `a` `r` |
+| Share This File | Gives Claude the open file. | `Space` `a` `b` |
+| Accept Change | Saves the edit Claude suggests. | `Space` `a` `a` |
+| Reject Change | Refuses the edit Claude suggests. | `Space` `a` `d` |
+
+## Help
+
+Shortcuts, manual and health.
+
+| Action | What it does | Shortcut |
+| --- | --- | --- |
+| Keyboard Shortcuts | Searches every shortcut. | `Space` `s` `k` |
+| Help Pages | Searches the Neovim manual. | `Space` `s` `h` |
+| Health Check | Checks that every tool is installed. | `Space` `i` `h` |
+| Check for Updates | Looks for a newer Darkmatter. | `Space` `i` `u` |
+| About | Shows the version. |  |
+
+## Toolbar buttons
+
+| Button | What it does | Shortcut |
+| --- | --- | --- |
+| Run | Starts debugging, or continues to the next breakpoint. | `F5` |
+| Breakpoint | Pauses the program at this line when debugging. | `F9` |
+| Search | Finds text in every file of the project. | `Ctrl+Shift+F` |
+| Split | Shows the file twice, side by side. |  |
+| Terminal | Shows or hides the terminal. | `` Ctrl+` `` |
+| Claude | Shows or hides Claude. Select code first to share it. | `Alt+C` |
+| Extensions | Adds or removes languages and tools. | `Space` `i` `x` |
+| Settings | Opens your own settings files. | `Space` `i` `s` |

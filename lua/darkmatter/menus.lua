@@ -53,6 +53,30 @@ local function neotest(action)
   end
 end
 
+local function git(name)
+  return function()
+    require("darkmatter.git")[name]()
+  end
+end
+
+local function change(name)
+  return function()
+    require("darkmatter.git").change_action(name)()
+  end
+end
+
+local function step(module, name, direction)
+  return function()
+    require("darkmatter." .. module)[name](direction)()
+  end
+end
+
+local function reading(name)
+  return function()
+    require("darkmatter.reading")[name]()
+  end
+end
+
 local function claude(command)
   return require("darkmatter.claude").command(command)
 end
@@ -60,74 +84,156 @@ end
 M.items = {
   {
     label = "File",
+    about = "Open, save and quit.",
     items = {
-      { "New File", cmd("enew"), "Ctrl+N" },
-      { "Open File", pick("smart"), "Ctrl+P" },
-      { "Open Recent", pick("recent"), "Space f r" },
-      { "Open Project", darkmatter("projects"), "Alt+P" },
-      { "Open Folder", darkmatter("folder"), "Space f o" },
-      { "Save", cmd("write"), "Ctrl+S" },
-      { "Save All", cmd("wall") },
-      { "Settings", darkmatter("settings"), "Space i s" },
-      { "Quit", cmd("confirm qall"), "Space q q" },
+      { "New File", cmd("enew"), "Ctrl+N", about = "Starts an empty file." },
+      { "Open File", pick("smart"), "Ctrl+P", about = "Finds a file by typing part of its name." },
+      { "Open Recent", pick("recent"), "Space f r", about = "Lists files you opened before." },
+      { "Open Project", darkmatter("projects"), "Alt+P", about = "Switches to another project and its open files." },
+      { "Open Folder", darkmatter("folder"), "Space f o", about = "Opens any folder as a project." },
+      { "Save", cmd("write"), "Ctrl+S", about = "Saves this file." },
+      { "Save All", cmd("wall"), about = "Saves every changed file." },
+      { "Settings", darkmatter("settings"), "Space i s", about = "Opens your own settings files." },
+      { "Quit", cmd("confirm qall"), "Space q q", about = "Closes Darkmatter. Asks about unsaved files." },
     },
   },
   {
     label = "Search",
+    about = "Find text, files and definitions.",
     items = {
-      { "Find in File", pick("lines"), "Ctrl+F" },
-      { "Find in Workspace", pick("grep"), "Ctrl+Shift+F" },
-      { "Find and Replace", extension("GrugFar", "search"), "Space s r" },
-      { "Go to Definition", code("definition"), "F12" },
-      { "Peek Definition", code("peek"), "Alt+F12" },
-      { "Find Usages", code("usages"), "Shift+F12" },
-      { "Go to Symbol", pick("lsp_symbols"), "Ctrl+Shift+O" },
-      { "Command Palette", pick("commands"), "F1" },
+      { "Find in File", pick("lines"), "Ctrl+F", about = "Searches the open file." },
+      { "Find in Workspace", pick("grep"), "Ctrl+Shift+F", about = "Searches every file in the project." },
+      {
+        "Find and Replace",
+        extension("GrugFar", "search"),
+        "Space s r",
+        about = "Changes text across the project, with a preview.",
+      },
+      { "Go to Definition", code("definition"), "F12", about = "Jumps to where this name is defined." },
+      { "Peek Definition", code("peek"), "Alt+F12", about = "Shows the definition without leaving this file." },
+      { "Find Usages", code("usages"), "Shift+F12", about = "Lists every place this name is used." },
+      { "Go to Symbol", pick("lsp_symbols"), "Ctrl+Shift+O", about = "Jumps to a function or variable in this file." },
+      { "Command Palette", pick("commands"), "F1", about = "Finds any command by name." },
     },
   },
   {
     label = "View",
+    about = "Panels, problems, themes and reading.",
     items = {
-      { "Explorer", cmd("Neotree toggle"), "Ctrl+B" },
-      { "Outline", extension("Outline", "Symbol outline"), "Space c s" },
-      { "Problems", cmd("Trouble diagnostics toggle"), "Ctrl+Shift+M" },
-      { "Notifications", pick("notifications"), "Space n" },
-      { "Reset Layout", darkmatter("layout") },
-      { "Themes", darkmatter("themes"), "Space i t" },
-      { "Background Image", darkmatter("background"), "Space i b" },
-      { "Extensions", darkmatter("extensions"), "Ctrl+Shift+X" },
+      { "Explorer", cmd("Neotree toggle"), "Ctrl+B", about = "Shows or hides the project files." },
+      {
+        "Outline",
+        extension("Outline", "Symbol outline"),
+        "Space c s",
+        about = "Lists the functions and headings in this file.",
+      },
+      { "Problems", cmd("Trouble diagnostics toggle"), "Ctrl+Shift+M", about = "Lists the errors and warnings." },
+      { "Next Problem", step("problems", "jump", 1), "F8", about = "Jumps to the next error and explains it." },
+      {
+        "Previous Problem",
+        step("problems", "jump", -1),
+        "Shift+F8",
+        about = "Jumps to the error before and explains it.",
+      },
+      {
+        "Markdown Reading View",
+        reading("toggle"),
+        "Space u m",
+        about = "Switches between formatted and plain Markdown.",
+      },
+      { "Markdown in Browser", reading("preview"), "Space c p", about = "Shows this Markdown file as a web page." },
+      { "Notifications", pick("notifications"), "Space n", about = "Shows earlier messages." },
+      { "Reset Layout", darkmatter("layout"), about = "Puts every panel back in its first place." },
+      { "Themes", darkmatter("themes"), "Space i t", about = "Changes the colours, with a live preview." },
+      { "Background Image", darkmatter("background"), "Space i b", about = "Chooses a wallpaper for the window." },
+      { "Extensions", darkmatter("extensions"), "Ctrl+Shift+X", about = "Adds or removes languages and tools." },
     },
   },
   {
     label = "Git",
+    about = "Compare, commit, push and history.",
     items = {
-      { "Changes", cmd("Neotree focus git_status"), "Ctrl+Shift+G" },
-      { "Compare Changes", extension("DiffviewOpen", "Diff viewer"), "Space g v" },
-      { "File History", extension("DiffviewFileHistory %", "Diff viewer"), "Space g h f" },
-      { "Who Wrote This Line", authors("line"), "Space g h b" },
-      { "Authors of This File", authors("file"), "Space g h B" },
-      { "Show or Hide Line Authors", authors("toggle"), "Space g h a" },
-      { "Branches", pick("git_branches") },
-      { "Commit Log", pick("git_log"), "Space g l" },
+      { "Changes", cmd("Neotree focus git_status"), "Ctrl+Shift+G", about = "Lists the files you changed." },
+      { "Compare", git("compare"), "Space g v", about = "Compares with a commit, branch, file or the clipboard." },
+      { "Close Comparison", git("close_compare"), "Space g V", about = "Leaves the side-by-side view." },
+      { "Next Change", step("git", "change", "next"), "F7", about = "Jumps to the next edited part of this file." },
+      { "Previous Change", step("git", "change", "prev"), "Shift+F7", about = "Jumps to the edited part before." },
+      {
+        "Show This Change",
+        change("preview_hunk_inline"),
+        "Space g h p",
+        about = "Shows the old text above the new text.",
+      },
+      { "Stage This Change", change("stage_hunk"), "Space g h s", about = "Adds only this part to the next commit." },
+      {
+        "Undo This Change",
+        change("reset_hunk"),
+        "Space g h r",
+        about = "Throws away your edits to this part of the file.",
+      },
+      { "Commit", git("commit"), "Space g c", about = "Saves your changes to Git with a message." },
+      { "Pull", git("pull"), "Space g P", about = "Gets new commits. Stops if the branches have split." },
+      { "Push", git("push"), "Space g p", about = "Sends your commits to the server." },
+      { "Switch Branch", pick("git_branches"), about = "Lists branches and moves to the one you pick." },
+      { "New Branch", git("new_branch"), "Space g n", about = "Creates a branch and moves to it." },
+      { "Put Changes Aside", git("shelve"), about = "Stores all changes, new files too, for later." },
+      { "Bring Changes Back", git("unshelve"), about = "Restores the changes you put aside last." },
+      {
+        "File History",
+        extension("DiffviewFileHistory %", "Diff viewer"),
+        "Space g h f",
+        about = "Shows each commit that changed this file.",
+      },
+      { "Commit Log", pick("git_log"), "Space g l", about = "Lists the commits of this project." },
+      { "Who Wrote This Line", authors("line"), "Space g h b", about = "Shows the commit and author of this line." },
+      { "Authors of This File", authors("file"), "Space g h B", about = "Shows the author beside every line." },
+      {
+        "Show or Hide Line Authors",
+        authors("toggle"),
+        "Space g h a",
+        about = "Turns the author label at the line end on or off.",
+      },
     },
   },
   {
     label = "Run",
+    about = "Tasks, tests and debugging.",
     items = {
-      { "Run Task", extension("OverseerRun", "Task runner"), "Space o o" },
-      { "Run Nearest Test", neotest(function(module)
-        module.run.run()
-      end), "Space t r" },
-      { "Run Test File", neotest(function(module)
-        module.run.run(vim.fn.expand("%"))
-      end), "Space t t" },
-      { "Start Debugging", dap("continue"), "F5" },
-      { "Toggle Breakpoint", dap("toggle_breakpoint"), "F9" },
-      { "Stop Debugging", dap("terminate"), "Shift+F5" },
+      {
+        "Run Task",
+        extension("OverseerRun", "Task runner"),
+        "Space o o",
+        about = "Runs a script such as a build or dev server.",
+      },
+      {
+        "Run Nearest Test",
+        neotest(function(module)
+          module.run.run()
+        end),
+        "Space t r",
+        about = "Runs the test at the cursor.",
+      },
+      {
+        "Run Test File",
+        neotest(function(module)
+          module.run.run(vim.fn.expand("%"))
+        end),
+        "Space t t",
+        about = "Runs every test in this file.",
+      },
+      { "Start Debugging", dap("continue"), "F5", about = "Starts the program, or continues after a pause." },
+      {
+        "Toggle Breakpoint",
+        dap("toggle_breakpoint"),
+        "F9",
+        about = "Pauses the program at this line when debugging.",
+      },
+      { "Stop Debugging", dap("terminate"), "Shift+F5", about = "Ends the program being debugged." },
     },
   },
   {
     label = "Terminal",
+    about = "Open and hide terminals.",
     items = {
       {
         "Toggle Terminal",
@@ -135,40 +241,50 @@ M.items = {
           Snacks.terminal.toggle(nil, { win = { position = "bottom", height = 0.3 } })
         end,
         "Ctrl+`",
+        about = "Shows or hides the terminal. It keeps running.",
       },
       {
         "New Terminal",
         function()
           Snacks.terminal.open()
         end,
+        about = "Opens one more terminal.",
       },
       {
         "Terminal on the Right",
         function()
           Snacks.terminal.open(nil, { win = { position = "right", width = 0.4 } })
         end,
+        about = "Opens a terminal beside the code.",
       },
     },
   },
   {
     label = "Claude",
+    about = "Chat, share code and review edits.",
     items = {
-      { "Open or Close Claude", claude("ClaudeCode"), "Alt+C" },
-      { "Continue Last Chat", claude("ClaudeCode --continue"), "Space a C" },
-      { "Choose a Past Chat", claude("ClaudeCode --resume"), "Space a r" },
-      { "Share This File", claude("ClaudeCodeAdd %"), "Space a b" },
-      { "Accept Change", claude("ClaudeCodeDiffAccept"), "Space a a" },
-      { "Reject Change", claude("ClaudeCodeDiffDeny"), "Space a d" },
+      { "Open or Close Claude", claude("ClaudeCode"), "Alt+C", about = "Shows or hides Claude. It keeps running." },
+      {
+        "Continue Last Chat",
+        claude("ClaudeCode --continue"),
+        "Space a C",
+        about = "Opens Claude with the latest chat.",
+      },
+      { "Choose a Past Chat", claude("ClaudeCode --resume"), "Space a r", about = "Lists earlier chats to reopen." },
+      { "Share This File", claude("ClaudeCodeAdd %"), "Space a b", about = "Gives Claude the open file." },
+      { "Accept Change", claude("ClaudeCodeDiffAccept"), "Space a a", about = "Saves the edit Claude suggests." },
+      { "Reject Change", claude("ClaudeCodeDiffDeny"), "Space a d", about = "Refuses the edit Claude suggests." },
     },
   },
   {
     label = "Help",
+    about = "Shortcuts, manual and health.",
     items = {
-      { "Keyboard Shortcuts", pick("keymaps"), "Space s k" },
-      { "Help Pages", pick("help"), "Space s h" },
-      { "Health Check", darkmatter("health"), "Space i h" },
-      { "Check for Updates", darkmatter("update"), "Space i u" },
-      { "About", darkmatter("about") },
+      { "Keyboard Shortcuts", pick("keymaps"), "Space s k", about = "Searches every shortcut." },
+      { "Help Pages", pick("help"), "Space s h", about = "Searches the Neovim manual." },
+      { "Health Check", darkmatter("health"), "Space i h", about = "Checks that every tool is installed." },
+      { "Check for Updates", darkmatter("update"), "Space i u", about = "Looks for a newer Darkmatter." },
+      { "About", darkmatter("about"), about = "Shows the version." },
     },
   },
 }
@@ -191,8 +307,7 @@ local function escape(label)
   return (label:gsub("[\\ .|]", "\\%0"))
 end
 
-function M.run(menu_index, item_index)
-  local action = M.items[menu_index].items[item_index][2]
+local function run(action)
   vim.schedule(function()
     local ok, message = pcall(action)
     if not ok then
@@ -201,18 +316,161 @@ function M.run(menu_index, item_index)
   end)
 end
 
+local width = 58
+
+function M.lines(menu)
+  local lines = {}
+  for _, item in ipairs(menu.items) do
+    local shortcut = item[3] or ""
+    lines[#lines + 1] = " " .. item[1] .. (" "):rep(width - 2 - #item[1] - #shortcut) .. shortcut .. " "
+  end
+  return lines
+end
+
 function M.popup(menu_index)
-  vim.cmd("popup! ]Darkmatter" .. M.items[menu_index].label)
+  local menu = M.items[menu_index]
+  local count = #menu.items
+  local origin = vim.api.nvim_get_current_win()
+  local was_typing = vim.api.nvim_get_mode().mode:sub(1, 1) == "i"
+  if vim.w[origin].darkmatter_menu then
+    origin = vim.w[origin].darkmatter_menu
+  end
+  local buffer = vim.api.nvim_create_buf(false, true)
+  vim.bo[buffer].bufhidden = "wipe"
+  local column = 0
+  for _, area in ipairs(require("darkmatter.toolbar").regions) do
+    if area.title == menu.label .. " Menu" then
+      column = area.first - 1
+    end
+  end
+  local window = vim.api.nvim_open_win(buffer, true, {
+    relative = "editor",
+    row = 1,
+    col = math.max(0, math.min(column, vim.o.columns - width - 2)),
+    width = width,
+    height = math.min(count, vim.o.lines - 5),
+    style = "minimal",
+    border = "rounded",
+    zindex = 200,
+  })
+  vim.wo[window][0].scrolloff = 0
+  vim.api.nvim_buf_set_lines(buffer, 0, -1, false, M.lines(menu))
+  vim.bo[buffer].modifiable = false
+  local space = vim.api.nvim_create_namespace("darkmatter_menu")
+  for index, item in ipairs(menu.items) do
+    if item[3] then
+      vim.api.nvim_buf_set_extmark(buffer, space, index - 1, width - 1 - #item[3], {
+        end_col = width - 1,
+        hl_group = "Comment",
+      })
+    end
+  end
+
+  vim.cmd.stopinsert()
+  vim.w[window].darkmatter_menu = origin
+  vim.wo[window][0].cursorline = true
+  vim.wo[window][0].wrap = false
+  vim.wo[window][0].winhighlight = "CursorLine:PmenuSel"
+
+  local function describe()
+    local row = vim.api.nvim_win_get_cursor(window)[1]
+    vim.api.nvim_win_set_config(window, {
+      footer = { { " " .. menu.items[row].about .. " ", "DiagnosticInfo" } },
+      footer_pos = "left",
+    })
+  end
+
+  local function close(action)
+    if not vim.api.nvim_win_is_valid(window) then
+      return
+    end
+    vim.api.nvim_win_close(window, true)
+    if vim.api.nvim_win_is_valid(origin) then
+      vim.api.nvim_set_current_win(origin)
+      if was_typing and not action then
+        vim.cmd.startinsert()
+      end
+    end
+    if action then
+      run(action)
+    end
+  end
+
+  local function choose()
+    close(menu.items[vim.api.nvim_win_get_cursor(window)[1]][2])
+  end
+
+  local function point()
+    local mouse = vim.fn.getmousepos()
+    local over = mouse.winid == window and mouse.line >= 1 and mouse.line <= count
+    if over then
+      vim.api.nvim_win_set_cursor(window, { mouse.line, 0 })
+    end
+    return over, mouse.winid == window
+  end
+
+  local function move(by)
+    return function()
+      local row = vim.api.nvim_win_get_cursor(window)[1]
+      vim.api.nvim_win_set_cursor(window, { (row - 1 + by) % count + 1, 0 })
+    end
+  end
+
+  local function neighbour(by)
+    return function()
+      close()
+      M.popup((menu_index - 1 + by) % #M.items + 1)
+    end
+  end
+
+  local keys = {
+    ["<Esc>"] = close,
+    q = close,
+    ["<CR>"] = choose,
+    ["<Space>"] = choose,
+    ["<Down>"] = move(1),
+    j = move(1),
+    ["<Up>"] = move(-1),
+    k = move(-1),
+    ["<Right>"] = neighbour(1),
+    l = neighbour(1),
+    ["<Left>"] = neighbour(-1),
+    h = neighbour(-1),
+    ["<MouseMove>"] = point,
+    ["<LeftMouse>"] = function()
+      local over, within = point()
+      if over then
+        choose()
+      elseif not within then
+        close()
+      end
+    end,
+  }
+  for key, action in pairs(keys) do
+    vim.keymap.set("n", key, function()
+      action()
+    end, { buffer = buffer, nowait = true })
+  end
+  vim.api.nvim_create_autocmd("CursorMoved", { buffer = buffer, callback = describe })
+  vim.api.nvim_create_autocmd("WinLeave", {
+    buffer = buffer,
+    once = true,
+    callback = vim.schedule_wrap(function()
+      if vim.api.nvim_win_is_valid(window) then
+        vim.api.nvim_win_close(window, true)
+      end
+    end),
+  })
+  describe()
 end
 
 function M.pick()
   local entries = {}
-  for menu_index, menu in ipairs(M.items) do
-    for item_index, item in ipairs(menu.items) do
+  for _, menu in ipairs(M.items) do
+    for _, item in ipairs(menu.items) do
       entries[#entries + 1] = {
-        label = menu.label .. " › " .. item[1] .. (item[3] and "  (" .. item[3] .. ")" or ""),
-        menu = menu_index,
-        item = item_index,
+        label = menu.label .. " › " .. item[1] .. "  " .. item.about .. (item[3] and "  (" .. item[3] .. ")" or ""),
+        action = item[2],
       }
     end
   end
@@ -223,22 +481,12 @@ function M.pick()
     end,
   }, function(entry)
     if entry then
-      M.run(entry.menu, entry.item)
+      run(entry.action)
     end
   end)
 end
 
 function M.setup()
-  for menu_index, menu in ipairs(M.items) do
-    local root = "]Darkmatter" .. menu.label
-    pcall(vim.cmd, "silent! aunmenu " .. root)
-    for item_index, item in ipairs(menu.items) do
-      local shortcut = item[3] and "<Tab>" .. escape(item[3]) or ""
-      local run = ("<Cmd>lua require('darkmatter.menus').run(%d, %d)<CR>"):format(menu_index, item_index)
-      vim.cmd(("anoremenu %s.%s%s %s"):format(root, escape(item[1]), shortcut, run))
-    end
-  end
-
   pcall(vim.api.nvim_del_augroup_by_name, "nvim.popupmenu")
   vim.cmd("silent! aunmenu PopUp")
   for _, item in ipairs(context_menu) do

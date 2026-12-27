@@ -99,6 +99,12 @@ function M.setup()
   require("darkmatter.projects").setup()
   require("darkmatter.background").setup()
   require("darkmatter.code").setup()
+  require("darkmatter.usage").setup()
+  require("darkmatter.problems").setup()
+  require("darkmatter.git").setup()
+  require("darkmatter.tips").setup()
+  require("darkmatter.typing").setup()
+  require("darkmatter.reading").setup()
   require("darkmatter.extensions").setup()
 end
 

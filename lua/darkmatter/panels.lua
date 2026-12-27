@@ -108,6 +108,8 @@ local function under_mouse()
   return divider
 end
 
+M.divider_under_mouse = under_mouse
+
 local function without_divider(value)
   return table.concat(
     vim.tbl_filter(function(part)

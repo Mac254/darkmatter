@@ -26,7 +26,19 @@ function M.click()
   M.definition()
 end
 
+local function keep_popups_still()
+  local restore = vim.fn.winrestview
+  vim.fn.winrestview = function(view)
+    local only_fill = view.topfill ~= nil and view.topline == nil
+    if only_fill and vim.api.nvim_win_get_config(0).relative ~= "" then
+      return 0
+    end
+    return restore(view)
+  end
+end
+
 function M.setup()
+  keep_popups_still()
   if vim.lsp.codelens.enable then
     vim.lsp.codelens.enable(true)
   end

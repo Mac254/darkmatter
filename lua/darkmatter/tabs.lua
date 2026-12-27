@@ -2,7 +2,12 @@ local M = {}
 
 local expression = "%{%v:lua.require'darkmatter.tabs'.render()%}"
 
+M.regions = {}
+
 local function is_editor(window)
+  if vim.wo[window].diff then
+    return false
+  end
   return vim.api.nvim_win_get_config(window).relative == "" and vim.bo[vim.api.nvim_win_get_buf(window)].buftype == ""
 end
 
@@ -85,12 +90,17 @@ function M.render()
 
   local available = vim.api.nvim_win_get_width(0) - 4
   local first, last = visible_range(widths, position, available)
+  local regions = {}
+  local at = first > 1 and 3 or 1
   local parts = { first > 1 and "%#DarkmatterTab#‹ " or "" }
   for index = first, last do
     local buffer = buffers[index]
     local active = buffer == current
     local base = active and "DarkmatterTabActive" or "DarkmatterTab"
     local icon, icon_group = icon_for(labels[buffer], active)
+    if #vim.diagnostic.get(buffer, { severity = vim.diagnostic.severity.ERROR }) > 0 then
+      base = active and "DarkmatterTabErrorActive" or "DarkmatterTabError"
+    end
     parts[#parts + 1] = ("%%#%s#%%%d@v:lua.DarkmatterTabClick@ %%#%s#%s%%#%s#%s %%X"):format(
       base,
       buffer,
@@ -99,12 +109,28 @@ function M.render()
       base,
       (labels[buffer]:gsub("%%", "%%%%"))
     )
+    local width = vim.api.nvim_strwidth(icon .. labels[buffer]) + 2
+    local path = vim.api.nvim_buf_get_name(buffer)
+    regions[#regions + 1] = {
+      first = at,
+      last = at + width - 1,
+      title = labels[buffer],
+      about = path ~= "" and vim.fn.fnamemodify(path, ":~:.") or "Not saved yet",
+    }
+    regions[#regions + 1] = {
+      first = at + width,
+      last = at + width + 1,
+      title = "Close File",
+      about = vim.bo[buffer].modified and "This file has changes that are not saved." or nil,
+    }
+    at = at + width + 2
     parts[#parts + 1] = ("%%%d@v:lua.DarkmatterTabClose@%s %%X"):format(
       buffer,
       vim.bo[buffer].modified and "●" or "×"
     )
   end
   parts[#parts + 1] = last < #buffers and "%#DarkmatterTab# ›" or "%#DarkmatterTab#"
+  M.regions[vim.api.nvim_get_current_win()] = regions
   return table.concat(parts)
 end
 
@@ -136,6 +162,8 @@ local function colors()
   set(0, "DarkmatterToolbarRun", { fg = get("DiagnosticOk").fg, bg = bar.bg })
   set(0, "DarkmatterTab", { fg = muted.fg, bg = bar.bg })
   set(0, "DarkmatterTabActive", { fg = normal.fg, bg = normal.bg, bold = true })
+  set(0, "DarkmatterTabError", { fg = get("DiagnosticError").fg, bg = bar.bg })
+  set(0, "DarkmatterTabErrorActive", { fg = get("DiagnosticError").fg, bg = normal.bg, bold = true })
 end
 
 function M.setup()
@@ -162,7 +190,7 @@ function M.setup()
       attach(vim.api.nvim_get_current_win())
     end,
   })
-  vim.api.nvim_create_autocmd({ "BufAdd", "BufDelete", "BufModifiedSet" }, {
+  vim.api.nvim_create_autocmd({ "BufAdd", "BufDelete", "BufModifiedSet", "DiagnosticChanged" }, {
     group = group,
     callback = vim.schedule_wrap(function()
       vim.cmd("redrawstatus!")

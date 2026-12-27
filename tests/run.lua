@@ -109,12 +109,71 @@ test("text in the Darkmatter themes is readable", function()
   end
 end)
 
-test("every menu entry is registered", function()
+test("every menu entry says what it does", function()
   menus.setup()
-  for _, menu in ipairs(menus.items) do
-    local registered = vim.fn.menu_get("]Darkmatter" .. menu.label, "n")[1]
-    equal(#registered.submenus, #menu.items)
+  for index, menu in ipairs(menus.items) do
+    assert(menu.about, menu.label .. " has no description")
+    for _, item in ipairs(menu.items) do
+      assert(type(item[2]) == "function", item[1] .. " has no action")
+      assert(item.about and #item.about < 56, item[1] .. " needs a short description")
+    end
+    local before = vim.api.nvim_get_current_win()
+    menus.popup(index)
+    local window = vim.api.nvim_get_current_win()
+    assert(window ~= before, "menu did not open")
+    equal(vim.api.nvim_win_get_config(window).footer[1][1], " " .. menu.items[1].about .. " ")
+    vim.api.nvim_win_close(window, true)
   end
+end)
+
+test("the menu guide matches the menus", function()
+  local guide = dofile(vim.fn.stdpath("config") .. "/scripts/menu-docs.lua")
+  if vim.env.UPDATE_DOCS then
+    vim.fn.writefile(guide.build(), guide.path)
+  end
+  equal(vim.fn.readfile(guide.path), guide.build())
+end)
+
+test("the toolbar says what each button does", function()
+  local toolbar = require("darkmatter.toolbar")
+  local columns = vim.o.columns
+  vim.o.columns = 160
+  local text = vim.api.nvim_eval_statusline(toolbar.render(), { use_tabline = true, maxwidth = 160 }).str
+  equal(#toolbar.regions, #menus.items + #toolbar.buttons)
+  for _, area in ipairs(toolbar.regions) do
+    assert(area.about, area.title .. " has no description")
+    local label = area.title:match("^(%a+) Menu$")
+    if label then
+      equal(vim.trim(vim.fn.strcharpart(text, area.first - 1, area.last - area.first + 1)), label)
+    end
+  end
+  for index, button in ipairs(toolbar.buttons) do
+    local area = toolbar.regions[#toolbar.regions - index + 1]
+    equal(vim.trim(vim.fn.strcharpart(text, area.first - 1, area.last - area.first + 1)), button.icon)
+  end
+  vim.o.columns = columns
+end)
+
+test("keys typed at a terminal panel reach the terminal", function()
+  local buffer = vim.api.nvim_create_buf(false, true)
+  require("darkmatter.typing").attach(buffer)
+  vim.api.nvim_set_current_buf(buffer)
+  for _, key in ipairs({ "b", "<Space>", "|", "<CR>" }) do
+    equal(vim.fn.maparg(key, "n", false, true).buffer, 1)
+  end
+  vim.api.nvim_buf_delete(buffer, { force = true })
+end)
+
+test("a problem is found under the mouse", function()
+  local problems = require("darkmatter.problems")
+  local buffer = vim.api.nvim_create_buf(false, true)
+  vim.api.nvim_buf_set_lines(buffer, 0, -1, false, { "local total = missing" })
+  vim.diagnostic.set(vim.api.nvim_create_namespace("test_problems"), buffer, {
+    { lnum = 0, col = 14, end_lnum = 0, end_col = 21, message = "missing is not defined" },
+  })
+  equal(#problems.at(buffer, 0, 16), 1)
+  equal(#problems.at(buffer, 0, 3), 0)
+  vim.api.nvim_buf_delete(buffer, { force = true })
 end)
 
 test("files with the same name show their folder", function()
@@ -198,6 +257,42 @@ test("dividers are found between panels", function()
   equal(find(boxes, 5, 10, 32), nil)
   equal(find(boxes, 25, 30, 32), nil)
   equal(find(boxes, 32, 50, 32), nil)
+end)
+
+test("suggestions follow how the project uses names", function()
+  local usage = require("darkmatter.usage")
+  local folder = vim.fn.tempname()
+  vim.fn.mkdir(folder)
+  vim.fn.writefile({
+    "import { ref } from 'vue';",
+    "order.total();",
+    "order.total();",
+    "order.cancel();",
+    "invoice.cancel();",
+    "invoice.cancel();",
+    "invoice.cancel();",
+  }, folder .. "/a.ts")
+  vim.fn.writefile({ "import { ref } from 'vue';", '<p class="text-center">' }, folder .. "/b.vue")
+  usage.refresh(folder)
+  assert(vim.wait(5000, usage.is_ready, 20), "index was not built")
+  equal(usage.words("order"), { total = 2, cancel = 1 })
+  equal(usage.words()["text-center"], 1)
+  equal(usage.lines("ts", "import { r", 3), { { text = "import { ref } from 'vue';", count = 2 } })
+  local function best(line, labels)
+    local items = usage.rank(
+      { line = line, cursor = { 1, #line } },
+      vim.tbl_map(function(label)
+        return { label = label }
+      end, labels)
+    )
+    table.sort(items, function(a, b)
+      return (a.score_offset or 0) > (b.score_offset or 0)
+    end)
+    return items[1].label
+  end
+  equal(best("order.", { "cancel", "total", "unknown" }), "total")
+  equal(best("invoice.", { "total", "cancel" }), "cancel")
+  equal(usage.allows_snippets({ line = "order.", cursor = { 1, 6 } }), false)
 end)
 
 test("line authors are shown until hidden", function()
