@@ -1,0 +1,92 @@
+local map = vim.keymap.set
+local lovince = require("lovince")
+
+local function picker(name, opts)
+  return function()
+    Snacks.picker[name](opts)
+  end
+end
+
+local function dap(name)
+  return function()
+    lovince.with_module("dap", "debugger", function(module)
+      module[name]()
+    end)
+  end
+end
+
+map({ "i", "x", "n", "s" }, "<C-s>", "<cmd>w<cr><esc>", { desc = "Save file" })
+map("n", "<C-n>", "<cmd>enew<cr>", { desc = "New file" })
+map("n", "<C-z>", "u", { desc = "Undo" })
+map("i", "<C-z>", "<C-o>u", { desc = "Undo" })
+map("n", "<C-y>", "<C-r>", { desc = "Redo" })
+map("i", "<C-y>", "<C-o><C-r>", { desc = "Redo" })
+map("n", "<C-a>", "ggVG", { desc = "Select all" })
+map("i", "<C-a>", "<esc>ggVG", { desc = "Select all" })
+map("v", "<C-c>", '"+y', { desc = "Copy" })
+map("v", "<C-x>", '"+d', { desc = "Cut" })
+map("n", "<C-v>", '"+p', { desc = "Paste" })
+map("v", "<C-v>", '"+P', { desc = "Paste" })
+map("i", "<C-v>", "<C-r><C-o>+", { desc = "Paste" })
+map("c", "<C-v>", "<C-r>+", { desc = "Paste" })
+map("n", "<C-q>", "<C-v>", { desc = "Visual block" })
+
+for _, lhs in ipairs({ "<C-/>", "<C-_>" }) do
+  map("n", lhs, "gcc", { remap = true, desc = "Toggle comment" })
+  map("x", lhs, "gc", { remap = true, desc = "Toggle comment" })
+  map("i", lhs, "<esc>gccgi", { remap = true, desc = "Toggle comment" })
+end
+
+map("n", "<A-Up>", "<A-k>", { remap = true, desc = "Move line up" })
+map("n", "<A-Down>", "<A-j>", { remap = true, desc = "Move line down" })
+map("x", "<A-Up>", "<A-k>", { remap = true, desc = "Move selection up" })
+map("x", "<A-Down>", "<A-j>", { remap = true, desc = "Move selection down" })
+
+map("n", "<C-p>", picker("smart"), { desc = "Quick open" })
+map({ "n", "i" }, "<F1>", picker("commands"), { desc = "Command palette" })
+map("n", "<C-S-p>", picker("commands"), { desc = "Command palette" })
+map("n", "<C-f>", picker("lines"), { desc = "Find in file" })
+map("n", "<C-S-f>", picker("grep"), { desc = "Search workspace" })
+map("n", "<C-S-o>", picker("lsp_symbols"), { desc = "Go to symbol" })
+
+map({ "n", "i" }, "<C-b>", "<cmd>Neotree toggle<cr>", { desc = "Toggle explorer" })
+map("n", "<C-S-e>", "<cmd>Neotree focus<cr>", { desc = "Focus explorer" })
+map("n", "<C-S-g>", "<cmd>Neotree focus git_status<cr>", { desc = "Source control" })
+map("n", "<C-S-m>", "<cmd>Trouble diagnostics toggle<cr>", { desc = "Problems" })
+map("n", "<C-S-x>", lovince.extensions, { desc = "Extensions" })
+map({ "n", "i", "t" }, "<C-`>", function()
+  Snacks.terminal.toggle(nil, { win = { position = "bottom", height = 0.3 } })
+end, { desc = "Toggle terminal" })
+
+map("n", "<F2>", "<leader>cr", { remap = true, desc = "Rename symbol" })
+map("n", "<F12>", picker("lsp_definitions"), { desc = "Go to definition" })
+map("n", "<S-F12>", picker("lsp_references"), { desc = "Find references" })
+map({ "n", "x" }, "<C-.>", vim.lsp.buf.code_action, { desc = "Quick fix" })
+
+map("n", "<F5>", dap("continue"), { desc = "Start or continue debugging" })
+map("n", "<S-F5>", dap("terminate"), { desc = "Stop debugging" })
+map("n", "<F9>", dap("toggle_breakpoint"), { desc = "Toggle breakpoint" })
+map("n", "<F10>", dap("step_over"), { desc = "Step over" })
+map("n", "<F11>", dap("step_into"), { desc = "Step into" })
+map("n", "<S-F11>", dap("step_out"), { desc = "Step out" })
+
+map("n", "<leader>m", lovince.menu, { desc = "Menu" })
+map("n", "<leader>ix", lovince.extensions, { desc = "Extensions" })
+map("n", "<leader>it", lovince.themes, { desc = "Themes" })
+map("n", "<leader>is", lovince.settings, { desc = "Settings" })
+map("n", "<leader>iu", lovince.update, { desc = "Update" })
+map("n", "<leader>ih", lovince.health, { desc = "Health check" })
+map("n", "<leader>uC", lovince.themes, { desc = "Themes" })
+
+if vim.g.neovide then
+  local function zoom(factor)
+    return function()
+      vim.g.neovide_scale_factor = factor and (vim.g.neovide_scale_factor or 1) * factor or 1
+    end
+  end
+  map("n", "<C-=>", zoom(1.1), { desc = "Zoom in" })
+  map("n", "<C-->", zoom(1 / 1.1), { desc = "Zoom out" })
+  map("n", "<C-0>", zoom(), { desc = "Reset zoom" })
+end
+
+require("lovince.user").load("keymaps")

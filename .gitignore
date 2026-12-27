@@ -1,0 +1,5 @@
+/lua/user/
+/colors/*
+!/colors/lovince-*.lua
+/.luarc.json
+*.log
