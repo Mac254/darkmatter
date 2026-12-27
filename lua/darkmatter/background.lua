@@ -80,7 +80,7 @@ function M.apply_highlights()
     return
   end
   local color = normal_color()
-  if color and color ~= settings.color then
+  if vim.g.colors_name and color and color ~= settings.color then
     settings.color = color
     state.set("background", settings)
     write_launch_file(settings)
