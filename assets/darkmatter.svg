@@ -1,6 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Darkmatter">
-  <rect x="8" y="8" width="112" height="112" rx="26" fill="#1f1f24"/>
-  <circle cx="64" cy="64" r="16" fill="#dfdfe0"/>
-  <ellipse cx="64" cy="64" rx="42" ry="17" transform="rotate(-28 64 64)" fill="none" stroke="#409cff" stroke-width="7"/>
-  <path d="M48.6 68.2a16 16 0 0 1 30.8-8.4" fill="none" stroke="#dfdfe0" stroke-width="7"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024"><rect width="1024" height="1024" rx="230" fill="#0A0A0A"/><g transform="translate(377.27 283.11) scale(0.88)"><path fill="#F45828" d="M191 136.9L350 260L191 383.1L191 329L195 325L195 195L191 191Z"/><path fill="#FFFFFF" d="M0 0H242A260 260 0 0 1 242 520H0L195 325V400H242A140 140 0 0 0 242 120H195V195Z"/><path fill="#FFFFFF" d="M-16.01 85.81A14 14 0 0 0 -35.81 85.81L-185.96 235.96A34 34 0 0 0 -185.96 284.04L-35.81 434.19A14 14 0 0 0 -16.01 434.19L34.09 384.09L-82.93 267.07A10 10 0 0 1 -82.93 252.93L34.09 135.91Z"/></g></svg>

@@ -62,6 +62,7 @@ case "${1:-}" in
     fi
     if [ -n "$window" ]; then
       export DARKMATTER_WINDOW=darkmatter-window
+      icon="${XDG_CONFIG_HOME:-$HOME/.config}/darkmatter/assets/darkmatter.png"
     elif command -v neovide >/dev/null 2>&1; then
       window=neovide
     else
@@ -70,6 +71,10 @@ case "${1:-}" in
     fi
     files=()
     options=()
+    appearance=()
+    if [ -n "${icon:-}" ] && [ -f "$icon" ]; then
+      appearance=(--icon "$icon")
+    fi
     while [ "$#" -gt 0 ]; do
       case "$1" in
         -c | -S | -u | -i | -s | -w | -W | --cmd | --listen)
@@ -82,7 +87,7 @@ case "${1:-}" in
       shift || true
     done
     exec "$window" --no-tabs --wayland_app_id darkmatter --x11-wm-class darkmatter \
-      ${files[@]+"${files[@]}"} -- ${options[@]+"${options[@]}"}
+      ${appearance[@]+"${appearance[@]}"} ${files[@]+"${files[@]}"} -- ${options[@]+"${options[@]}"}
     ;;
   --last)
     exec nvim '+Darkmatter last'
