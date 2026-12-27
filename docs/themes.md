@@ -41,4 +41,9 @@ Open `Space` `i` `b`, or **View › Background Image**, and choose a picture. Pi
 - **New Image Each Time** picks a different one whenever you open the window.
 - **Change Dimming** sets how strongly the picture is toned down behind your code.
 
-The picture shows in the window version, `darkmatter --gui`. This needs [Kitty](https://sw.kovidgoyal.net/kitty/), because Neovide cannot show images. Menus and lists keep a solid background so they stay readable.
+The picture shows in the window version, `darkmatter --gui`. It needs one of these:
+
+- **The Darkmatter window**, our build of Neovide with picture support. Run `scripts/build-window.sh` once. It needs [Rust](https://rustup.rs) and Neovide's [build packages](https://neovide.dev/installation.html). Picture and dimming changes show at once.
+- **[Kitty](https://sw.kovidgoyal.net/kitty/)**, used when the Darkmatter window is not installed.
+
+Menus and lists keep a solid background so they stay readable.

@@ -9,6 +9,7 @@
 | `lua/darkmatter` | Extensions, themes, menus, updates and health check |
 | `lua/darkmatter/ext` | Extensions maintained here |
 | `colors` | Darkmatter themes |
+| `window` | Change to Neovide that adds background images |
 | `templates/user` | Starting point for user settings |
 | `lazy-lock.json` | Plugin versions shipped with this release |
 
@@ -21,6 +22,10 @@ scripts/check.sh
 ```
 
 This checks formatting, shell scripts and the test suite. The same script runs on every push.
+
+## Update the Darkmatter window
+
+`scripts/build-window.sh` builds a fixed Neovide version with `window/background-image.patch`. To move to a newer version, change `version` in the script, fix the patch if it no longer applies, and build again.
 
 ## Add an extension
 

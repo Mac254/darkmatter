@@ -85,7 +85,7 @@ if [ "$desktop" = true ] && [ "$(uname -s)" = Linux ]; then
   icons="$data_home/icons/hicolor/scalable/apps"
   mkdir -p "$applications" "$icons"
   cp "$target/assets/darkmatter.svg" "$icons/darkmatter.svg"
-  if command -v neovide >/dev/null 2>&1; then
+  if command -v neovide >/dev/null 2>&1 || [ -x "$bin_home/darkmatter-window" ]; then
     launch="$bin_home/darkmatter --gui %F"
     terminal=false
   else

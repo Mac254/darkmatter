@@ -26,8 +26,15 @@ function M.settings()
   return state.get("background")
 end
 
+local function window()
+  if vim.env.DARKMATTER_WINDOW == "darkmatter-window" and vim.g.neovide then
+    return "darkmatter-window"
+  end
+  return vim.env.DARKMATTER_WINDOW == "kitty" and "kitty" or nil
+end
+
 function M.can_show()
-  return vim.env.DARKMATTER_WINDOW == "kitty"
+  return window() ~= nil
 end
 
 local function normal_color()
@@ -82,11 +89,20 @@ function M.apply_highlights()
     return
   end
   for _, name in ipairs(see_through) do
+    if name == "Normal" and window() ~= "kitty" then
+      goto continue
+    end
     local highlight = vim.api.nvim_get_hl(0, { name = name, link = false })
     highlight.bg = nil
     highlight.ctermbg = nil
     vim.api.nvim_set_hl(0, name, highlight)
+    ::continue::
   end
+end
+
+function M.paint(settings)
+  vim.g.neovide_background_image_dim = settings and settings.dim or 0.85
+  vim.g.neovide_background_image = settings and settings.image or ""
 end
 
 local function show(settings)
@@ -95,6 +111,10 @@ local function show(settings)
       vim.notify("Saved. Open the window version to see it: darkmatter --gui")
     end
     return
+  end
+  if window() == "darkmatter-window" then
+    M.paint(settings)
+    return require("darkmatter.themes").load()
   end
   vim.system({ "kitten", "@", "set-background-image", settings and settings.image or "none" }, {}, function(result)
     if result.code ~= 0 then
@@ -163,7 +183,9 @@ function M.choose_dimming()
   }, function(level)
     if level then
       M.set({ dim = level[2] })
-      vim.notify("The new dimming shows the next time you open Darkmatter.")
+      if window() == "kitty" then
+        vim.notify("The new dimming shows the next time you open Darkmatter.")
+      end
     end
   end)
 end
@@ -209,6 +231,11 @@ function M.setup()
     group = vim.api.nvim_create_augroup("darkmatter_background", { clear = true }),
     callback = vim.schedule_wrap(M.apply_highlights),
   })
+  local settings = M.settings()
+  if window() == "darkmatter-window" and settings and settings.image then
+    local image = vim.env.DARKMATTER_IMAGE
+    M.paint(vim.tbl_extend("force", settings, { image = image ~= "" and image or nil }))
+  end
   M.apply_highlights()
 end
 

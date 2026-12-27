@@ -7,7 +7,7 @@ usage() {
   printf '%s\n' \
     'Usage: darkmatter [options] [file or folder ...]' \
     '' \
-    '  --gui       open in a Neovide window' \
+    '  --gui       open in its own window' \
     '  --last      reopen the last project' \
     '  --update    download the latest version and plugins' \
     '  --health    check the installation' \
@@ -39,13 +39,19 @@ case "${1:-}" in
   --gui)
     shift
     background="${XDG_DATA_HOME:-$HOME/.local/share}/darkmatter/background"
-    if [ -f "$background" ] && command -v kitty >/dev/null 2>&1; then
+    window="$(command -v darkmatter-window || true)"
+    if [ -z "$window" ] && [ -x "$HOME/.local/bin/darkmatter-window" ]; then
+      window="$HOME/.local/bin/darkmatter-window"
+    fi
+    if [ -f "$background" ] && { [ -n "$window" ] || command -v kitty >/dev/null 2>&1; }; then
       { read -r image && read -r dim && read -r color && read -r folder; } <"$background"
       if [ -n "$folder" ] && [ -d "$folder" ]; then
         picked="$(find "$folder" -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) | sort -R | head -n 1 || true)"
         image="${picked:-$image}"
       fi
-      if [ -f "$image" ]; then
+      if [ -n "$window" ]; then
+        export DARKMATTER_IMAGE="$image"
+      elif [ -f "$image" ]; then
         export DARKMATTER_WINDOW=kitty
         exec kitty --class darkmatter --title Darkmatter \
           -o "background_image=$image" -o background_image_layout=cscaled \
@@ -54,19 +60,28 @@ case "${1:-}" in
           nvim "$@"
       fi
     fi
-    if ! command -v neovide >/dev/null 2>&1; then
+    if [ -n "$window" ]; then
+      export DARKMATTER_WINDOW=darkmatter-window
+    elif command -v neovide >/dev/null 2>&1; then
+      window=neovide
+    else
       echo 'The window mode needs Neovide: https://neovide.dev' >&2
       exit 1
     fi
     files=()
     options=()
-    for argument in "$@"; do
-      case "$argument" in
-        -* | +*) options+=("$argument") ;;
-        *) files+=("$argument") ;;
+    while [ "$#" -gt 0 ]; do
+      case "$1" in
+        -c | -S | -u | -i | -s | -w | -W | --cmd | --listen)
+          options+=("$1" "${2:-}")
+          shift
+          ;;
+        -* | +*) options+=("$1") ;;
+        *) files+=("$1") ;;
       esac
+      shift || true
     done
-    exec neovide --no-tabs --wayland_app_id darkmatter --x11-wm-class darkmatter \
+    exec "$window" --no-tabs --wayland_app_id darkmatter --x11-wm-class darkmatter \
       ${files[@]+"${files[@]}"} -- ${options[@]+"${options[@]}"}
     ;;
   --last)

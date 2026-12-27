@@ -1,0 +1,358 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index fdcd73e..e91c833 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -1260,9 +1260,22 @@ checksum = "e6506c6c10786659413faa717ceebcb8f70731c0a60cbae39795fdf114519c1a"
+ dependencies = [
+  "bytemuck",
+  "byteorder-lite",
++ "image-webp",
+  "moxcms",
+  "num-traits",
+  "png",
++ "zune-core",
++ "zune-jpeg",
++]
++
++[[package]]
++name = "image-webp"
++version = "0.2.5"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "7c8d2831f3eb9706eeac62164959a288f12c047a3c53b353c6c00d5d60eb5c7f"
++dependencies = [
++ "byteorder-lite",
++ "quick-error",
+ ]
+ 
+ [[package]]
+@@ -2464,6 +2477,12 @@ dependencies = [
+  "num-traits",
+ ]
+ 
++[[package]]
++name = "quick-error"
++version = "2.0.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "a993555f31e5a609f617c12db6250dedcac1b0a85076912c436e6fc9b2c8e6a3"
++
+ [[package]]
+ name = "quick-xml"
+ version = "0.37.5"
+@@ -4319,6 +4338,21 @@ dependencies = [
+  "syn",
+ ]
+ 
++[[package]]
++name = "zune-core"
++version = "0.5.6"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "7a0c9618cb48dd637f299644aee840956c4e0a4c758e53740bed4f0a780c595a"
++
++[[package]]
++name = "zune-jpeg"
++version = "0.5.19"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "e39092388c778273591853da532df6a144145767ed5e4f7ab7c909e1bd59ca15"
++dependencies = [
++ "zune-core",
++]
++
+ [[package]]
+ name = "zvariant"
+ version = "5.8.0"
+diff --git a/Cargo.toml b/Cargo.toml
+index ea0db94..bd43898 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -61,7 +61,7 @@ gl = "0.14.0"
+ glutin = "0.32.3"
+ glutin-winit = "0.5.0"
+ glamour = { version = "0.18.0", features = ["serde"] }
+-image = { version = "0.25.5", default-features = false, features = ["ico"] }
++image = { version = "0.25.5", default-features = false, features = ["ico", "jpeg", "png", "webp"] }
+ indoc = "2.0.5"
+ itertools = "0.14.0"
+ log = "0.4.22"
+diff --git a/src/renderer/background_image.rs b/src/renderer/background_image.rs
+new file mode 100644
+index 0000000..4d0dd1f
+--- /dev/null
++++ b/src/renderer/background_image.rs
+@@ -0,0 +1,97 @@
++use std::path::Path;
++
++use skia_safe::{
++    AlphaType, Canvas, Color, ColorType, Data, FilterMode, Image, ImageInfo, MipmapMode, Paint,
++    Rect, SamplingOptions, canvas::SrcRectConstraint, images,
++};
++
++#[derive(Default)]
++pub struct BackgroundImage {
++    path: String,
++    image: Option<Image>,
++}
++
++impl BackgroundImage {
++    pub fn load(&mut self, path: &str) -> bool {
++        if self.path != path {
++            self.path = path.to_owned();
++            self.image = if path.is_empty() { None } else { decode(Path::new(path)) };
++        }
++        self.image.is_some()
++    }
++
++    pub fn draw(&self, canvas: &Canvas, background: Color, dim: f32) {
++        let Some(image) = &self.image else {
++            return;
++        };
++        let size = canvas.base_layer_size();
++        let target = Rect::from_iwh(size.width, size.height);
++        let source = cover(image.width() as f32, image.height() as f32, &target);
++        canvas.draw_image_rect_with_sampling_options(
++            image,
++            Some((&source, SrcRectConstraint::Strict)),
++            target,
++            SamplingOptions::new(FilterMode::Linear, MipmapMode::Linear),
++            &Paint::default(),
++        );
++        let alpha = (dim.clamp(0.0, 1.0) * 255.0) as u8;
++        canvas.draw_rect(target, Paint::default().set_color(background.with_a(alpha)));
++    }
++}
++
++fn cover(width: f32, height: f32, target: &Rect) -> Rect {
++    let scale = (target.width() / width).max(target.height() / height);
++    let visible_width = target.width() / scale;
++    let visible_height = target.height() / scale;
++    Rect::from_xywh(
++        (width - visible_width) / 2.0,
++        (height - visible_height) / 2.0,
++        visible_width,
++        visible_height,
++    )
++}
++
++fn decode(path: &Path) -> Option<Image> {
++    let pixels = match image::ImageReader::open(path)
++        .and_then(|reader| reader.with_guessed_format())
++        .map_err(image::ImageError::from)
++        .and_then(|reader| reader.decode())
++    {
++        Ok(decoded) => decoded.into_rgba8(),
++        Err(error) => {
++            log::error!("Could not load background image {}: {error}", path.display());
++            return None;
++        }
++    };
++    let info = ImageInfo::new(
++        (pixels.width() as i32, pixels.height() as i32),
++        ColorType::RGBA8888,
++        AlphaType::Unpremul,
++        None,
++    );
++    images::raster_from_data(&info, Data::new_copy(pixels.as_raw()), info.min_row_bytes())
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn wide_images_are_cropped_at_the_sides() {
++        let source = cover(200.0, 50.0, &Rect::from_wh(100.0, 100.0));
++        assert_eq!(source, Rect::from_xywh(75.0, 0.0, 50.0, 50.0));
++    }
++
++    #[test]
++    fn tall_images_are_cropped_above_and_below() {
++        let source = cover(50.0, 200.0, &Rect::from_wh(100.0, 100.0));
++        assert_eq!(source, Rect::from_xywh(0.0, 75.0, 50.0, 50.0));
++    }
++
++    #[test]
++    fn unreadable_images_are_ignored() {
++        let mut background = BackgroundImage::default();
++        assert!(!background.load("/does/not/exist.png"));
++        assert!(!background.load(""));
++    }
++}
+diff --git a/src/renderer/grid_renderer.rs b/src/renderer/grid_renderer.rs
+index 1487200..6b20b3c 100644
+--- a/src/renderer/grid_renderer.rs
++++ b/src/renderer/grid_renderer.rs
+@@ -133,7 +133,7 @@ impl GridRenderer {
+         paint.set_color(style_background);
+ 
+         let is_default_background = style_background == self.get_default_background_color();
+-        let normal_opacity = self.settings.get::<WindowSettings>().normal_opacity;
++        let normal_opacity = self.settings.get::<WindowSettings>().effective_normal_opacity();
+ 
+         let alpha = if normal_opacity < 1.0 && is_default_background {
+             normal_opacity
+@@ -180,7 +180,11 @@ impl GridRenderer {
+         }
+ 
+         let is_default_background = style_background == self.get_default_background_color();
+-        let normal_opacity = self.settings.get::<WindowSettings>().normal_opacity;
++        let window_settings = self.settings.get::<WindowSettings>();
++        if is_default_background && !debug && !window_settings.background_image.is_empty() {
++            return BackgroundInfo { custom_color: false, transparent: false };
++        }
++        let normal_opacity = window_settings.normal_opacity;
+ 
+         let alpha = if normal_opacity < 1.0 && is_default_background {
+             normal_opacity
+diff --git a/src/renderer/mod.rs b/src/renderer/mod.rs
+index d37bff7..025ea53 100644
+--- a/src/renderer/mod.rs
++++ b/src/renderer/mod.rs
+@@ -1,4 +1,5 @@
+ pub mod animation_utils;
++mod background_image;
+ pub mod box_drawing;
+ pub mod cursor_renderer;
+ pub mod fonts;
+@@ -60,6 +61,7 @@ use skia_safe::graphics::{
+ #[cfg(feature = "gpu_profiling")]
+ use crate::profiling::GpuCtx;
+ 
++use background_image::BackgroundImage;
+ use cursor_renderer::CursorRenderer;
+ pub use fonts::caching_shaper::CachingShaper;
+ pub use grid_renderer::GridRenderer;
+@@ -156,6 +158,7 @@ pub enum DrawCommand {
+ }
+ 
+ pub struct Renderer {
++    background_image: BackgroundImage,
+     cursor_renderer: CursorRenderer,
+     pub grid_renderer: GridRenderer,
+     current_mode: EditorMode,
+@@ -202,6 +205,7 @@ impl Renderer {
+         let progress_bar = ProgressBar::new();
+ 
+         Renderer {
++            background_image: BackgroundImage::default(),
+             rendered_windows,
+             cursor_renderer,
+             grid_renderer,
+@@ -245,6 +249,8 @@ impl Renderer {
+         } else {
+             window_settings.opacity
+         };
++        let has_image = self.background_image.load(&window_settings.background_image);
++        let opacity = if has_image { 1.0 } else { opacity };
+         let default_background = self.grid_renderer.get_default_background(opacity);
+         let grid_scale = self.grid_renderer.grid_scale;
+ 
+@@ -252,6 +258,13 @@ impl Renderer {
+         root_canvas.clear(default_background);
+         root_canvas.save();
+         root_canvas.reset_matrix();
++        if has_image {
++            self.background_image.draw(
++                root_canvas,
++                default_background,
++                window_settings.background_image_dim,
++            );
++        }
+ 
+         if let Some(content_region) = content_region {
+             root_canvas.clip_rect(to_skia_rect(content_region), None, Some(false));
+@@ -339,7 +352,7 @@ impl Renderer {
+                 let rightmost_root_window = is_rightmost_window_edge(region.max.x, max_root_x);
+                 window.draw(
+                     root_canvas,
+-                    default_background,
++                    (!has_image).then_some(default_background),
+                     grid_scale,
+                     content_region.copied(),
+                     rightmost_root_window,
+diff --git a/src/renderer/rendered_window.rs b/src/renderer/rendered_window.rs
+index 314aa12..74a964a 100644
+--- a/src/renderer/rendered_window.rs
++++ b/src/renderer/rendered_window.rs
+@@ -1,6 +1,6 @@
+ use std::{cell::RefCell, rc::Rc};
+ 
+-use skia_safe::{
++use skia_safe::{canvas::SaveLayerRec, 
+     Canvas, Color, Color4f, Matrix, Paint, Path, PathBuilder, Picture, PictureRecorder, Rect,
+ };
+ 
+@@ -322,7 +322,7 @@ impl RenderedWindow {
+     pub fn draw(
+         &mut self,
+         root_canvas: &Canvas,
+-        default_background: Color,
++        default_background: Option<Color>,
+         grid_scale: GridScale,
+         content_region: Option<PixelRect<f32>>,
+         rightmost_window: bool,
+@@ -347,11 +347,18 @@ impl RenderedWindow {
+ 
+         root_canvas.save();
+         root_canvas.clip_rect(pixel_region, None, Some(false));
+-        root_canvas.clear(default_background);
++        if let Some(default_background) = default_background {
++            root_canvas.clear(default_background);
++        } else {
++            root_canvas.save_layer(&SaveLayerRec::default().bounds(&pixel_region));
++        }
+ 
+         self.draw_background_surface(root_canvas, draw_region_box, grid_scale);
+         self.draw_foreground_surface(root_canvas, draw_region_box, grid_scale);
+ 
++        if default_background.is_none() {
++            root_canvas.restore();
++        }
+         root_canvas.restore();
+ 
+         WindowDrawDetails {
+diff --git a/src/window/settings.rs b/src/window/settings.rs
+index 479499a..7b1e7b2 100644
+--- a/src/window/settings.rs
++++ b/src/window/settings.rs
+@@ -8,6 +8,8 @@ pub use crate::platform::macos::settings::*;
+ 
+ #[derive(Clone, SettingGroup, PartialEq)]
+ pub struct WindowSettings {
++    pub background_image: String,
++    pub background_image_dim: f32,
+     pub confirm_quit: bool,
+     pub cursor_hack: bool,
+     pub fullscreen: bool,
+@@ -56,9 +58,17 @@ pub struct WindowSettings {
+     pub observed_columns: Option<u64>,
+ }
+ 
++impl WindowSettings {
++    pub fn effective_normal_opacity(&self) -> f32 {
++        if self.background_image.is_empty() { self.normal_opacity } else { 0.0 }
++    }
++}
++
+ impl Default for WindowSettings {
+     fn default() -> Self {
+         Self {
++            background_image: String::new(),
++            background_image_dim: 0.85,
+             confirm_quit: true,
+             cursor_hack: true,
+             fullscreen: false,
+diff --git a/src/window/window_wrapper.rs b/src/window/window_wrapper.rs
+index 8916343..23c5f40 100644
+--- a/src/window/window_wrapper.rs
++++ b/src/window/window_wrapper.rs
+@@ -642,7 +642,10 @@ impl WinitWindowWrapper {
+                     }
+                 }
+             }
+-            WindowSettingsChanged::Opacity(..) | WindowSettingsChanged::NormalOpacity(..) => {
++            WindowSettingsChanged::Opacity(..)
++            | WindowSettingsChanged::NormalOpacity(..)
++            | WindowSettingsChanged::BackgroundImage(..)
++            | WindowSettingsChanged::BackgroundImageDim(..) => {
+                 for window_id in window_ids.iter() {
+                     if let Some(route) = self.routes.get(window_id) {
+                         let mut renderer = route.window.renderer.borrow_mut();
