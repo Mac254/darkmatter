@@ -27,7 +27,7 @@ If you clone somewhere else, the installer links `~/.config/lovince-ide` to that
 | `--no-desktop` | Skip the application menu entry |
 | `--no-plugins` | Download plugins on first start instead |
 
-Language servers download the first time you open a matching file.
+Language servers and other tools download with the plugins.
 
 ## Update
 

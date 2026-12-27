@@ -108,7 +108,7 @@ if [ "$desktop" = true ] && [ "$(uname -s)" = Linux ]; then
 fi
 
 if [ "$plugins" = true ]; then
-  say 'Downloading plugins. This can take a few minutes.'
+  say 'Downloading plugins and language tools. This can take a few minutes.'
   "$bin_home/lovince" --headless "+luafile $target/scripts/verify.lua"
 fi
 
