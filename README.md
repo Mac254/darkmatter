@@ -31,6 +31,7 @@ lovince --gui
 | Files | Explorer, tabs, quick open, workspace search and replace, sessions |
 | Run | Debugger, test runner, task runner, terminal |
 | Git | Changes in the gutter, source control view, side-by-side diffs, file history |
+| Claude | Chat beside your code, share a selection, review each change before it lands |
 | Look | 18 themes with live preview, light and dark |
 | Extensions | More than 40, from languages to databases and AI |
 

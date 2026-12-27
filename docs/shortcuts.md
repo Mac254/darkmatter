@@ -7,7 +7,7 @@ Some terminals do not send `Ctrl+Shift` combinations. Use the `Space` version th
 | Action | Shortcut | Alternative |
 | --- | --- | --- |
 | Command palette | `F1` | `Ctrl+Shift+P` |
-| Menus | `Space` `m` | Click the menu bar |
+| Menus | `Space` `m` | Click the toolbar |
 | Open a file | `Ctrl+P` | `Space` `Space` |
 | Save | `Ctrl+S` | |
 | New file | `Ctrl+N` | `Space` `f` `n` |
@@ -38,6 +38,18 @@ Some terminals do not send `Ctrl+Shift` combinations. Use the `Space` version th
 | Quick fix | `Ctrl+.` | `Space` `c` `a` |
 | Find in file | `Ctrl+F` | `/` |
 | Search workspace | `Ctrl+Shift+F` | `Space` `/` |
+
+## Claude
+
+These need the Claude Code extension and the [Claude Code](https://claude.com/claude-code) app.
+
+| Action | Shortcut |
+| --- | --- |
+| Open or close Claude | `Alt+C` |
+| Ask about selected code | Select it, then `Alt+C` |
+| Share the current file | `Space` `a` `b` |
+| Accept or reject a change | `Space` `a` `a`, `Space` `a` `d` |
+| Continue the last chat | `Space` `a` `C` |
 
 ## Run
 
