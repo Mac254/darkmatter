@@ -70,6 +70,8 @@ The terminal and Claude panels have three buttons at the top right:
 
 | Action | Shortcut |
 | --- | --- |
+| Changes in this file, with dates | `Space` `g` `h` `c` |
+| Show the change at the cursor | `Space` `g` `h` `p` |
 | Compare | `Space` `g` `v` |
 | Close the comparison | `Space` `g` `Shift+V` |
 | Next or previous change | `F7`, `Shift+F7` |

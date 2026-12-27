@@ -60,6 +60,37 @@ return {
           },
         },
       },
+      git_status = {
+        window = {
+          mappings = {
+            ["<cr>"] = {
+              function(state)
+                require("darkmatter.changes").open_from_list(state)
+              end,
+              desc = "show changes",
+            },
+          },
+        },
+        components = {
+          age = function(...)
+            return require("darkmatter.changes").list_age(...)
+          end,
+        },
+        renderers = {
+          file = {
+            { "indent" },
+            { "icon" },
+            {
+              "container",
+              content = {
+                { "name", zindex = 10 },
+                { "git_status", zindex = 10, align = "right" },
+                { "age", zindex = 10, align = "right" },
+              },
+            },
+          },
+        },
+      },
       filesystem = {
         follow_current_file = { enabled = true },
         use_libuv_file_watcher = true,
@@ -82,6 +113,15 @@ return {
   {
     "lewis6991/gitsigns.nvim",
     opts = function(_, opts)
+      local attach = opts.on_attach
+      opts.on_attach = function(buffer)
+        if attach then
+          attach(buffer)
+        end
+        vim.keymap.set("n", "<leader>ghp", function()
+          require("darkmatter.changes").peek()
+        end, { buffer = buffer, desc = "Show this change" })
+      end
       opts.current_line_blame = require("darkmatter.authors").enabled()
       opts.current_line_blame_opts = { delay = 300, virt_text_pos = "eol" }
       opts.current_line_blame_formatter = "    <author>, <author_time:%R> · <summary>"

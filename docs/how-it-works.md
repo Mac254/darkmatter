@@ -35,6 +35,7 @@ For anyone changing the code. It explains each part and why it is built that way
 | `usage` | Counts how the project uses names, and ranks suggestions |
 | `problems` | Error colours, jumping and finding the problem under the mouse |
 | `git` | Compare, commit, push, pull, branches and stashes |
+| `changes` | What changed in a file and when, from the Changes list or the coloured bar |
 | `authors` | Who wrote the current line |
 | `reading` | Markdown view |
 | `code` | Definitions, usages and peeking |
@@ -83,6 +84,7 @@ When the language server has no answer, `usage/source.lua` offers names from the
 5. Line authors
 6. Suggestions ranked by project use
 7. Error highlighting, Git and compare tools, hover tips, terminal typing and Markdown view
+8. What changed and when, from the Changes list and the coloured bar
 
 ## Limits
 

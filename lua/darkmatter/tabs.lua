@@ -148,6 +148,12 @@ local function attach(window)
   end
 end
 
+function M.refresh()
+  for _, window in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+    attach(window)
+  end
+end
+
 local function colors()
   local function get(name)
     return vim.api.nvim_get_hl(0, { name = name, link = false })

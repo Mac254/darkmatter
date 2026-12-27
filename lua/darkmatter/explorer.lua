@@ -14,7 +14,7 @@ function M.release(state)
   local was_double = double_clicked
   double_clicked = false
   if not was_double and clicked_on_entry() then
-    state.commands.open(state)
+    require("darkmatter.changes").open_from_list(state)
   end
 end
 

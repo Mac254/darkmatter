@@ -43,6 +43,16 @@ Everything is counted on your computer. No AI service is involved and nothing is
 
 The bar beside the line numbers marks what you changed. `F7` and `Shift+F7` move between changes.
 
+### What changed, and when
+
+- **Click a file in the Changes list** (`Ctrl+Shift+G`). The last committed version opens beside the file as it is now. The top of each side says when it was written, and the committed side says by whom. **History** lists every commit that changed the file, and `×` goes back. The list also shows how long ago each file was saved, such as `5m`.
+- **Click the coloured bar** beside a line number. A box shows the old and new text of that change, and when each was written.
+- `Space` `g` `h` `c` compares the open file, and `Space` `g` `h` `p` shows the change at the cursor.
+
+Git does not record when a line was typed before it is committed. For those changes, the time shown is when the file was last saved.
+
+### Compare with something else
+
 `Space` `g` `v` compares. Choose one of:
 
 | Choice | Shows |

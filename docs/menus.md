@@ -58,12 +58,13 @@ Compare, commit, push and history.
 
 | Action | What it does | Shortcut |
 | --- | --- | --- |
-| Changes | Lists the files you changed. | `Ctrl+Shift+G` |
+| Changes | Lists the files you changed. Click one to compare. | `Ctrl+Shift+G` |
 | Compare | Compares with a commit, branch, file or the clipboard. | `Space` `g` `v` |
 | Close Comparison | Leaves the side-by-side view. | `Space` `g` `V` |
+| Changes in This File | Shows the old and new file, who changed it and when. | `Space` `g` `h` `c` |
 | Next Change | Jumps to the next edited part of this file. | `F7` |
 | Previous Change | Jumps to the edited part before. | `Shift+F7` |
-| Show This Change | Shows the old text above the new text. | `Space` `g` `h` `p` |
+| Show This Change | Shows the old and new text here, and when. | `Space` `g` `h` `p` |
 | Stage This Change | Adds only this part to the next commit. | `Space` `g` `h` `s` |
 | Undo This Change | Throws away your edits to this part of the file. | `Space` `g` `h` `r` |
 | Commit | Saves your changes to Git with a message. | `Space` `g` `c` |

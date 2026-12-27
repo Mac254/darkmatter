@@ -233,6 +233,10 @@ function M.compare()
 end
 
 function M.close_compare()
+  local changes = require("darkmatter.changes")
+  if changes.is_here() then
+    return changes.close()
+  end
   if vim.fn.exists(":DiffviewClose") == 2 and package.loaded["diffview.lib"] then
     if require("diffview.lib").get_current_view() then
       return vim.cmd.DiffviewClose()

@@ -153,16 +153,31 @@ M.items = {
     label = "Git",
     about = "Compare, commit, push and history.",
     items = {
-      { "Changes", cmd("Neotree focus git_status"), "Ctrl+Shift+G", about = "Lists the files you changed." },
+      {
+        "Changes",
+        cmd("Neotree focus git_status"),
+        "Ctrl+Shift+G",
+        about = "Lists the files you changed. Click one to compare.",
+      },
       { "Compare", git("compare"), "Space g v", about = "Compares with a commit, branch, file or the clipboard." },
       { "Close Comparison", git("close_compare"), "Space g V", about = "Leaves the side-by-side view." },
+      {
+        "Changes in This File",
+        function()
+          require("darkmatter.changes").open()
+        end,
+        "Space g h c",
+        about = "Shows the old and new file, who changed it and when.",
+      },
       { "Next Change", step("git", "change", "next"), "F7", about = "Jumps to the next edited part of this file." },
       { "Previous Change", step("git", "change", "prev"), "Shift+F7", about = "Jumps to the edited part before." },
       {
         "Show This Change",
-        change("preview_hunk_inline"),
+        function()
+          require("darkmatter.changes").peek()
+        end,
         "Space g h p",
-        about = "Shows the old text above the new text.",
+        about = "Shows the old and new text here, and when.",
       },
       { "Stage This Change", change("stage_hunk"), "Space g h s", about = "Adds only this part to the next commit." },
       {
