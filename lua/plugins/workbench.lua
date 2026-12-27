@@ -44,7 +44,7 @@ return {
       popup_border_style = "rounded",
       window = {
         position = "left",
-        width = 34,
+        width = require("darkmatter.panels").size("explorer"),
         mappings = {
           ["<LeftRelease>"] = {
             function(state)

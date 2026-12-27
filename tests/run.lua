@@ -186,6 +186,20 @@ test("background settings are saved and removed", function()
   equal(vim.fn.filereadable(state.background_file), 0)
 end)
 
+test("dividers are found between panels", function()
+  local find = require("darkmatter.panels").find
+  local boxes = {
+    { window = 1, row = 1, column = 0, width = 30, height = 20 },
+    { window = 2, row = 1, column = 31, width = 69, height = 20 },
+    { window = 3, row = 22, column = 0, width = 100, height = 10 },
+  }
+  equal(find(boxes, 5, 30, 32), { direction = "vertical", windows = { 1 } })
+  equal(find(boxes, 21, 50, 32), { direction = "horizontal", windows = { 1, 2 } })
+  equal(find(boxes, 5, 10, 32), nil)
+  equal(find(boxes, 25, 30, 32), nil)
+  equal(find(boxes, 32, 50, 32), nil)
+end)
+
 test("user templates are valid Lua", function()
   for _, file in ipairs(require("darkmatter.user").files) do
     local path = vim.fn.stdpath("config") .. "/templates/" .. file.path:gsub("^lua/", "")

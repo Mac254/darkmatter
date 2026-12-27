@@ -30,6 +30,8 @@ Some terminals do not send `Ctrl+Shift` combinations. Use the `Space` version th
 | Problems | `Ctrl+Shift+M` | `Space` `x` `x` |
 | Extensions | `Ctrl+Shift+X` | `Space` `i` `x` |
 
+Drag the line between two sections to resize them. The line lights up when the mouse is on it. Double-click it to go back to the normal size. The explorer, terminal and Claude panel keep the size you choose.
+
 ## Code
 
 | Action | Shortcut | Alternative |
