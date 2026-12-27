@@ -3,6 +3,7 @@ return {
     "MeanderingProgrammer/render-markdown.nvim",
     optional = true,
     opts = {
+      render_modes = require("darkmatter.direct").markdown_modes(),
       heading = {
         sign = false,
         icons = { "█ ", "▌ ", "▎ ", "• ", "◦ ", "· " },

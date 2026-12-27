@@ -144,6 +144,14 @@ M.items = {
       { "Markdown in Browser", reading("preview"), "Space c p", about = "Shows this Markdown file as a web page." },
       { "Notifications", pick("notifications"), "Space n", about = "Shows earlier messages." },
       { "Reset Layout", darkmatter("layout"), about = "Puts every panel back in its first place." },
+      {
+        "Type Like VS Code",
+        function()
+          require("darkmatter.direct").toggle()
+        end,
+        "Space i v",
+        about = "Keeps files ready to type in, or goes back to Vim.",
+      },
       { "Themes", darkmatter("themes"), "Space i t", about = "Changes the colours, with a live preview." },
       { "Background Image", darkmatter("background"), "Space i b", about = "Chooses a wallpaper for the window." },
       { "Extensions", darkmatter("extensions"), "Ctrl+Shift+X", about = "Adds or removes languages and tools." },
@@ -305,17 +313,19 @@ M.items = {
 }
 
 local context_menu = {
-  { "n", "Go to Definition", "<Cmd>lua Snacks.picker.lsp_definitions()<CR>" },
-  { "n", "Peek Definition", "<Cmd>lua require('darkmatter.code').peek()<CR>" },
-  { "n", "Find Usages", "<Cmd>lua require('darkmatter.code').usages()<CR>" },
-  { "n", "Rename Symbol", "<Cmd>lua vim.lsp.buf.rename()<CR>" },
-  { "nv", "Quick Fix", "<Cmd>lua vim.lsp.buf.code_action()<CR>" },
-  { "nv", "Format", "<Cmd>lua LazyVim.format({ force = true })<CR>" },
+  { "ni", "Go to Definition", "<Cmd>lua Snacks.picker.lsp_definitions()<CR>" },
+  { "ni", "Peek Definition", "<Cmd>lua require('darkmatter.code').peek()<CR>" },
+  { "ni", "Find Usages", "<Cmd>lua require('darkmatter.code').usages()<CR>" },
+  { "ni", "Rename Symbol", "<Cmd>lua vim.lsp.buf.rename()<CR>" },
+  { "niv", "Quick Fix", "<Cmd>lua vim.lsp.buf.code_action()<CR>" },
+  { "niv", "Format", "<Cmd>lua LazyVim.format({ force = true })<CR>" },
   { "v", "Ask Claude", "<Cmd>lua require('darkmatter.claude').run('ClaudeCodeSend')<CR>" },
   { "v", "Cut", '"+d' },
   { "v", "Copy", '"+y' },
   { "nv", "Paste", '"+p' },
+  { "i", "Paste", "<C-r><C-o>+" },
   { "n", "Select All", "ggVG" },
+  { "i", "Select All", "<Esc>ggVG" },
 }
 
 local function escape(label)

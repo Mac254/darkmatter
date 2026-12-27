@@ -32,6 +32,7 @@ For anyone changing the code. It explains each part and why it is built that way
 | `tips` | The boxes shown when the mouse rests on something |
 | `panels`, `panel_buttons` | Resizing, moving, hiding and closing panels |
 | `typing` | Sends keys to the terminal when a terminal panel is in normal mode |
+| `direct` | The "Type Like VS Code" setting: keeps files in insert mode |
 | `usage` | Counts how the project uses names, and ranks suggestions |
 | `problems` | Error colours, jumping and finding the problem under the mouse |
 | `git` | Compare, commit, push, pull, branches and stashes |
@@ -85,6 +86,7 @@ When the language server has no answer, `usage/source.lua` offers names from the
 6. Suggestions ranked by project use
 7. Error highlighting, Git and compare tools, hover tips, terminal typing and Markdown view
 8. What changed and when, from the Changes list and the coloured bar
+9. Typing like VS Code, as a choice
 
 ## Limits
 

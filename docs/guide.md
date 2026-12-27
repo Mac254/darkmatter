@@ -30,6 +30,20 @@ Everything is counted on your computer. No AI service is involved and nothing is
 
 `F12` goes to a definition, `Alt+F12` peeks at it, and `Shift+F12` lists every use. The faint text above a function shows how many times it is used.
 
+### Type like VS Code
+
+Darkmatter normally works like Vim: press `i` to type and `Esc` to stop. To have files always ready to type in, choose **View › Type Like VS Code**, or press `Space` `i` `v`. Choose it again to go back.
+
+While it is on:
+
+- `Esc` closes suggestions and small boxes, and stays ready to type.
+- `Ctrl` and `F` key shortcuts work while you type.
+- `Space` types a space, so `Space` shortcuts do not work in files. Use the menus or `F1`, or press `Ctrl+O` first: `Ctrl+O`, then `Space` `g` `v`.
+- `Ctrl+Z` undoes about a word at a time.
+- Errors update as you type, and Markdown stays formatted.
+
+Lists, read-only files and Claude's suggested edits are not changed, so their keys work as before.
+
 ## Fix errors
 
 - A line with an error has a red background, a red line number and a wavy underline at the exact place. Warnings use the warning colour.

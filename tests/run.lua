@@ -308,6 +308,40 @@ test("suggestions follow how the project uses names", function()
   equal(usage.allows_snippets({ line = "order.", cursor = { 1, 6 } }), false)
 end)
 
+test("typing like VS Code is off until chosen, and undoes its keys", function()
+  local direct = require("darkmatter.direct")
+  equal(direct.enabled(), false)
+  vim.keymap.set("n", "<F12>", "<Nop>")
+  local before = vim.fn.maparg("<Esc>", "i")
+  vim.cmd.enew()
+  equal(direct.editable(), true)
+  state.set("type_directly", true)
+  direct.apply()
+  assert(vim.fn.maparg("<F12>", "i", false, true).callback, "F12 is missing while typing")
+  equal(vim.diagnostic.config().update_in_insert, true)
+  equal(direct.markdown_modes(), true)
+  state.set("type_directly", false)
+  direct.apply()
+  equal(vim.fn.maparg("<F12>", "i"), "")
+  equal(vim.fn.maparg("<Esc>", "i"), before)
+  equal(vim.diagnostic.config().update_in_insert, false)
+end)
+
+test("only ordinary files are kept ready to type in", function()
+  local direct = require("darkmatter.direct")
+  vim.cmd.enew()
+  vim.bo.modifiable = false
+  equal(direct.editable(), false)
+  vim.bo.modifiable = true
+  vim.bo.readonly = true
+  equal(direct.editable(), false)
+  vim.bo.readonly = false
+  vim.bo.buftype = "nofile"
+  equal(direct.editable(), false)
+  vim.cmd.enew()
+  equal(direct.editable(), true)
+end)
+
 test("line authors are shown until hidden", function()
   local authors = require("darkmatter.authors")
   equal(authors.enabled(), true)

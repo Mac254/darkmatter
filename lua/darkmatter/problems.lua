@@ -5,6 +5,7 @@ local severity = vim.diagnostic.severity
 M.config = {
   underline = true,
   severity_sort = true,
+  update_in_insert = require("darkmatter.direct").enabled(),
   virtual_text = { spacing = 3, source = "if_many", prefix = "●" },
   float = { border = "rounded", source = true, header = "" },
   signs = {

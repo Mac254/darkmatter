@@ -315,6 +315,7 @@ local function popup(lines, title)
     title = " " .. title .. " ",
     close_events = { "CursorMoved", "CursorMovedI", "InsertEnter", "BufHidden" },
   })
+  vim.keymap.set("n", "<Esc>", "<Cmd>close<CR>", { buffer = buffer, nowait = true })
   local space = vim.api.nvim_create_namespace("darkmatter_change")
   for index, line in ipairs(vim.api.nvim_buf_get_lines(buffer, 0, -1, false)) do
     local group = ({ ["−"] = "DiffDelete", ["+"] = "DiffAdd" })[vim.fn.strcharpart(line, 0, 1)]

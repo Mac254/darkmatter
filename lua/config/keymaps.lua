@@ -129,4 +129,8 @@ if vim.g.neovide then
   map("n", "<C-0>", zoom(), { desc = "Reset zoom" })
 end
 
+local direct = require("darkmatter.direct")
+map("n", "<leader>iv", direct.toggle, { desc = "Type like VS Code" })
+direct.setup()
+
 require("darkmatter.user").load("keymaps")

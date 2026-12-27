@@ -48,6 +48,7 @@ Panels, problems, themes and reading.
 | Markdown in Browser | Shows this Markdown file as a web page. | `Space` `c` `p` |
 | Notifications | Shows earlier messages. | `Space` `n` |
 | Reset Layout | Puts every panel back in its first place. |  |
+| Type Like VS Code | Keeps files ready to type in, or goes back to Vim. | `Space` `i` `v` |
 | Themes | Changes the colours, with a live preview. | `Space` `i` `t` |
 | Background Image | Chooses a wallpaper for the window. | `Space` `i` `b` |
 | Extensions | Adds or removes languages and tools. | `Ctrl+Shift+X` |

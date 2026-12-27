@@ -20,6 +20,7 @@ Some terminals do not send `Ctrl+Shift` combinations. Use the `Space` version th
 | Select all | `Ctrl+A` | |
 | Block selection | `Ctrl+Q` | |
 | Toggle comment | `Ctrl+/` | `gcc` |
+| Type like VS Code, on or off | `Space` `i` `v` | **View** menu |
 | Move line | `Alt+Up`, `Alt+Down` | `Alt+K`, `Alt+J` |
 
 ## Panels
