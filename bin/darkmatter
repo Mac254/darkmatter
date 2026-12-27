@@ -17,6 +17,20 @@ usage() {
     'Other options are passed to Neovim.'
 }
 
+install_icons() {
+  local source="${XDG_CONFIG_HOME:-$HOME/.config}/darkmatter/assets/icons/DarkmatterIcons.ttf"
+  local fonts="${XDG_DATA_HOME:-$HOME/.local/share}/fonts/darkmatter"
+  if [ "$(uname -s)" = Darwin ]; then
+    fonts="$HOME/Library/Fonts"
+  fi
+  if [ -f "$source" ] && ! cmp -s "$source" "$fonts/DarkmatterIcons.ttf"; then
+    mkdir -p "$fonts" && cp "$source" "$fonts/DarkmatterIcons.ttf" || true
+    if command -v fc-cache >/dev/null 2>&1; then
+      fc-cache "$fonts" >/dev/null 2>&1 || true
+    fi
+  fi
+}
+
 if ! command -v node >/dev/null 2>&1; then
   node_versions="${NVM_DIR:-$HOME/.nvm}/versions/node"
   if [ -d "$node_versions" ]; then
@@ -38,6 +52,7 @@ case "${1:-}" in
     ;;
   --gui)
     shift
+    install_icons
     background="${XDG_DATA_HOME:-$HOME/.local/share}/darkmatter/background"
     window="$(command -v darkmatter-window || true)"
     if [ -z "$window" ] && [ -x "$HOME/.local/bin/darkmatter-window" ]; then

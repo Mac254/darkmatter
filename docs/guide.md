@@ -16,6 +16,18 @@ The start screen lists your recent projects. `Alt+P` switches project at any tim
 
 Hold the mouse still over a menu, button, tab, panel header or divider. A small box says what it does and shows its shortcut. In an open menu, the description is on the bottom edge.
 
+## The file list
+
+Folders have a coloured icon, a bold name and an arrow. Files have a small file icon and a lighter name, and come after the folders.
+
+- The symbol on a folder shows what it is for, such as code, tests, images or settings. It comes from the folder's name.
+- An open folder looks open, and an empty one is only an outline once you have opened it.
+- Orange, purple and grey names keep their Git meaning: changed, new and ignored.
+- Right-click a folder or file to create, rename, cut, copy, paste or delete.
+- To use another icon, right-click the folder and choose **Change Icon**. It applies to every folder with that name, in all projects. **Automatic** goes back.
+
+The icons are Darkmatter's own font, used in the Darkmatter window. In a terminal you get ordinary folder icons in the same colours. To use the font there too, install `assets/icons/DarkmatterIcons.ttf` and add `vim.g.darkmatter_icons = true` to your `options.lua`.
+
 ## Write code
 
 Suggestions appear as you type. `Enter` accepts one. The language server decides what is valid, and your own project decides the order:

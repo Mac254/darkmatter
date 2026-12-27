@@ -342,6 +342,38 @@ test("only ordinary files are kept ready to type in", function()
   equal(direct.editable(), true)
 end)
 
+test("every folder icon is drawn and no name has two icons", function()
+  local folders = require("darkmatter.folders")
+  local codes = state.read(vim.fn.stdpath("config") .. "/assets/icons/icons.json")
+  local seen = {}
+  for _, kind in ipairs(folders.kinds) do
+    assert(codes[kind.id] and codes[kind.id .. "_open"], "no drawing for " .. kind.id)
+    for name in (kind.names or ""):gmatch("%S+") do
+      assert(not seen[name], name .. " is listed twice")
+      seen[name] = true
+      equal(folders.kind(name).id, kind.id)
+    end
+  end
+end)
+
+test("folder names are matched loosely", function()
+  local folders = require("darkmatter.folders")
+  equal(folders.kind(".github").id, "git")
+  equal(folders.kind("Components").id, "components")
+  equal(folders.kind("__tests__").id, "tests")
+  equal(folders.kind("@types").id, "types")
+  equal(folders.kind("anything-else").id, "plain")
+end)
+
+test("a folder icon can be chosen and reset", function()
+  local folders = require("darkmatter.folders")
+  folders.choose("rockets", "star")
+  equal(folders.kind("rockets").id, "star")
+  folders.choose("rockets", nil)
+  equal(folders.kind("rockets").id, "plain")
+  equal(state.get("folder_icons"), nil)
+end)
+
 test("line authors are shown until hidden", function()
   local authors = require("darkmatter.authors")
   equal(authors.enabled(), true)

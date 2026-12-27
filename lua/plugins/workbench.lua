@@ -1,3 +1,7 @@
+local function folder_name(...)
+  return require("darkmatter.folders").name(...)
+end
+
 return {
   {
     "folke/snacks.nvim",
@@ -42,6 +46,13 @@ return {
     opts = {
       close_if_last_window = true,
       popup_border_style = "rounded",
+      default_component_configs = {
+        icon = {
+          provider = function(...)
+            return require("darkmatter.folders").provider(...)
+          end,
+        },
+      },
       window = {
         position = "left",
         width = require("darkmatter.panels").size("explorer"),
@@ -72,6 +83,7 @@ return {
           },
         },
         components = {
+          name = folder_name,
           age = function(...)
             return require("darkmatter.changes").list_age(...)
           end,
@@ -92,11 +104,18 @@ return {
         },
       },
       filesystem = {
+        components = { name = folder_name },
         follow_current_file = { enabled = true },
         use_libuv_file_watcher = true,
         filtered_items = { visible = true, hide_dotfiles = false, hide_gitignored = true },
       },
     },
+  },
+  {
+    "nvim-mini/mini.icons",
+    opts = function(_, opts)
+      return vim.tbl_deep_extend("force", opts, require("darkmatter.folders").picker_icons())
+    end,
   },
   { "akinsho/bufferline.nvim", enabled = false },
   {

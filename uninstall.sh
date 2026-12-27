@@ -20,6 +20,8 @@ if [ "$(readlink "$command_path" || true)" = "$target/bin/darkmatter" ]; then
   rm -f "$command_path"
 fi
 rm -f "$HOME/.local/bin/darkmatter-window"
+rm -rf "$data_home/fonts/darkmatter"
+rm -f "$HOME/Library/Fonts/DarkmatterIcons.ttf"
 rm -f "$data_home/applications/darkmatter.desktop" \
   "$data_home/icons/hicolor/scalable/apps/darkmatter.svg"
 

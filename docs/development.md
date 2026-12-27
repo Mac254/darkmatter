@@ -42,3 +42,9 @@ Add an entry to `lua/darkmatter/catalog.lua`. Point `module` at a LazyVim extra,
 ## Update the shipped plugins
 
 Run `:Lazy sync`, run the checks, then copy `~/.local/share/darkmatter/lazy-lock.json` over `lazy-lock.json` and commit it.
+
+## Folder icons
+
+`scripts/build-icons.py` draws the icons and writes `assets/icons/DarkmatterIcons.ttf` and `icons.json`. It needs Python with `fonttools` and `skia-pathops`.
+
+To add one, draw it in `symbols()`, run the script, then add its id, colour and folder names to `M.kinds` in `lua/darkmatter/folders.lua`. Add new symbols at the end so the existing ones keep their characters. `darkmatter --gui` installs the new font when it starts.
