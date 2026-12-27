@@ -1,10 +1,10 @@
-local state = require("lovince.state")
+local state = require("darkmatter.state")
 
-local M = { default = "lovince-dark" }
+local M = { default = "darkmatter-dark" }
 
 M.items = {
-  { name = "lovince-dark", label = "Lovince Dark", background = "dark" },
-  { name = "lovince-light", label = "Lovince Light", background = "light" },
+  { name = "darkmatter-dark", label = "Darkmatter Dark", background = "dark" },
+  { name = "darkmatter-light", label = "Darkmatter Light", background = "light" },
   { name = "tokyonight-storm", label = "Tokyo Night Storm", background = "dark" },
   { name = "tokyonight-night", label = "Tokyo Night", background = "dark" },
   { name = "tokyonight-day", label = "Tokyo Night Day", background = "light" },
@@ -94,7 +94,7 @@ function M.pick()
   end
 
   Snacks.picker.pick({
-    source = "lovince_themes",
+    source = "darkmatter_themes",
     title = "Themes",
     items = items,
     layout = { preset = "vscode" },

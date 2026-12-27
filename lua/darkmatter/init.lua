@@ -1,0 +1,98 @@
+local M = { version = "0.1.0", name = "Darkmatter" }
+
+function M.extensions()
+  require("darkmatter.extensions").pick()
+end
+
+function M.themes()
+  require("darkmatter.themes").pick()
+end
+
+function M.settings()
+  require("darkmatter.user").pick()
+end
+
+function M.update()
+  require("darkmatter.maintenance").update()
+end
+
+function M.health()
+  vim.cmd.checkhealth("darkmatter")
+end
+
+function M.menu()
+  require("darkmatter.menus").pick()
+end
+
+function M.about()
+  vim.notify(M.name .. " " .. M.version .. "\nNeovim " .. tostring(vim.version()))
+end
+
+function M.with_module(module, feature, callback)
+  local ok, loaded = pcall(require, module)
+  if ok then
+    return callback(loaded)
+  end
+  vim.notify("Install the " .. feature .. " extension first: :Darkmatter extensions", vim.log.levels.WARN)
+end
+
+function M.projects()
+  require("darkmatter.projects").pick()
+end
+
+function M.folder()
+  require("darkmatter.projects").browse()
+end
+
+function M.background()
+  require("darkmatter.background").pick()
+end
+
+function M.last()
+  require("darkmatter.projects").last()
+end
+
+M.commands = {
+  projects = M.projects,
+  folder = M.folder,
+  last = M.last,
+  extensions = M.extensions,
+  themes = M.themes,
+  background = M.background,
+  settings = M.settings,
+  update = M.update,
+  health = M.health,
+  menu = M.menu,
+  about = M.about,
+}
+
+function M.create_command()
+  vim.api.nvim_create_user_command("Darkmatter", function(input)
+    local name = input.args == "" and "menu" or input.args
+    local command = M.commands[name]
+    if not command then
+      return vim.notify("Unknown command: " .. name, vim.log.levels.ERROR)
+    end
+    command()
+  end, {
+    nargs = "?",
+    desc = M.name,
+    complete = function(prefix)
+      return vim.tbl_filter(function(name)
+        return vim.startswith(name, prefix)
+      end, vim.fn.sort(vim.tbl_keys(M.commands)))
+    end,
+  })
+end
+
+function M.setup()
+  require("darkmatter.menus").setup()
+  require("darkmatter.toolbar").setup()
+  require("darkmatter.tabs").setup()
+  require("darkmatter.projects").setup()
+  require("darkmatter.background").setup()
+  require("darkmatter.code").setup()
+  require("darkmatter.extensions").setup()
+end
+
+return M

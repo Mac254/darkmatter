@@ -5,6 +5,8 @@ local config = vim.fn.stdpath("config")
 
 M.extensions_file = data .. "/extensions.json"
 M.settings_file = data .. "/settings.json"
+M.projects_file = data .. "/projects.json"
+M.background_file = data .. "/background"
 M.lock_file = data .. "/lazy-lock.json"
 M.shipped_lock_file = config .. "/lazy-lock.json"
 
@@ -52,7 +54,7 @@ end
 function M.prepare()
   if not vim.uv.fs_stat(M.extensions_file) then
     M.write(M.extensions_file, {
-      extras = require("lovince.catalog").default_modules(),
+      extras = require("darkmatter.catalog").default_modules(),
       install_version = 8,
       news = vim.empty_dict(),
       version = 8,

@@ -1,5 +1,5 @@
-local catalog = require("lovince.catalog")
-local state = require("lovince.state")
+local catalog = require("darkmatter.catalog")
+local state = require("darkmatter.state")
 
 local M = {}
 
@@ -46,7 +46,7 @@ function M.pick()
   end
 
   Snacks.picker.pick({
-    source = "lovince_extensions",
+    source = "darkmatter_extensions",
     title = "Extensions: Enter to install or remove",
     items = items,
     layout = { preset = "vscode", layout = { width = 0.7, min_width = 90 } },
@@ -79,7 +79,7 @@ end
 function M.apply()
   vim.ui.select({ "Apply now", "Apply on next start" }, { prompt = "Extensions changed" }, function(choice)
     if choice == "Apply now" then
-      require("lovince.maintenance").sync()
+      require("darkmatter.maintenance").sync()
     end
   end)
 end
@@ -95,13 +95,13 @@ function M.suggest(filetype)
   end
   suggested[#suggested + 1] = item.id
   state.set("suggested", suggested)
-  vim.notify(item.name .. " support is available.\nOpen :Lovince extensions to install it.")
+  vim.notify(item.name .. " support is available.\nOpen :Darkmatter extensions to install it.")
   return item
 end
 
 function M.setup()
   vim.api.nvim_create_autocmd("FileType", {
-    group = vim.api.nvim_create_augroup("lovince_suggestions", { clear = true }),
+    group = vim.api.nvim_create_augroup("darkmatter_suggestions", { clear = true }),
     callback = function(event)
       if vim.bo[event.buf].buftype == "" and #vim.api.nvim_list_uis() > 0 then
         M.suggest(event.match)

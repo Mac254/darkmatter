@@ -1,4 +1,4 @@
-local state = require("lovince.state")
+local state = require("darkmatter.state")
 
 local M = {}
 
@@ -10,7 +10,7 @@ local function finish(result, message)
     return vim.notify("That did not finish:\n" .. detail:sub(-1500), vim.log.levels.ERROR)
   end
   if vim.fn.exists(":restart") ~= 2 then
-    return vim.notify(message .. " Close and reopen Lovince IDE to use it.")
+    return vim.notify(message .. " Close and reopen Darkmatter to use it.")
   end
   vim.ui.select({ "Restart now", "Later" }, { prompt = message }, function(choice)
     if choice == "Restart now" then
@@ -45,7 +45,7 @@ function M.update()
         return finish(pull)
       end
       state.merge_lock()
-      M.sync({ restore = true, start_message = "Updating plugins…", message = "Lovince IDE is up to date." })
+      M.sync({ restore = true, start_message = "Updating plugins…", message = "Darkmatter is up to date." })
     end)
   end)
 end

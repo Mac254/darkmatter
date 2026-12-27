@@ -130,7 +130,7 @@ local function syntax_groups(p)
 end
 
 function M.load(name, palette)
-  palette = palette or require("lovince.palettes")[name]
+  palette = palette or require("darkmatter.palettes")[name]
   assert(palette, "Unknown theme: " .. name)
   M.validate(palette)
 

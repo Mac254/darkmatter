@@ -26,10 +26,10 @@ local function first_executable(names)
 end
 
 function M.check()
-  local lovince = require("lovince")
-  local state = require("lovince.state")
+  local darkmatter = require("darkmatter")
+  local state = require("darkmatter.state")
 
-  health.start(lovince.name .. " " .. lovince.version)
+  health.start(darkmatter.name .. " " .. darkmatter.version)
   if vim.fn.has("nvim-0.11.2") == 1 then
     health.ok("Neovim " .. tostring(vim.version()))
   else
@@ -61,8 +61,8 @@ function M.check()
   end
 
   health.start("Extensions")
-  local installed = require("lovince.extensions").installed()
-  for _, item in ipairs(require("lovince.catalog").items) do
+  local installed = require("darkmatter.extensions").installed()
+  for _, item in ipairs(require("darkmatter.catalog").items) do
     if installed[item.module] then
       health.ok(item.name)
     end
@@ -71,7 +71,7 @@ function M.check()
   health.start("Files")
   health.info("Settings: " .. vim.fn.stdpath("config") .. "/lua/user")
   health.info("Data: " .. vim.fn.stdpath("data"))
-  health.info("Theme: " .. (state.get("theme") or require("lovince.themes").default))
+  health.info("Theme: " .. (state.get("theme") or require("darkmatter.themes").default))
 end
 
 return M

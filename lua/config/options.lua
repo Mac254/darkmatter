@@ -15,7 +15,7 @@ opt.showtabline = 2
 opt.laststatus = 3
 opt.listchars = { trail = "·", tab = "→ " }
 opt.title = true
-opt.titlestring = "%t — Lovince IDE"
+opt.titlestring = "%t — Darkmatter"
 
 vim.g.lazyvim_prettier_needs_config = false
 
@@ -30,4 +30,4 @@ if vim.g.neovide then
   vim.g.neovide_scroll_animation_length = 0.2
 end
 
-require("lovince.user").load("options")
+require("darkmatter.user").load("options")

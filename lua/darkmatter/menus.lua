@@ -12,9 +12,15 @@ local function pick(name)
   end
 end
 
-local function lovince(name)
+local function darkmatter(name)
   return function()
-    require("lovince")[name]()
+    require("darkmatter")[name]()
+  end
+end
+
+local function code(name)
+  return function()
+    require("darkmatter.code")[name]()
   end
 end
 
@@ -23,13 +29,13 @@ local function extension(command, feature)
     if vim.fn.exists(":" .. command:match("^%w+")) == 2 then
       return vim.cmd(command)
     end
-    vim.notify("Install the " .. feature .. " extension first: :Lovince extensions", vim.log.levels.WARN)
+    vim.notify("Install the " .. feature .. " extension first: :Darkmatter extensions", vim.log.levels.WARN)
   end
 end
 
 local function dap(name)
   return function()
-    require("lovince").with_module("dap", "Debugger", function(module)
+    require("darkmatter").with_module("dap", "Debugger", function(module)
       module[name]()
     end)
   end
@@ -37,12 +43,12 @@ end
 
 local function neotest(action)
   return function()
-    require("lovince").with_module("neotest", "Test runner", action)
+    require("darkmatter").with_module("neotest", "Test runner", action)
   end
 end
 
 local function claude(command)
-  return require("lovince.claude").command(command)
+  return require("darkmatter.claude").command(command)
 end
 
 M.items = {
@@ -52,10 +58,11 @@ M.items = {
       { "New File", cmd("enew"), "Ctrl+N" },
       { "Open File", pick("smart"), "Ctrl+P" },
       { "Open Recent", pick("recent"), "Space f r" },
-      { "Open Project", pick("projects"), "Space f p" },
+      { "Open Project", darkmatter("projects"), "Alt+P" },
+      { "Open Folder", darkmatter("folder"), "Space f o" },
       { "Save", cmd("write"), "Ctrl+S" },
       { "Save All", cmd("wall") },
-      { "Settings", lovince("settings"), "Space i s" },
+      { "Settings", darkmatter("settings"), "Space i s" },
       { "Quit", cmd("confirm qall"), "Space q q" },
     },
   },
@@ -65,6 +72,9 @@ M.items = {
       { "Find in File", pick("lines"), "Ctrl+F" },
       { "Find in Workspace", pick("grep"), "Ctrl+Shift+F" },
       { "Find and Replace", extension("GrugFar", "search"), "Space s r" },
+      { "Go to Definition", code("definition"), "F12" },
+      { "Peek Definition", code("peek"), "Alt+F12" },
+      { "Find Usages", code("usages"), "Shift+F12" },
       { "Go to Symbol", pick("lsp_symbols"), "Ctrl+Shift+O" },
       { "Command Palette", pick("commands"), "F1" },
     },
@@ -76,8 +86,9 @@ M.items = {
       { "Outline", extension("Outline", "Symbol outline"), "Space c s" },
       { "Problems", cmd("Trouble diagnostics toggle"), "Ctrl+Shift+M" },
       { "Notifications", pick("notifications"), "Space n" },
-      { "Themes", lovince("themes"), "Space i t" },
-      { "Extensions", lovince("extensions"), "Ctrl+Shift+X" },
+      { "Themes", darkmatter("themes"), "Space i t" },
+      { "Background Image", darkmatter("background"), "Space i b" },
+      { "Extensions", darkmatter("extensions"), "Ctrl+Shift+X" },
     },
   },
   {
@@ -145,20 +156,21 @@ M.items = {
     items = {
       { "Keyboard Shortcuts", pick("keymaps"), "Space s k" },
       { "Help Pages", pick("help"), "Space s h" },
-      { "Health Check", lovince("health"), "Space i h" },
-      { "Check for Updates", lovince("update"), "Space i u" },
-      { "About", lovince("about") },
+      { "Health Check", darkmatter("health"), "Space i h" },
+      { "Check for Updates", darkmatter("update"), "Space i u" },
+      { "About", darkmatter("about") },
     },
   },
 }
 
 local context_menu = {
   { "n", "Go to Definition", "<Cmd>lua Snacks.picker.lsp_definitions()<CR>" },
-  { "n", "Find References", "<Cmd>lua Snacks.picker.lsp_references()<CR>" },
+  { "n", "Peek Definition", "<Cmd>lua require('darkmatter.code').peek()<CR>" },
+  { "n", "Find Usages", "<Cmd>lua require('darkmatter.code').usages()<CR>" },
   { "n", "Rename Symbol", "<Cmd>lua vim.lsp.buf.rename()<CR>" },
   { "nv", "Quick Fix", "<Cmd>lua vim.lsp.buf.code_action()<CR>" },
   { "nv", "Format", "<Cmd>lua LazyVim.format({ force = true })<CR>" },
-  { "v", "Ask Claude", "<Cmd>lua require('lovince.claude').run('ClaudeCodeSend')<CR>" },
+  { "v", "Ask Claude", "<Cmd>lua require('darkmatter.claude').run('ClaudeCodeSend')<CR>" },
   { "v", "Cut", '"+d' },
   { "v", "Copy", '"+y' },
   { "nv", "Paste", '"+p' },
@@ -180,7 +192,7 @@ function M.run(menu_index, item_index)
 end
 
 function M.popup(menu_index)
-  vim.cmd("popup! ]Lovince" .. M.items[menu_index].label)
+  vim.cmd("popup! ]Darkmatter" .. M.items[menu_index].label)
 end
 
 function M.pick()
@@ -208,11 +220,11 @@ end
 
 function M.setup()
   for menu_index, menu in ipairs(M.items) do
-    local root = "]Lovince" .. menu.label
+    local root = "]Darkmatter" .. menu.label
     pcall(vim.cmd, "silent! aunmenu " .. root)
     for item_index, item in ipairs(menu.items) do
       local shortcut = item[3] and "<Tab>" .. escape(item[3]) or ""
-      local run = ("<Cmd>lua require('lovince.menus').run(%d, %d)<CR>"):format(menu_index, item_index)
+      local run = ("<Cmd>lua require('darkmatter.menus').run(%d, %d)<CR>"):format(menu_index, item_index)
       vim.cmd(("anoremenu %s.%s%s %s"):format(root, escape(item[1]), shortcut, run))
     end
   end

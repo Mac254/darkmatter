@@ -1,6 +1,6 @@
 local M = {}
 
-M["lovince-dark"] = {
+M["darkmatter-dark"] = {
   background = "dark",
   bg = "#1f1f24",
   bg_dark = "#252529",
@@ -30,7 +30,7 @@ M["lovince-dark"] = {
   },
 }
 
-M["lovince-light"] = {
+M["darkmatter-light"] = {
   background = "light",
   bg = "#ffffff",
   bg_dark = "#f2f2f4",

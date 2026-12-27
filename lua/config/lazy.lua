@@ -1,4 +1,4 @@
-local state = require("lovince.state")
+local state = require("darkmatter.state")
 
 state.prepare()
 
@@ -22,7 +22,7 @@ if not vim.uv.fs_stat(lazypath) then
     }, { text = true })
     :wait()
   if result.code ~= 0 then
-    error("Lovince IDE could not download its plugin manager:\n" .. result.stderr)
+    error("Darkmatter could not download its plugin manager:\n" .. result.stderr)
   end
 end
 
@@ -49,3 +49,5 @@ require("lazy").setup({
     rtp = { disabled_plugins = { "gzip", "tarPlugin", "tohtml", "tutor", "zipPlugin" } },
   },
 })
+
+require("darkmatter").create_command()

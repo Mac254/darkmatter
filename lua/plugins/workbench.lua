@@ -4,19 +4,28 @@ return {
     opts = {
       dashboard = {
         preset = {
-          header = "L O V I N C E   I D E",
+          header = "D A R K M A T T E R",
           keys = {
             { icon = "\u{f002} ", key = "f", desc = "Open File", action = ":lua Snacks.picker.smart()" },
             { icon = "\u{f15b} ", key = "n", desc = "New File", action = ":ene | startinsert" },
-            { icon = "\u{f07b} ", key = "p", desc = "Projects", action = ":lua Snacks.picker.projects()" },
+            { icon = "\u{f07b} ", key = "p", desc = "Open Project", action = ":Darkmatter projects" },
+            { icon = "\u{f07c} ", key = "o", desc = "Open Folder", action = ":Darkmatter folder" },
             { icon = "\u{f1da} ", key = "r", desc = "Recent Files", action = ":lua Snacks.picker.recent()" },
             { icon = "\u{f0b0} ", key = "g", desc = "Search Workspace", action = ":lua Snacks.picker.grep()" },
-            { icon = "\u{f0e2} ", key = "s", desc = "Restore Session", section = "session" },
-            { icon = "\u{f12e} ", key = "x", desc = "Extensions", action = ":Lovince extensions" },
-            { icon = "\u{f1fc} ", key = "t", desc = "Themes", action = ":Lovince themes" },
-            { icon = "\u{f013} ", key = "c", desc = "Settings", action = ":Lovince settings" },
+            { icon = "\u{f0e2} ", key = "l", desc = "Reopen Last Project", action = ":Darkmatter last" },
+            { icon = "\u{f12e} ", key = "x", desc = "Extensions", action = ":Darkmatter extensions" },
+            { icon = "\u{f1fc} ", key = "t", desc = "Themes", action = ":Darkmatter themes" },
+            { icon = "\u{f013} ", key = "c", desc = "Settings", action = ":Darkmatter settings" },
             { icon = "\u{f011} ", key = "q", desc = "Quit", action = ":qa" },
           },
+        },
+        sections = {
+          { section = "header" },
+          { section = "keys", padding = 1 },
+          function()
+            return require("darkmatter.projects").dashboard_items()
+          end,
+          { section = "startup", padding = { 0, 1 } },
         },
       },
       picker = {
@@ -39,13 +48,13 @@ return {
         mappings = {
           ["<LeftRelease>"] = {
             function(state)
-              require("lovince.explorer").release(state)
+              require("darkmatter.explorer").release(state)
             end,
             desc = "open",
           },
           ["<2-LeftMouse>"] = {
             function()
-              require("lovince.explorer").double_click()
+              require("darkmatter.explorer").double_click()
             end,
             desc = "open",
           },

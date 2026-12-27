@@ -1,5 +1,7 @@
 local map = vim.keymap.set
-local lovince = require("lovince")
+local darkmatter = require("darkmatter")
+
+local code = require("darkmatter.code")
 
 local function picker(name, opts)
   return function()
@@ -7,11 +9,11 @@ local function picker(name, opts)
   end
 end
 
-local claude = require("lovince.claude").command
+local claude = require("darkmatter.claude").command
 
 local function dap(name)
   return function()
-    lovince.with_module("dap", "debugger", function(module)
+    darkmatter.with_module("dap", "debugger", function(module)
       module[name]()
     end)
   end
@@ -55,14 +57,20 @@ map({ "n", "i" }, "<C-b>", "<cmd>Neotree toggle<cr>", { desc = "Toggle explorer"
 map("n", "<C-S-e>", "<cmd>Neotree focus<cr>", { desc = "Focus explorer" })
 map("n", "<C-S-g>", "<cmd>Neotree focus git_status<cr>", { desc = "Source control" })
 map("n", "<C-S-m>", "<cmd>Trouble diagnostics toggle<cr>", { desc = "Problems" })
-map("n", "<C-S-x>", lovince.extensions, { desc = "Extensions" })
+map("n", "<C-S-x>", darkmatter.extensions, { desc = "Extensions" })
 map({ "n", "i", "t" }, "<C-`>", function()
   Snacks.terminal.toggle(nil, { win = { position = "bottom", height = 0.3 } })
 end, { desc = "Toggle terminal" })
 
 map("n", "<F2>", "<leader>cr", { remap = true, desc = "Rename symbol" })
-map("n", "<F12>", picker("lsp_definitions"), { desc = "Go to definition" })
-map("n", "<S-F12>", picker("lsp_references"), { desc = "Find references" })
+map("n", "<F12>", code.definition, { desc = "Go to definition" })
+map("n", "<C-LeftMouse>", code.click, { desc = "Go to definition" })
+map("n", "<A-F12>", code.peek, { desc = "Peek definition" })
+map("n", "<leader>cp", code.peek, { desc = "Peek definition" })
+map("n", "<S-F12>", code.usages, { desc = "Find usages" })
+map("n", "<leader>cu", code.usages_panel, { desc = "Usages panel" })
+map("n", "<A-Left>", "<C-o>", { desc = "Go back" })
+map("n", "<A-Right>", "<C-i>", { desc = "Go forward" })
 map({ "n", "x" }, "<C-.>", vim.lsp.buf.code_action, { desc = "Quick fix" })
 
 map("n", "<F5>", dap("continue"), { desc = "Start or continue debugging" })
@@ -75,13 +83,21 @@ map("n", "<S-F11>", dap("step_out"), { desc = "Step out" })
 map({ "n", "i", "t" }, "<A-c>", claude("ClaudeCode"), { desc = "Open or close Claude" })
 map("x", "<A-c>", claude("ClaudeCodeSend"), { desc = "Ask Claude about the selection" })
 
-map("n", "<leader>m", lovince.menu, { desc = "Menu" })
-map("n", "<leader>ix", lovince.extensions, { desc = "Extensions" })
-map("n", "<leader>it", lovince.themes, { desc = "Themes" })
-map("n", "<leader>is", lovince.settings, { desc = "Settings" })
-map("n", "<leader>iu", lovince.update, { desc = "Update" })
-map("n", "<leader>ih", lovince.health, { desc = "Health check" })
-map("n", "<leader>uC", lovince.themes, { desc = "Themes" })
+map({ "n", "i" }, "<A-p>", darkmatter.projects, { desc = "Open project" })
+map("n", "<leader>fp", darkmatter.projects, { desc = "Open project" })
+map("n", "<leader>fo", darkmatter.folder, { desc = "Open folder" })
+
+map("n", "<leader>m", darkmatter.menu, { desc = "Menu" })
+map("n", "<leader>ix", darkmatter.extensions, { desc = "Extensions" })
+map("n", "<leader>it", darkmatter.themes, { desc = "Themes" })
+map("n", "<leader>ib", darkmatter.background, { desc = "Background image" })
+map("n", "<leader>in", function()
+  require("darkmatter.background").next()
+end, { desc = "Next background image" })
+map("n", "<leader>is", darkmatter.settings, { desc = "Settings" })
+map("n", "<leader>iu", darkmatter.update, { desc = "Update" })
+map("n", "<leader>ih", darkmatter.health, { desc = "Health check" })
+map("n", "<leader>uC", darkmatter.themes, { desc = "Themes" })
 
 if vim.g.neovide then
   local function zoom(factor)
@@ -94,4 +110,4 @@ if vim.g.neovide then
   map("n", "<C-0>", zoom(), { desc = "Reset zoom" })
 end
 
-require("lovince.user").load("keymaps")
+require("darkmatter.user").load("keymaps")

@@ -5,7 +5,7 @@ local function lazyvim(name)
 end
 
 local function own(name)
-  return "lovince.ext." .. name
+  return "darkmatter.ext." .. name
 end
 
 M.items = {
@@ -285,6 +285,7 @@ M.items = {
     category = "Workbench",
     name = "Sticky scroll",
     module = lazyvim("ui.treesitter-context"),
+    default = true,
     about = "Keep the current function visible while scrolling",
   },
   {

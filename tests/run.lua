@@ -1,17 +1,19 @@
-local state = require("lovince.state")
-local catalog = require("lovince.catalog")
-local extensions = require("lovince.extensions")
-local themes = require("lovince.themes")
-local menus = require("lovince.menus")
+local state = require("darkmatter.state")
+local catalog = require("darkmatter.catalog")
+local extensions = require("darkmatter.extensions")
+local themes = require("darkmatter.themes")
+local menus = require("darkmatter.menus")
 
-local original = { state.extensions_file, state.settings_file }
+local original = { state.extensions_file, state.settings_file, state.projects_file, state.background_file }
 local results = { passed = 0, failed = {} }
 
 local function test(name, body)
   state.extensions_file = vim.fn.tempname()
   state.settings_file = vim.fn.tempname()
+  state.projects_file = vim.fn.tempname()
+  state.background_file = vim.fn.tempname()
   local ok, message = xpcall(body, debug.traceback)
-  state.extensions_file, state.settings_file = original[1], original[2]
+  state.extensions_file, state.settings_file, state.projects_file, state.background_file = unpack(original)
   if ok then
     results.passed = results.passed + 1
   else
@@ -72,9 +74,9 @@ test("every theme loads", function()
 end)
 
 test("the chosen theme is saved", function()
-  themes.save("lovince-light")
-  equal(themes.current(), "lovince-light")
-  equal(vim.g.colors_name, "lovince-light")
+  themes.save("darkmatter-light")
+  equal(themes.current(), "darkmatter-light")
+  equal(vim.g.colors_name, "darkmatter-light")
 end)
 
 test("an unknown theme falls back to the default", function()
@@ -84,11 +86,11 @@ test("an unknown theme falls back to the default", function()
 end)
 
 test("invalid palettes are rejected", function()
-  local ok, message = pcall(require("lovince.theme").load, "bad", { bg = "red" })
+  local ok, message = pcall(require("darkmatter.theme").load, "bad", { bg = "red" })
   assert(not ok and message:find("Theme colours missing"), message)
 end)
 
-test("text in the Lovince themes is readable", function()
+test("text in the Darkmatter themes is readable", function()
   local function luminance(hex)
     local channels = {}
     for pair in hex:sub(2):gmatch("%x%x") do
@@ -97,7 +99,7 @@ test("text in the Lovince themes is readable", function()
     end
     return 0.2126 * channels[1] + 0.7152 * channels[2] + 0.0722 * channels[3]
   end
-  for name, palette in pairs(require("lovince.palettes")) do
+  for name, palette in pairs(require("darkmatter.palettes")) do
     local colors = vim.tbl_extend("force", { fg = palette.fg, muted = palette.muted }, palette.syntax)
     for key, color in pairs(colors) do
       local a, b = luminance(color), luminance(palette.bg)
@@ -110,13 +112,13 @@ end)
 test("every menu entry is registered", function()
   menus.setup()
   for _, menu in ipairs(menus.items) do
-    local registered = vim.fn.menu_get("]Lovince" .. menu.label, "n")[1]
+    local registered = vim.fn.menu_get("]Darkmatter" .. menu.label, "n")[1]
     equal(#registered.submenus, #menu.items)
   end
 end)
 
 test("files with the same name show their folder", function()
-  local tabs = require("lovince.tabs")
+  local tabs = require("darkmatter.tabs")
   local first = vim.fn.bufadd("/tmp/one/index.ts")
   local second = vim.fn.bufadd("/tmp/two/index.ts")
   local other = vim.fn.bufadd("/tmp/two/main.ts")
@@ -128,16 +130,64 @@ test("files with the same name show their folder", function()
 end)
 
 test("the toolbar and tabs render", function()
-  local toolbar = vim.api.nvim_eval_statusline(require("lovince.toolbar").render(), { use_tabline = true })
+  local toolbar = vim.api.nvim_eval_statusline(require("darkmatter.toolbar").render(), { use_tabline = true })
   for _, menu in ipairs(menus.items) do
     assert(toolbar.str:find(menu.label, 1, true), menu.label .. " missing from the toolbar")
   end
-  local tabs = vim.api.nvim_eval_statusline(require("lovince.tabs").render(), { use_winbar = true })
+  local tabs = vim.api.nvim_eval_statusline(require("darkmatter.tabs").render(), { use_winbar = true })
   assert(tabs.str:find("Untitled", 1, true), tabs.str)
 end)
 
+test("projects are remembered newest first without repeats", function()
+  local projects = require("darkmatter.projects")
+  local first, second = vim.fn.tempname(), vim.fn.tempname()
+  vim.fn.mkdir(first)
+  vim.fn.mkdir(second)
+  local function paths()
+    return vim.tbl_map(function(project)
+      return project.path
+    end, projects.list())
+  end
+  projects.remember(first)
+  projects.remember(second)
+  projects.remember(first .. "/")
+  equal(paths(), { first, second })
+  vim.fn.delete(second, "d")
+  equal(paths(), { first })
+  projects.forget(first)
+  equal(paths(), {})
+end)
+
+test("the home folder is not a project", function()
+  local projects = require("darkmatter.projects")
+  projects.remember("~")
+  equal(projects.list(), {})
+end)
+
+test("background settings are saved and removed", function()
+  local background = require("darkmatter.background")
+  local folder = vim.fn.tempname()
+  vim.fn.mkdir(folder)
+  for _, name in ipairs({ "a.png", "b.JPG", "notes.txt" }) do
+    vim.fn.writefile({}, folder .. "/" .. name)
+  end
+  background.set({ folder = folder })
+  equal(#background.images(), 2)
+  background.next()
+  equal(vim.fs.basename(background.settings().image), "a.png")
+  background.next()
+  equal(vim.fs.basename(background.settings().image), "b.JPG")
+  background.next()
+  equal(vim.fs.basename(background.settings().image), "a.png")
+  background.set({ shuffle = true })
+  equal(vim.fn.readfile(state.background_file)[4], folder)
+  background.set(nil)
+  equal(background.settings(), nil)
+  equal(vim.fn.filereadable(state.background_file), 0)
+end)
+
 test("user templates are valid Lua", function()
-  for _, file in ipairs(require("lovince.user").files) do
+  for _, file in ipairs(require("darkmatter.user").files) do
     local path = vim.fn.stdpath("config") .. "/templates/" .. file.path:gsub("^lua/", "")
     assert(loadfile(path))
   end

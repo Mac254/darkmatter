@@ -1,6 +1,6 @@
 local M = {}
 
-local expression = "%{%v:lua.require'lovince.tabs'.render()%}"
+local expression = "%{%v:lua.require'darkmatter.tabs'.render()%}"
 
 local function is_editor(window)
   return vim.api.nvim_win_get_config(window).relative == "" and vim.bo[vim.api.nvim_win_get_buf(window)].buftype == ""
@@ -39,11 +39,11 @@ local function icon_for(name, active)
     return "", nil
   end
   local icon, source = icons.get("file", name)
-  local group = "LovinceTabIcon" .. source .. (active and "Active" or "")
+  local group = "DarkmatterTabIcon" .. source .. (active and "Active" or "")
   if vim.fn.hlexists(group) == 0 or vim.tbl_isempty(vim.api.nvim_get_hl(0, { name = group })) then
     vim.api.nvim_set_hl(0, group, {
       fg = vim.api.nvim_get_hl(0, { name = source, link = false }).fg,
-      bg = vim.api.nvim_get_hl(0, { name = active and "LovinceTabActive" or "LovinceTab", link = false }).bg,
+      bg = vim.api.nvim_get_hl(0, { name = active and "DarkmatterTabActive" or "DarkmatterTab", link = false }).bg,
     })
   end
   return icon .. " ", group
@@ -85,13 +85,13 @@ function M.render()
 
   local available = vim.api.nvim_win_get_width(0) - 4
   local first, last = visible_range(widths, position, available)
-  local parts = { first > 1 and "%#LovinceTab#‹ " or "" }
+  local parts = { first > 1 and "%#DarkmatterTab#‹ " or "" }
   for index = first, last do
     local buffer = buffers[index]
     local active = buffer == current
-    local base = active and "LovinceTabActive" or "LovinceTab"
+    local base = active and "DarkmatterTabActive" or "DarkmatterTab"
     local icon, icon_group = icon_for(labels[buffer], active)
-    parts[#parts + 1] = ("%%#%s#%%%d@v:lua.LovinceTabClick@ %%#%s#%s%%#%s#%s %%X"):format(
+    parts[#parts + 1] = ("%%#%s#%%%d@v:lua.DarkmatterTabClick@ %%#%s#%s%%#%s#%s %%X"):format(
       base,
       buffer,
       icon_group or base,
@@ -99,9 +99,12 @@ function M.render()
       base,
       (labels[buffer]:gsub("%%", "%%%%"))
     )
-    parts[#parts + 1] = ("%%%d@v:lua.LovinceTabClose@%s %%X"):format(buffer, vim.bo[buffer].modified and "●" or "×")
+    parts[#parts + 1] = ("%%%d@v:lua.DarkmatterTabClose@%s %%X"):format(
+      buffer,
+      vim.bo[buffer].modified and "●" or "×"
+    )
   end
-  parts[#parts + 1] = last < #buffers and "%#LovinceTab# ›" or "%#LovinceTab#"
+  parts[#parts + 1] = last < #buffers and "%#DarkmatterTab# ›" or "%#DarkmatterTab#"
   return table.concat(parts)
 end
 
@@ -123,20 +126,20 @@ local function colors()
   local function get(name)
     return vim.api.nvim_get_hl(0, { name = name, link = false })
   end
-  for _, group in ipairs(vim.fn.getcompletion("LovinceTabIcon", "highlight")) do
+  for _, group in ipairs(vim.fn.getcompletion("DarkmatterTabIcon", "highlight")) do
     vim.api.nvim_set_hl(0, group, {})
   end
   local normal, bar, muted = get("Normal"), get("StatusLine"), get("Comment")
   local set = vim.api.nvim_set_hl
-  set(0, "LovinceToolbar", { fg = normal.fg, bg = bar.bg })
-  set(0, "LovinceToolbarTitle", { fg = muted.fg, bg = bar.bg })
-  set(0, "LovinceToolbarRun", { fg = get("DiagnosticOk").fg, bg = bar.bg })
-  set(0, "LovinceTab", { fg = muted.fg, bg = bar.bg })
-  set(0, "LovinceTabActive", { fg = normal.fg, bg = normal.bg, bold = true })
+  set(0, "DarkmatterToolbar", { fg = normal.fg, bg = bar.bg })
+  set(0, "DarkmatterToolbarTitle", { fg = muted.fg, bg = bar.bg })
+  set(0, "DarkmatterToolbarRun", { fg = get("DiagnosticOk").fg, bg = bar.bg })
+  set(0, "DarkmatterTab", { fg = muted.fg, bg = bar.bg })
+  set(0, "DarkmatterTabActive", { fg = normal.fg, bg = normal.bg, bold = true })
 end
 
 function M.setup()
-  _G.LovinceTabClick = function(buffer, _, button)
+  _G.DarkmatterTabClick = function(buffer, _, button)
     if button == "m" then
       return close(buffer)
     end
@@ -148,10 +151,10 @@ function M.setup()
       end
     end)
   end
-  _G.LovinceTabClose = close
+  _G.DarkmatterTabClose = close
 
   colors()
-  local group = vim.api.nvim_create_augroup("lovince_tabs", { clear = true })
+  local group = vim.api.nvim_create_augroup("darkmatter_tabs", { clear = true })
   vim.api.nvim_create_autocmd("ColorScheme", { group = group, callback = colors })
   vim.api.nvim_create_autocmd({ "BufWinEnter", "WinEnter", "TermOpen" }, {
     group = group,

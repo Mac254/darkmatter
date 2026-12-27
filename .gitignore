@@ -1,5 +1,5 @@
 /lua/user/
 /colors/*
-!/colors/lovince-*.lua
+!/colors/darkmatter-*.lua
 /.luarc.json
 *.log

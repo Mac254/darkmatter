@@ -3,7 +3,7 @@ return {
     "LazyVim/LazyVim",
     opts = {
       colorscheme = function()
-        require("lovince.themes").load()
+        require("darkmatter.themes").load()
       end,
       news = { lazyvim = false, neovim = false },
     },

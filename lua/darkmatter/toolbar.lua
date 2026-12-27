@@ -1,4 +1,4 @@
-local menus = require("lovince.menus")
+local menus = require("darkmatter.menus")
 
 local M = {}
 
@@ -7,14 +7,14 @@ local buttons_width = 42
 
 local function dap(name)
   return function()
-    require("lovince").with_module("dap", "Debugger", function(module)
+    require("darkmatter").with_module("dap", "Debugger", function(module)
       module[name]()
     end)
   end
 end
 
 M.buttons = {
-  { icon = "\u{f04b} Run", group = "LovinceToolbarRun", action = dap("continue") },
+  { icon = "\u{f04b} Run", group = "DarkmatterToolbarRun", action = dap("continue") },
   { icon = "\u{f188}", action = dap("toggle_breakpoint") },
   {
     icon = "\u{f002}",
@@ -34,17 +34,17 @@ M.buttons = {
       Snacks.terminal.toggle(nil, { win = { position = "bottom", height = 0.3 } })
     end,
   },
-  { icon = "\u{f075} Claude", action = require("lovince.claude").command("ClaudeCode") },
+  { icon = "\u{f075} Claude", action = require("darkmatter.claude").command("ClaudeCode") },
   {
     icon = "\u{f12e}",
     action = function()
-      require("lovince").extensions()
+      require("darkmatter").extensions()
     end,
   },
   {
     icon = "\u{f013}",
     action = function()
-      require("lovince").settings()
+      require("darkmatter").settings()
     end,
   },
 }
@@ -60,7 +60,7 @@ local function pages()
   end
   local parts = {}
   for index = 1, count do
-    local group = index == vim.fn.tabpagenr() and "LovinceToolbarRun" or "LovinceToolbar"
+    local group = index == vim.fn.tabpagenr() and "DarkmatterToolbarRun" or "DarkmatterToolbar"
     parts[#parts + 1] = ("%%#%s#%%%dT %d %%T"):format(group, index, index)
   end
   return table.concat(parts)
@@ -70,18 +70,18 @@ function M.render()
   local columns = vim.o.columns
   local left = {}
   if columns < menus_width then
-    left[1] = "%0@v:lua.LovinceMenuClick@ Menu %X"
+    left[1] = "%0@v:lua.DarkmatterMenuClick@ Menu %X"
   else
     for index, menu in ipairs(menus.items) do
-      left[#left + 1] = ("%%%d@v:lua.LovinceMenuClick@ %s %%X"):format(index, menu.label)
+      left[#left + 1] = ("%%%d@v:lua.DarkmatterMenuClick@ %s %%X"):format(index, menu.label)
     end
   end
 
   local right = {}
   if columns >= menus_width + buttons_width then
     for index, button in ipairs(M.buttons) do
-      right[#right + 1] = ("%%#%s#%%%d@v:lua.LovinceButtonClick@ %s  %%X"):format(
-        button.group or "LovinceToolbar",
+      right[#right + 1] = ("%%#%s#%%%d@v:lua.DarkmatterButtonClick@ %s  %%X"):format(
+        button.group or "DarkmatterToolbar",
         index,
         button.icon
       )
@@ -89,11 +89,11 @@ function M.render()
   end
 
   return table.concat({
-    "%#LovinceToolbar# ",
+    "%#DarkmatterToolbar# ",
     table.concat(left),
-    "%=%#LovinceToolbarTitle#",
+    "%=%#DarkmatterToolbarTitle#%0@v:lua.DarkmatterProjectClick@ ",
     escape(vim.fn.fnamemodify(vim.fn.getcwd(), ":t")),
-    "%#LovinceToolbar#%=",
+    " %X%#DarkmatterToolbar#%=",
     pages(),
     table.concat(right),
   })
@@ -109,7 +109,7 @@ local function run(action)
 end
 
 function M.setup()
-  _G.LovinceMenuClick = function(index)
+  _G.DarkmatterMenuClick = function(index)
     run(function()
       if index == 0 then
         menus.pick()
@@ -118,14 +118,17 @@ function M.setup()
       end
     end)
   end
-  _G.LovinceButtonClick = function(index)
+  _G.DarkmatterProjectClick = function()
+    run(require("darkmatter").projects)
+  end
+  _G.DarkmatterButtonClick = function(index)
     run(M.buttons[index].action)
   end
 
   vim.o.showtabline = 2
-  vim.o.tabline = "%!v:lua.require'lovince.toolbar'.render()"
+  vim.o.tabline = "%!v:lua.require'darkmatter.toolbar'.render()"
   vim.api.nvim_create_autocmd("User", {
-    group = vim.api.nvim_create_augroup("lovince_toolbar", { clear = true }),
+    group = vim.api.nvim_create_augroup("darkmatter_toolbar", { clear = true }),
     pattern = "SnacksDashboardOpened",
     callback = function()
       vim.o.showtabline = 2
