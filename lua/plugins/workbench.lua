@@ -69,6 +69,17 @@ return {
   },
   { "akinsho/bufferline.nvim", enabled = false },
   {
+    "nvim-lualine/lualine.nvim",
+    opts = function(_, opts)
+      opts.sections.lualine_b = {
+        "branch",
+        function()
+          return require("darkmatter.git").ahead_behind
+        end,
+      }
+    end,
+  },
+  {
     "lewis6991/gitsigns.nvim",
     opts = function(_, opts)
       opts.current_line_blame = require("darkmatter.authors").enabled()
