@@ -12,9 +12,9 @@ local function finish(result, message)
   if vim.fn.exists(":restart") ~= 2 then
     return vim.notify(message .. " Close and reopen Darkmatter to use it.")
   end
-  vim.ui.select({ "Restart now", "Later" }, { prompt = message }, function(choice)
-    if choice == "Restart now" then
-      vim.cmd("confirm restart")
+  vim.ui.select({ "Reload now", "Later" }, { prompt = message }, function(choice)
+    if choice == "Reload now" then
+      vim.schedule(require("darkmatter.reload").start)
     end
   end)
 end

@@ -104,6 +104,16 @@ local function switch(path)
   restore()
 end
 
+function M.resume(path, files)
+  close_everything()
+  vim.cmd.cd(vim.fn.fnameescape(path))
+  if files then
+    return restore()
+  end
+  show_start()
+  vim.cmd("Neotree show dir=" .. vim.fn.fnameescape(path))
+end
+
 function M.open(path)
   path = normalize(path)
   if vim.fn.isdirectory(path) == 0 then

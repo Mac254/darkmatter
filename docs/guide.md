@@ -12,6 +12,15 @@ darkmatter --last
 
 The start screen lists your recent projects. `Alt+P` switches project at any time, and each project reopens with the files you left open.
 
+### Reload
+
+Choose **File › Reload Darkmatter** or press `Ctrl+Shift+R` after an update, a settings change, or when something looks stuck. It restarts in the same window.
+
+- Your files, the cursor, the terminal panel and the same Claude chat come back.
+- It asks first about unsaved files and lists the terminal commands it will stop.
+- If Claude is still working, choose **Wait for Claude**. Darkmatter asks again when Claude finishes.
+- Text you have written to Claude but not sent, and earlier terminal output, do not come back.
+
 ## Find out what something does
 
 Hold the mouse still over a menu, button, tab, panel header or divider. A small box says what it does and shows its shortcut. In an open menu, the description is on the bottom edge.

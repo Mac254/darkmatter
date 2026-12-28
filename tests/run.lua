@@ -151,6 +151,39 @@ test("a menu stays open until it is used", function()
   vim.api.nvim_win_close(other, true)
 end)
 
+test("reloading says what it will stop", function()
+  local question = require("darkmatter.reload").question
+  equal(question({ commands = {} }), nil)
+  equal(question({ commands = { "bun run dev", "htop" } }), "This stops: bun run dev, htop.")
+  equal(question({ commands = {}, claude = { busy = true } }), "Claude is still working.")
+  assert(question({ commands = {}, claude = { busy = false } }):find("chat reopens", 1, true))
+end)
+
+test("reloading reopens the same Claude chat", function()
+  local reload = require("darkmatter.reload")
+  local original_folder = vim.env.CLAUDE_CONFIG_DIR
+  local folder = vim.fn.tempname()
+  vim.env.CLAUDE_CONFIG_DIR = folder
+  vim.fn.mkdir(folder .. "/sessions", "p")
+  vim.fn.mkdir(folder .. "/projects/app", "p")
+  local function record(pid, details)
+    vim.fn.writefile({ vim.json.encode(details) }, ("%s/sessions/%d.json"):format(folder, pid))
+  end
+  record(1, { sessionId = "abc-1", status = "busy", cwd = "/work" })
+  record(2, { sessionId = "abc-2", status = "idle" })
+  record(3, { sessionId = "bad id; quit" })
+  vim.fn.writefile({ "{}" }, folder .. "/projects/app/abc-1.jsonl")
+  local ok, message = pcall(function()
+    equal(reload.chat(1), { known = true, id = "abc-1", cwd = "/work", busy = true })
+    equal(reload.claude_arguments(reload.chat(1)), " --resume abc-1")
+    equal(reload.claude_arguments(reload.chat(2)), "")
+    equal(reload.claude_arguments(reload.chat(3)), " --continue")
+    equal(reload.claude_arguments(reload.chat(4)), " --continue")
+  end)
+  vim.env.CLAUDE_CONFIG_DIR = original_folder
+  assert(ok, message)
+end)
+
 test("the menu guide matches the menus", function()
   local guide = dofile(vim.fn.stdpath("config") .. "/scripts/menu-docs.lua")
   if vim.env.UPDATE_DOCS then

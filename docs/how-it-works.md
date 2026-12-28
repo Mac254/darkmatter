@@ -32,6 +32,8 @@ For anyone changing the code. It explains each part and why it is built that way
 | `tips` | The boxes shown when the mouse rests on something |
 | `panels`, `panel_buttons` | Resizing, moving, hiding and closing panels |
 | `typing` | Sends keys to the terminal when a terminal panel is in normal mode |
+| `explorer` | Clicks in the file list |
+| `reload` | Restarts in the same window, then reopens files, the terminal and the same Claude chat |
 | `folders` | Folder icons, names and the right-click menu in the file list |
 | `direct` | The "Type Like VS Code" setting: keeps files in insert mode |
 | `usage` | Counts how the project uses names, and ranks suggestions |

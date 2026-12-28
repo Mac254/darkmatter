@@ -18,6 +18,7 @@ local shortcuts = {
   "<C-S-g>",
   "<C-S-m>",
   "<C-S-x>",
+  "<C-S-r>",
   "<C-q>",
   "<C-.>",
   "<C-=>",

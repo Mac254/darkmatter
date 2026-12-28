@@ -115,6 +115,8 @@ map("n", "<leader>gha", function()
 end, { desc = "Show or hide line authors" })
 map("n", "<leader>is", darkmatter.settings, { desc = "Settings" })
 map("n", "<leader>iu", darkmatter.update, { desc = "Update" })
+map("n", "<C-S-r>", darkmatter.reload, { desc = "Reload Darkmatter" })
+map("n", "<leader>ir", darkmatter.reload, { desc = "Reload Darkmatter" })
 map("n", "<leader>ih", darkmatter.health, { desc = "Health check" })
 map("n", "<leader>uC", darkmatter.themes, { desc = "Themes" })
 

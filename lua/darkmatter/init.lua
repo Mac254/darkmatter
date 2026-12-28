@@ -20,6 +20,10 @@ function M.update()
   require("darkmatter.maintenance").update()
 end
 
+function M.reload()
+  require("darkmatter.reload").start()
+end
+
 function M.health()
   vim.cmd.checkhealth("darkmatter")
 end
@@ -66,6 +70,7 @@ M.commands = {
   settings = M.settings,
   layout = M.layout,
   update = M.update,
+  reload = M.reload,
   health = M.health,
   menu = M.menu,
   about = M.about,

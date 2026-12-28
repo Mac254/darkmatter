@@ -94,6 +94,12 @@ M.items = {
       { "Save", cmd("write"), "Ctrl+S", about = "Saves this file." },
       { "Save All", cmd("wall"), about = "Saves every changed file." },
       { "Settings", darkmatter("settings"), "Space i s", about = "Opens your own settings files." },
+      {
+        "Reload Darkmatter",
+        darkmatter("reload"),
+        "Ctrl+Shift+R",
+        about = "Restarts in this window and reopens your files.",
+      },
       { "Quit", cmd("confirm qall"), "Space q q", about = "Closes Darkmatter. Asks about unsaved files." },
     },
   },
