@@ -116,6 +116,7 @@ function M.render()
     for index, menu in ipairs(menus.items) do
       left[#left + 1] = ("%%%d@v:lua.DarkmatterMenuClick@ %s %%X"):format(index, menu.label)
       regions[#regions + 1] = region(at, #menu.label + 2, { title = menu.label .. " Menu", about = menu.about })
+      regions[#regions].menu = index
       at = at + #menu.label + 2
     end
   end
@@ -147,6 +148,14 @@ function M.render()
     pages(),
     table.concat(right),
   })
+end
+
+function M.menu_at(column)
+  for _, area in ipairs(M.regions) do
+    if area.menu and column >= area.first and column <= area.last then
+      return area.menu
+    end
+  end
 end
 
 local function run(action)

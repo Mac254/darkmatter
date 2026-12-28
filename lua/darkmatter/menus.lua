@@ -342,6 +342,12 @@ local function run(action)
 end
 
 local width = 58
+local double_click = 500
+local just_now = 300
+local mouse_noise = {}
+for _, name in ipairs({ "MouseMove", "LeftDrag", "LeftRelease", "2-LeftRelease", "3-LeftRelease", "4-LeftRelease" }) do
+  mouse_noise[vim.keycode("<" .. name .. ">")] = true
+end
 
 function M.lines(menu)
   local lines = {}
@@ -357,14 +363,19 @@ function M.popup(menu_index)
   local count = #menu.items
   local origin = vim.api.nvim_get_current_win()
   local was_typing = vim.api.nvim_get_mode().mode:sub(1, 1) == "i"
-  if vim.w[origin].darkmatter_menu then
-    origin = vim.w[origin].darkmatter_menu
+  local previous = vim.w[origin].darkmatter_menu
+  local replaced = previous and origin
+  if previous then
+    if previous.index == menu_index then
+      return
+    end
+    origin, was_typing = previous.origin, previous.typing
   end
   local buffer = vim.api.nvim_create_buf(false, true)
   vim.bo[buffer].bufhidden = "wipe"
   local column = 0
   for _, area in ipairs(require("darkmatter.toolbar").regions) do
-    if area.title == menu.label .. " Menu" then
+    if area.menu == menu_index then
       column = area.first - 1
     end
   end
@@ -392,7 +403,18 @@ function M.popup(menu_index)
   end
 
   vim.cmd.stopinsert()
-  vim.w[window].darkmatter_menu = origin
+  vim.w[window].darkmatter_menu = { origin = origin, index = menu_index, typing = was_typing }
+  if replaced and vim.api.nvim_win_is_valid(replaced) then
+    vim.api.nvim_win_close(replaced, true)
+  end
+  local opened_at = vim.uv.now()
+  local acted_at = -just_now
+  local watcher = vim.api.nvim_create_namespace("darkmatter_menu_keys_" .. window)
+  vim.on_key(function(key, typed)
+    if not (mouse_noise[key] or mouse_noise[typed]) then
+      acted_at = vim.uv.now()
+    end
+  end, watcher)
   vim.wo[window][0].cursorline = true
   vim.wo[window][0].wrap = false
   vim.wo[window][0].winhighlight = "CursorLine:PmenuSel"
@@ -417,7 +439,10 @@ function M.popup(menu_index)
       end
     end
     if action then
-      run(action)
+      vim.cmd.stopinsert()
+      vim.schedule(function()
+        run(action)
+      end)
     end
   end
 
@@ -443,9 +468,32 @@ function M.popup(menu_index)
 
   local function neighbour(by)
     return function()
-      close()
       M.popup((menu_index - 1 + by) % #M.items + 1)
     end
+  end
+
+  local function click()
+    local over, within = point()
+    if over then
+      require("darkmatter.panels").swallow_release()
+      return choose()
+    elseif within then
+      return
+    end
+    local mouse = vim.fn.getmousepos()
+    local label = mouse.screenrow == 1 and require("darkmatter.toolbar").menu_at(mouse.screencol)
+    if label and label ~= menu_index then
+      return M.popup(label)
+    end
+    if label then
+      if vim.uv.now() - opened_at > double_click then
+        require("darkmatter.panels").swallow_release()
+        close()
+      end
+      return
+    end
+    close()
+    vim.api.nvim_feedkeys(vim.keycode("<LeftMouse>"), "ni", false)
   end
 
   local keys = {
@@ -462,14 +510,10 @@ function M.popup(menu_index)
     ["<Left>"] = neighbour(-1),
     h = neighbour(-1),
     ["<MouseMove>"] = point,
-    ["<LeftMouse>"] = function()
-      local over, within = point()
-      if over then
-        choose()
-      elseif not within then
-        close()
-      end
-    end,
+    ["<LeftMouse>"] = click,
+    ["<2-LeftMouse>"] = click,
+    ["<3-LeftMouse>"] = click,
+    ["<4-LeftMouse>"] = click,
   }
   for key, action in pairs(keys) do
     vim.keymap.set("n", key, function()
@@ -477,13 +521,28 @@ function M.popup(menu_index)
     end, { buffer = buffer, nowait = true })
   end
   vim.api.nvim_create_autocmd("CursorMoved", { buffer = buffer, callback = describe })
-  vim.api.nvim_create_autocmd("WinLeave", {
+  vim.api.nvim_create_autocmd("BufWipeout", {
     buffer = buffer,
     once = true,
+    callback = function()
+      vim.on_key(nil, watcher)
+    end,
+  })
+  local returns = 0
+  vim.api.nvim_create_autocmd("WinLeave", {
+    buffer = buffer,
     callback = vim.schedule_wrap(function()
-      if vim.api.nvim_win_is_valid(window) then
-        vim.api.nvim_win_close(window, true)
+      local current = vim.api.nvim_get_current_win()
+      if current == window or not vim.api.nvim_win_is_valid(window) then
+        return
       end
+      local chosen = vim.uv.now() - acted_at < just_now
+      if chosen or returns == 5 or vim.api.nvim_win_get_config(current).relative ~= "" then
+        return vim.api.nvim_win_close(window, true)
+      end
+      returns = returns + 1
+      vim.api.nvim_set_current_win(window)
+      vim.cmd.stopinsert()
     end),
   })
   describe()

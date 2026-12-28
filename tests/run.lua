@@ -126,6 +126,31 @@ test("every menu entry says what it does", function()
   end
 end)
 
+test("a menu stays open until it is used", function()
+  local before = vim.api.nvim_get_current_win()
+  vim.cmd.vsplit()
+  local other = vim.api.nvim_get_current_win()
+  local function open_menus()
+    return vim.tbl_filter(function(window)
+      return vim.w[window].darkmatter_menu ~= nil
+    end, vim.api.nvim_list_wins())
+  end
+  menus.popup(1)
+  local first = vim.api.nvim_get_current_win()
+  menus.popup(1)
+  equal(open_menus(), { first })
+  menus.popup(2)
+  local second = vim.api.nvim_get_current_win()
+  assert(second ~= first, "the second menu did not open")
+  equal(open_menus(), { second })
+  equal(vim.w[second].darkmatter_menu.origin, other)
+  vim.api.nvim_set_current_win(before)
+  vim.wait(50)
+  equal(vim.api.nvim_get_current_win(), second)
+  vim.api.nvim_win_close(second, true)
+  vim.api.nvim_win_close(other, true)
+end)
+
 test("the menu guide matches the menus", function()
   local guide = dofile(vim.fn.stdpath("config") .. "/scripts/menu-docs.lua")
   if vim.env.UPDATE_DOCS then

@@ -57,18 +57,7 @@ return {
         position = "left",
         width = require("darkmatter.panels").size("explorer"),
         mappings = {
-          ["<LeftRelease>"] = {
-            function(state)
-              require("darkmatter.explorer").release(state)
-            end,
-            desc = "open",
-          },
-          ["<2-LeftMouse>"] = {
-            function()
-              require("darkmatter.explorer").double_click()
-            end,
-            desc = "open",
-          },
+          ["<2-LeftMouse>"] = "none",
         },
       },
       git_status = {
