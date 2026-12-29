@@ -635,6 +635,25 @@ test("new and changed AI instructions are noticed", function()
   vim.fn.delete(root, "rf")
 end)
 
+test("saving with text selected tidies the whole file", function()
+  require("config.keymaps")
+  local path = vim.fn.tempname() .. ".txt"
+  vim.fn.writefile({ "one", "two" }, path)
+  vim.cmd.edit(path)
+  local mode
+  local hook = vim.api.nvim_create_autocmd("BufWritePre", {
+    buffer = 0,
+    callback = function()
+      mode = vim.fn.mode()
+    end,
+  })
+  vim.api.nvim_feedkeys(vim.keycode("Vj<C-s>"), "xt", false)
+  vim.api.nvim_del_autocmd(hook)
+  equal(mode, "n")
+  vim.cmd("bwipeout!")
+  vim.fn.delete(path)
+end)
+
 test("motion can be turned down", function()
   local motion = require("darkmatter.motion")
   equal(motion.level().id, "full")

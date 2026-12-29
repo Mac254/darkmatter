@@ -19,7 +19,8 @@ local function dap(name)
   end
 end
 
-map({ "i", "x", "n", "s" }, "<C-s>", "<cmd>w<cr><esc>", { desc = "Save file" })
+map({ "i", "n" }, "<C-s>", "<cmd>w<cr><esc>", { desc = "Save file" })
+map({ "x", "s" }, "<C-s>", "<esc><cmd>w<cr>", { desc = "Save file" })
 map("n", "<C-n>", "<cmd>enew<cr>", { desc = "New file" })
 map("n", "<C-z>", "u", { desc = "Undo" })
 map("i", "<C-z>", "<C-o>u", { desc = "Undo" })
