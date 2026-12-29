@@ -71,6 +71,10 @@ function M.under_mouse()
     if kind then
       return panel_tip(mouse.winid, kind, mouse.wincol)
     end
+    if require("darkmatter.panel_buttons").tool_title(mouse.winid) then
+      local on_close = mouse.wincol > vim.api.nvim_win_get_width(mouse.winid) - 3
+      return on_close and { title = "Close Panel" } or nil
+    end
     return inside(require("darkmatter.tabs").regions[mouse.winid], mouse.wincol)
   end
   if floating then

@@ -184,6 +184,24 @@ test("reloading reopens the same Claude chat", function()
   assert(ok, message)
 end)
 
+test("searching actions puts matching names first", function()
+  local compare = { name = "Compare", score = 90, idx = 1 }
+  local commit = { name = "Commit", score = 80, idx = 2 }
+  equal(menus.better("commit")(commit, compare), true)
+  equal(menus.better("commit")(compare, commit), false)
+  equal(menus.better("")(compare, commit), true)
+end)
+
+test("tool panels have names", function()
+  local title = require("darkmatter.panel_buttons").tool_title
+  local buffer = vim.api.nvim_create_buf(false, true)
+  local window = vim.api.nvim_open_win(buffer, false, { split = "right" })
+  equal(title(window), nil)
+  vim.bo[buffer].filetype = "dapui_scopes"
+  equal(title(window), "Variables")
+  vim.api.nvim_win_close(window, true)
+end)
+
 test("the menu guide matches the menus", function()
   local guide = dofile(vim.fn.stdpath("config") .. "/scripts/menu-docs.lua")
   if vim.env.UPDATE_DOCS then

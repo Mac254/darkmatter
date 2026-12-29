@@ -579,26 +579,65 @@ function M.action(label, name)
   end
 end
 
+function M.better(query)
+  local function named(item)
+    return query ~= "" and item.name:lower():find(query, 1, true) ~= nil
+  end
+  return function(a, b)
+    if named(a) ~= named(b) then
+      return named(a)
+    end
+    if a.score ~= b.score then
+      return a.score > b.score
+    end
+    return a.idx < b.idx
+  end
+end
+
 function M.pick()
-  local entries = {}
+  local query = ""
+  local items = {}
   for _, menu in ipairs(M.items) do
     for _, item in ipairs(menu.items) do
-      entries[#entries + 1] = {
-        label = menu.label .. " › " .. item[1] .. "  " .. item.about .. (item[3] and "  (" .. item[3] .. ")" or ""),
+      items[#items + 1] = {
+        name = item[1],
+        menu = menu.label,
+        about = item.about,
+        shortcut = item[3] or "",
         action = item[2],
+        text = table.concat({ item[1], menu.label, item.about, item[3] or "" }, " "),
       }
     end
   end
-  vim.ui.select(entries, {
-    prompt = "Menu",
-    format_item = function(entry)
-      return entry.label
+  local align = Snacks.picker.util.align
+  Snacks.picker.pick({
+    source = "darkmatter_actions",
+    filter = {
+      transform = function(_, filter)
+        query = vim.trim(filter.pattern):lower()
+      end,
+    },
+    title = "All Actions",
+    items = items,
+    layout = { preset = "vscode", layout = { width = 0.8, min_width = 100 } },
+    sort = function(a, b)
+      return M.better(query)(a, b)
     end,
-  }, function(entry)
-    if entry then
-      run(entry.action)
-    end
-  end)
+    format = function(item)
+      return {
+        { align(item.name, 27), "Normal" },
+        { align(item.menu, 10), "Special" },
+        { align(item.shortcut, 14), "Title" },
+        { item.about, "Comment" },
+      }
+    end,
+    confirm = function(picker, item)
+      picker:close()
+      if item then
+        run(item.action)
+      end
+    end,
+  })
 end
 
 function M.setup()

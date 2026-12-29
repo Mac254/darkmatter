@@ -30,7 +30,13 @@ return {
           function()
             return require("darkmatter.projects").dashboard_items()
           end,
-          { section = "startup", padding = { 0, 1 } },
+          function()
+            local startup = Snacks.dashboard.sections.startup()
+            local time = math.floor(Snacks.dashboard.lazy_stats.startuptime + 0.5)
+            startup.text = { { "Ready in " .. time .. " ms", hl = "footer" } }
+            startup.padding = { 0, 1 }
+            return startup
+          end,
         },
       },
       picker = {
@@ -114,6 +120,11 @@ return {
     config = function(_, opts)
       require("darkmatter.debugging").setup(opts)
     end,
+  },
+  {
+    "folke/trouble.nvim",
+    optional = true,
+    opts = { modes = { diagnostics = { open_no_results = true, warn_no_results = false } } },
   },
   {
     "nvim-lualine/lualine.nvim",

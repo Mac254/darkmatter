@@ -6,6 +6,35 @@ local button_width = 3
 
 local titles = { explorer = "Explorer", terminal = "Terminal", claude = "Claude" }
 
+local tool_titles = {
+  Outline = "Outline",
+  dapui_scopes = "Variables",
+  dapui_breakpoints = "Breakpoints",
+  dapui_stacks = "Call Stack",
+  dapui_watches = "Watch",
+  dapui_console = "Program Terminal",
+}
+
+function M.tool_title(window)
+  local filetype = vim.bo[vim.api.nvim_win_get_buf(window)].filetype
+  if filetype ~= "trouble" then
+    return tool_titles[filetype]
+  end
+  if (vim.w[window].trouble or {}).mode ~= "diagnostics" then
+    return "Results"
+  end
+  local count = #vim.diagnostic.get()
+  return "Problems · " .. (count == 0 and "none found" or count)
+end
+
+local function close_tool(window)
+  local filetype = vim.bo[vim.api.nvim_win_get_buf(window)].filetype
+  if vim.startswith(filetype, "dapui") then
+    return require("darkmatter.debugging").close()
+  end
+  vim.api.nvim_win_close(window, true)
+end
+
 local function instance(buffer)
   return vim.iter(Snacks.terminal.list()):find(function(terminal)
     return terminal.buf == buffer
@@ -35,6 +64,13 @@ end
 function M.render()
   local window = vim.api.nvim_get_current_win()
   local buffer = vim.api.nvim_get_current_buf()
+  local tool = M.tool_title(window)
+  if tool then
+    return ("%%#DarkmatterTabActive# %s %%#DarkmatterTab#%%=%%%d@v:lua.DarkmatterPanelDismiss@ × %%X"):format(
+      tool,
+      window
+    )
+  end
   local kind = require("darkmatter.panels").kind_of(window) or (M.is_claude(buffer) and "claude" or "terminal")
   local zoomed = vim.w[window].darkmatter_zoom ~= nil
   local function button(action, label)
@@ -139,7 +175,8 @@ end
 local function attach()
   for _, window in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
     local docked = vim.api.nvim_win_get_config(window).relative == ""
-    if docked and require("darkmatter.panels").kind_of(window) and vim.wo[window].winbar ~= header then
+    local titled = docked and (require("darkmatter.panels").kind_of(window) or M.tool_title(window))
+    if titled and vim.wo[window].winbar ~= header then
       vim.wo[window][0].winbar = header
     end
   end
@@ -157,7 +194,8 @@ local function resize_zoom()
 end
 
 function M.setup()
-  for name, action in pairs({ Minimize = M.minimize, Maximize = M.maximize, Close = M.close }) do
+  local actions = { Minimize = M.minimize, Maximize = M.maximize, Close = M.close, Dismiss = close_tool }
+  for name, action in pairs(actions) do
     _G["DarkmatterPanel" .. name] = function(window)
       require("darkmatter.panels").swallow_release()
       vim.schedule(function()
@@ -168,10 +206,11 @@ function M.setup()
     end
   end
   local group = vim.api.nvim_create_augroup("darkmatter_panel_buttons", { clear = true })
-  vim.api.nvim_create_autocmd({ "BufWinEnter", "TermOpen", "WinEnter" }, {
+  vim.api.nvim_create_autocmd({ "BufWinEnter", "FileType", "TermOpen", "WinEnter", "WinResized" }, {
     group = group,
     callback = vim.schedule_wrap(attach),
   })
+  vim.schedule(attach)
   vim.api.nvim_create_autocmd("VimResized", { group = group, callback = resize_zoom })
 end
 
