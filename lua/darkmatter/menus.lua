@@ -173,6 +173,20 @@ M.items = {
         about = "Fits long lines to the panel, or stops doing so.",
       },
       {
+        "Rules for This File",
+        function()
+          require("darkmatter.practices").show()
+        end,
+        about = "Shows which code rules and formatter this file follows.",
+      },
+      {
+        "Default Code Rules",
+        function()
+          require("darkmatter.practices").toggle()
+        end,
+        about = "Checks projects that have no rules of their own.",
+      },
+      {
         "Hints and Usage Counts",
         function()
           require("darkmatter.annotations").toggle()

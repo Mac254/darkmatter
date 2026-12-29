@@ -33,7 +33,7 @@ darkmatter --last
 
 | Area | Included |
 | --- | --- |
-| Code | Completion ranked by how your project uses names, highlighted errors, go to definition, rename, quick fixes, format on save |
+| Code | Completion ranked by how your project uses names, highlighted errors, go to definition, rename, quick fixes, good-practice checks for each language, format on save |
 | Code Map | See how files use each other, where to start reading and which files belong together |
 | Projects | Recent projects on the start screen, and each one reopens with the files you left open |
 | Files | Explorer, tabs, quick open, workspace search and replace, sessions |

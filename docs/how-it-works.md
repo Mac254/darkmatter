@@ -46,6 +46,7 @@ For anyone changing the code. It explains each part and why it is built that way
 | `speed` | Keeps code reading to the part on screen, so large files stay fast |
 | `problems` | Error colours, jumping and finding the problem under the mouse |
 | `git` | Compare, commit, push, pull, branches and stashes |
+| `practices` | Default code rules, how a project's own rules are found, and the error check before a commit |
 | `commit` | Counts changes, and commits and pushes them |
 | `changes` | What changed in a file and when, from the Changes list or the coloured bar |
 | `authors` | Who wrote the current line |
@@ -86,6 +87,7 @@ When the language server has no answer, `usage/source.lua` offers names from the
 - **Pull uses `--ff-only`**, so it never creates a merge.
 - **Git runs without a terminal**, so a missing password fails with a message. It cannot freeze the editor.
 - **Panels have their own side** in `vim.w.darkmatter_side`, because the Claude plugin always reopens on the right.
+- **A project's own rules win.** `lua/plugins/practices.lua` applies the defaults only when `practices.lua` finds no rule file in the project. The JavaScript defaults are in `assets/rules/oxlint.json`.
 - **Neovide is patched, not replaced.** The patch is small, so moving to a new version stays easy.
 
 ## What was built, in order
@@ -100,6 +102,8 @@ When the language server has no answer, `usage/source.lua` offers names from the
 8. What changed and when, from the Changes list and the coloured bar
 9. Typing like VS Code, as a choice
 10. Our own folder icons and a right-click menu in the file list
+11. The Code Map, then tidier hints and faster typing in large files
+12. Good-practice checks for each language, on by default
 
 ## Limits
 

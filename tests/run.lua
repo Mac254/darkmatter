@@ -48,7 +48,16 @@ test("extensions install and remove without touching others", function()
 end)
 
 test("a missing extension is suggested once", function()
+  local select, question = vim.ui.select, nil
+  vim.ui.select = function(_, options)
+    question = options.prompt
+  end
   assert(extensions.suggest("go"), "first suggestion missing")
+  vim.wait(200, function()
+    return question ~= nil
+  end)
+  vim.ui.select = select
+  assert(question and question:find("^Add Go support"), question)
   equal(extensions.suggest("go"), nil)
   equal(extensions.suggest("unknown"), nil)
 end)
@@ -260,6 +269,88 @@ test("git status is read and counted", function()
   equal(labels()[3], "Commit every change (4)")
   equal(commit.buttons(status)[2].label, " ↑2 ")
   equal(commit.buttons(nil), {})
+end)
+
+test("a project's own code rules win over the defaults", function()
+  local practices = require("darkmatter.practices")
+  local root = vim.fn.tempname()
+  local function write(path, text)
+    vim.fn.mkdir(vim.fs.dirname(root .. "/" .. path), "p")
+    vim.fn.writefile(vim.split(text, "\n"), root .. "/" .. path)
+  end
+  write("plain/a.ts", "")
+  write("eslint/eslint.config.js", "")
+  write("eslint/src/a.ts", "")
+  write("old/package.json", '{ "eslintConfig": {} }')
+  write("biome/biome.json", "{}")
+  write("ox/.oxlintrc.json", "{}")
+  write("rust/Cargo.toml", '[package]\nname = "a"')
+  write("strict/Cargo.toml", '[package]\nname = "a"\n\n[lints.clippy]\nall = "warn"')
+  write("space/Cargo.toml", "[workspace.lints.rust]")
+  write("python/pyproject.toml", '[project]\nname = "a"')
+  write("ruff/pyproject.toml", "[tool.ruff]\nline-length = 90")
+
+  local function checker(path)
+    return { practices.web_checker(root .. "/" .. path) }
+  end
+  equal(checker("plain/a.ts"), { "Oxlint", false })
+  equal(checker("eslint/src/a.ts"), { "ESLint", true })
+  equal(checker("old/a.ts"), { "ESLint", true })
+  equal(checker("biome/a.ts"), { "Biome", true })
+  equal(checker("ox/a.ts"), { "Oxlint", true })
+  equal(practices.oxlint_root(root .. "/plain/a.ts"), root .. "/plain")
+  equal(practices.oxlint_root(root .. "/ox/a.ts"), root .. "/ox")
+  equal(practices.oxlint_root(root .. "/eslint/src/a.ts"), nil)
+
+  local has_clippy = practices.has_clippy
+  practices.has_clippy = function()
+    return true
+  end
+  local function rust(path)
+    return practices.rust_settings(root .. "/" .. path, { ["rust-analyzer"] = {} })["rust-analyzer"].check
+  end
+  equal(rust("strict"), { command = "clippy" })
+  equal(rust("space"), { command = "clippy" })
+  assert(vim.tbl_contains(rust("rust").extraArgs, "-Wclippy::dbg_macro"))
+  practices.toggle()
+  equal(rust("rust"), nil)
+  equal(practices.oxlint_root(root .. "/plain/a.ts"), nil)
+  equal(practices.oxlint_root(root .. "/ox/a.ts"), root .. "/ox")
+  equal(practices.python_options(root .. "/python", {}), {})
+  practices.toggle()
+  practices.has_clippy = has_clippy
+
+  equal(practices.python_options(root .. "/ruff", {}), {})
+  assert(vim.tbl_contains(practices.python_options(root .. "/python", {}).settings.lint.select, "B"))
+  vim.fn.delete(root, "rf")
+end)
+
+test("errors in changed files are shown before a commit", function()
+  local practices = require("darkmatter.practices")
+  local root = vim.fs.normalize(vim.fn.tempname())
+  vim.fn.mkdir(root, "p")
+  local buffer = vim.fn.bufadd(root .. "/a.ts")
+  vim.fn.bufload(buffer)
+  local namespace = vim.api.nvim_create_namespace("test_commit_errors")
+  vim.diagnostic.set(namespace, buffer, {
+    { lnum = 0, col = 0, message = "broken", severity = vim.diagnostic.severity.ERROR },
+    { lnum = 0, col = 0, message = "untidy", severity = vim.diagnostic.severity.WARN },
+  })
+  equal(#practices.errors_in(root, { { path = "a.ts" } }), 1)
+  equal(#practices.errors_in(root, { { path = "b.ts" } }), 0)
+  local select, asked, continued = vim.ui.select, 0, 0
+  vim.ui.select = function(_, _, done)
+    asked = asked + 1
+    done(asked == 1 and "Cancel" or "Commit anyway")
+  end
+  for _, path in ipairs({ "a.ts", "a.ts", "b.ts" }) do
+    practices.before_commit(root, { { path = path } }, function()
+      continued = continued + 1
+    end)
+  end
+  vim.ui.select = select
+  equal({ asked, continued }, { 2, 2 })
+  vim.api.nvim_buf_delete(buffer, { force = true })
 end)
 
 test("hints and usage counts stay out of the way", function()

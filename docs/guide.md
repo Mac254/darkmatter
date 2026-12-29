@@ -108,6 +108,27 @@ Smaller remarks, such as a name that is never used, are dimmed and underlined wi
 - `Ctrl+.` offers fixes.
 - `Ctrl+Shift+M` lists every problem.
 
+## Keep good habits
+
+Darkmatter checks your code against each language's usual good practices, and tidies it when you save.
+
+| Language | Checked by | Tidied by |
+| --- | --- | --- |
+| JavaScript, TypeScript, Vue, Svelte, Astro | ESLint or Biome if the project uses it, otherwise Oxlint | Prettier |
+| Rust | Clippy | rustfmt |
+| Python | Ruff and Pyright | Ruff |
+| Go | Staticcheck | gofumpt |
+| PHP | PHP_CodeSniffer (PSR-12) | PHP CS Fixer |
+| C and C++ | clang-tidy | clang-format |
+
+**The project's own rules always win.** Darkmatter's defaults are only used when a project has none. Nothing is added to your project.
+
+The first time you open a file in a new language, Darkmatter asks whether to add support for it. For Rust, it also offers to add Clippy and rustfmt if they are missing. The language itself, such as Rust or Go, has to be installed already.
+
+- **View › Rules for This File** shows what checks the file, and what tidies it on save.
+- **View › Default Code Rules** turns Darkmatter's defaults off or on.
+- If a changed file has errors, **Commit** shows how many first. You can look at them, or commit anyway. This covers files that are open or already checked, not the whole project.
+
 ## Compare and use Git
 
 The bar beside the line numbers marks what you changed. `F7` and `Shift+F7` move between changes.

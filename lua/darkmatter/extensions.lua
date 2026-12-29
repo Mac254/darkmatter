@@ -95,7 +95,16 @@ function M.suggest(filetype)
   end
   suggested[#suggested + 1] = item.id
   state.set("suggested", suggested)
-  vim.notify(item.name .. " support is available.\nOpen :Darkmatter extensions to install it.")
+  vim.schedule(function()
+    vim.ui.select({ "Add it", "Not now" }, {
+      prompt = "Add " .. item.name .. " support, with suggestions, checks and formatting?",
+    }, function(choice)
+      if choice == "Add it" then
+        M.set(item, true)
+        require("darkmatter.maintenance").sync()
+      end
+    end)
+  end)
   return item
 end
 

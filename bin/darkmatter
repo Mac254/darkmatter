@@ -41,6 +41,12 @@ if ! command -v node >/dev/null 2>&1; then
   fi
 fi
 
+for tools in "${CARGO_HOME:-$HOME/.cargo}/bin" "${GOPATH:-$HOME/go}/bin"; do
+  if [ -d "$tools" ]; then
+    export PATH="$PATH:$tools"
+  fi
+done
+
 if ! command -v nvim >/dev/null 2>&1; then
   echo 'Darkmatter needs Neovim 0.11.2 or newer: https://neovim.io' >&2
   exit 1

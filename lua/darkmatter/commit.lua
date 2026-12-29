@@ -281,23 +281,28 @@ function M.start(path)
     if #choices == 0 then
       return vim.notify(path and "This has no changes to commit." or "Nothing to commit.")
     end
-    vim.ui.select(choices, {
-      prompt = relative and "Commit " .. vim.fs.basename(relative) or "Commit",
-      format_item = function(choice)
-        return choice.label
-      end,
-    }, function(choice)
-      if not choice then
-        return
-      end
-      if choice.look then
-        return git().open_diff("")
-      end
-      vim.ui.input({ prompt = "Commit message", default = draft }, function(message)
-        message = vim.trim(message or "")
-        if message ~= "" then
-          save(choice, status, message)
+    local files = vim.tbl_filter(function(file)
+      return not relative or file.path == relative or vim.startswith(file.path, relative .. "/")
+    end, status.files)
+    require("darkmatter.practices").before_commit(status.root, files, function()
+      vim.ui.select(choices, {
+        prompt = relative and "Commit " .. vim.fs.basename(relative) or "Commit",
+        format_item = function(choice)
+          return choice.label
+        end,
+      }, function(choice)
+        if not choice then
+          return
         end
+        if choice.look then
+          return git().open_diff("")
+        end
+        vim.ui.input({ prompt = "Commit message", default = draft }, function(message)
+          message = vim.trim(message or "")
+          if message ~= "" then
+            save(choice, status, message)
+          end
+        end)
       end)
     end)
   end)
