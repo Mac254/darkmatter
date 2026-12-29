@@ -103,7 +103,8 @@ function M.changes(root)
         label = (vim.fs.relpath(root, path) or vim.fn.fnamemodify(path, ":~"))
           .. (before and "  (changed)" or "  (new)"),
         commands = runs_commands(path, text),
-        hidden = require("darkmatter.hidden").in_file(path),
+        warnings = require("darkmatter.hidden").reasons(path),
+        languages = path:find("%.json$") and {} or require("darkmatter.wording").languages(text),
       }
     end
   end
@@ -154,7 +155,8 @@ local function look(changes)
     format_item = function(change)
       return change.label
         .. (change.commands and "  can run commands" or "")
-        .. (change.hidden and "  HAS HIDDEN TEXT" or "")
+        .. (#change.languages > 0 and "  partly in " .. table.concat(change.languages, ", ") or "")
+        .. (#change.warnings > 0 and "  CHECK: " .. table.concat(change.warnings, ", ") or "")
     end,
   }, function(change)
     if change then
@@ -164,9 +166,10 @@ local function look(changes)
 end
 
 function M.question(changes)
-  local hidden, commands = 0, 0
+  local warned, commands, foreign = 0, 0, 0
   for _, change in ipairs(changes) do
-    hidden = hidden + (change.hidden and 1 or 0)
+    warned = warned + (#change.warnings > 0 and 1 or 0)
+    foreign = foreign + (#change.languages > 0 and 1 or 0)
     commands = commands + (change.commands and 1 or 0)
   end
   local text = (#changes == 1 and "1 new or changed file tells" or #changes .. " new or changed files tell")
@@ -174,8 +177,11 @@ function M.question(changes)
   if commands > 0 then
     text = text .. ", " .. commands .. " can run commands"
   end
-  if hidden > 0 then
-    text = text .. ", " .. hidden .. " with HIDDEN TEXT"
+  if foreign > 0 then
+    text = text .. ", " .. foreign .. " not all in English"
+  end
+  if warned > 0 then
+    text = text .. ", " .. warned .. " with SUSPICIOUS TEXT"
   end
   return text
 end

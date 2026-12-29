@@ -1,3 +1,5 @@
+local wording = require("darkmatter.wording")
+
 local M = {}
 
 local space = vim.api.nvim_create_namespace("darkmatter_hidden")
@@ -145,8 +147,28 @@ function M.check(buffer)
   end
   vim.api.nvim_buf_clear_namespace(buffer, space, 0, -1)
   local problems = {}
+  local function warn(row, item)
+    problems[#problems + 1] = {
+      lnum = row - 1,
+      col = item.first,
+      end_col = item.last,
+      severity = vim.diagnostic.severity.WARN,
+      source = "Darkmatter",
+      message = "Check this: " .. item.label,
+    }
+  end
+  local misleading = false
   if vim.api.nvim_buf_get_offset(buffer, vim.api.nvim_buf_line_count(buffer)) <= largest then
-    for row, line in ipairs(vim.api.nvim_buf_get_lines(buffer, 0, -1, false)) do
+    local lines = vim.api.nvim_buf_get_lines(buffer, 0, -1, false)
+    for _, item in ipairs(wording.orders(lines)) do
+      misleading = true
+      warn(item.row, item)
+    end
+    for row, line in ipairs(lines) do
+      for _, item in ipairs(wording.disguised(line)) do
+        misleading = true
+        warn(row, item)
+      end
       for _, item in ipairs(M.find(line, row == 1)) do
         vim.api.nvim_buf_set_extmark(buffer, space, row - 1, item.first, {
           virt_text = { { "‹" .. item.label .. "›", "DarkmatterHidden" } },
@@ -167,32 +189,52 @@ function M.check(buffer)
   local grave = vim.iter(problems):any(function(problem)
     return problem.severity == vim.diagnostic.severity.ERROR
   end)
-  if grave and not told[buffer] and #vim.api.nvim_list_uis() > 0 then
+  if (grave or misleading) and not told[buffer] and #vim.api.nvim_list_uis() > 0 then
     told[buffer] = true
     local name = vim.fs.basename(vim.api.nvim_buf_get_name(buffer))
-    vim.notify(name .. " has text you cannot see. It is marked in red.", vim.log.levels.WARN)
+    vim.notify(
+      name
+        .. (
+          grave and " has text you cannot see. It is marked in red."
+          or " has wording that could mislead you or an AI tool. It is underlined."
+        ),
+      vim.log.levels.WARN
+    )
   end
   return problems
 end
 
-function M.in_file(path)
+function M.reasons(path)
   local stat = vim.uv.fs_stat(path)
   local file = stat and stat.type == "file" and stat.size <= largest and io.open(path, "rb")
   if not file then
-    return false
+    return {}
   end
   local text = file:read("*a")
   file:close()
+  if text:find("%z") then
+    return {}
+  end
+  local unseen, disguised = false, false
   local first = true
   for line in text:gmatch("[^\n]+") do
     for _, item in ipairs(M.find(line, first)) do
-      if item.serious then
-        return true
-      end
+      unseen = unseen or item.serious
     end
+    disguised = disguised or #wording.disguised(line) > 0
     first = false
   end
-  return false
+  local reasons = {}
+  if unseen then
+    reasons[#reasons + 1] = "hidden text"
+  end
+  if disguised then
+    reasons[#reasons + 1] = "look-alike letters"
+  end
+  if #wording.orders(vim.split(text, "\n", { plain = true })) > 0 then
+    reasons[#reasons + 1] = "orders for AI tools"
+  end
+  return reasons
 end
 
 function M.scan(root, done)
@@ -202,6 +244,7 @@ function M.scan(root, done)
   local command = {
     "rg",
     "--files-with-matches",
+    "--multiline",
     "--null",
     "--hidden",
     "--max-filesize",
@@ -212,15 +255,19 @@ function M.scan(root, done)
     "!**/node_modules/**",
     "--regexp",
     [[[\x{202A}-\x{202E}\x{2066}-\x{2069}\x{E0000}-\x{E007F}\x{E0100}-\x{E01EF}]|[\x{FE00}-\x{FE0F}]{2}|[\x{200B}-\x{200F}\x{2060}-\x{2064}\x{FEFF}]{4}]],
-    ".",
   }
+  for _, pattern in ipairs(wording.search) do
+    vim.list_extend(command, { "--regexp", pattern })
+  end
+  command[#command + 1] = "."
   vim.system(command, { cwd = root, text = true, timeout = 30000 }, function(result)
     vim.schedule(function()
       local found = {}
       for path in (result.stdout or ""):gmatch("[^%z]+") do
         path = vim.fs.joinpath(root, (path:gsub("^%./", "")))
-        if M.in_file(path) then
-          found[#found + 1] = path
+        local reasons = M.reasons(path)
+        if #reasons > 0 then
+          found[#found + 1] = { path = path, reasons = table.concat(reasons, ", ") }
         end
       end
       done(found)
@@ -231,17 +278,17 @@ end
 function M.show(root)
   M.scan(root, function(found)
     if #found == 0 then
-      return vim.notify("No hidden text was found in this project.")
+      return vim.notify("No hidden or misleading text was found in this project.")
     end
     vim.ui.select(found, {
-      prompt = #found == 1 and "1 file has text you cannot see" or #found .. " files have text you cannot see",
-      format_item = function(path)
-        return vim.fs.relpath(root, path) or path
+      prompt = #found == 1 and "1 file has text to check" or #found .. " files have text to check",
+      format_item = function(item)
+        return (vim.fs.relpath(root, item.path) or item.path) .. "  " .. item.reasons
       end,
-    }, function(path)
-      if path then
+    }, function(item)
+      if item then
         vim.api.nvim_set_current_win(require("darkmatter.changes").editor_window())
-        vim.cmd.edit({ args = { path }, magic = { file = false, bar = false } })
+        vim.cmd.edit({ args = { item.path }, magic = { file = false, bar = false } })
       end
     end)
   end)
@@ -259,7 +306,7 @@ local function look_through()
         (#found == 1 and "1 file" or #found .. " files")
           .. " in this project "
           .. (#found == 1 and "has" or "have")
-          .. " text you cannot see.\nLook with Claude › Find Hidden Text.",
+          .. " hidden or misleading text.\nLook with Claude › Find Suspicious Text.",
         vim.log.levels.WARN
       )
     end

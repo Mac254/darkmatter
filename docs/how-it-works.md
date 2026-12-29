@@ -44,6 +44,7 @@ For anyone changing the code. It explains each part and why it is built that way
 | `map` | The Code Map: `scan` reads the project in a separate process, `graph` matches files, `server` and `window` show the graph in `assets/map`, `init` draws the text version. The last result is kept in the cache folder, so a known project opens at once |
 | `trust` | Which projects may run code, and the guards around language servers, checks and formatters |
 | `hidden` | Finds and marks text you cannot see |
+| `wording` | Finds orders for AI tools and look-alike letters, and which languages a file uses |
 | `instructions` | Files that tell AI tools what to do, and the question before Claude starts |
 | `motion` | How much the editor and the Code Map move |
 | `annotations` | Hints, usage counts and short messages beside the code |

@@ -129,7 +129,7 @@ Chat, share code and review edits.
 | Accept Change | Saves the edit Claude suggests. | `Space` `a` `a` |
 | Reject Change | Refuses the edit Claude suggests. | `Space` `a` `d` |
 | AI Instructions | Lists files that tell AI tools what to do. |  |
-| Find Hidden Text | Finds text that you cannot see but AI tools can. |  |
+| Find Suspicious Text | Finds hidden text and orders for AI tools. |  |
 
 ## Help
 

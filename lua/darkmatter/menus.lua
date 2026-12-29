@@ -390,11 +390,11 @@ M.items = {
         about = "Lists files that tell AI tools what to do.",
       },
       {
-        "Find Hidden Text",
+        "Find Suspicious Text",
         function()
           require("darkmatter.hidden").show(vim.fs.normalize(vim.fn.getcwd()))
         end,
-        about = "Finds text that you cannot see but AI tools can.",
+        about = "Finds hidden text and orders for AI tools.",
       },
     },
   },

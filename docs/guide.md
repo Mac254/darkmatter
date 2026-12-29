@@ -227,8 +227,9 @@ Panels on the left show the variables and how the program got there. What the pr
 Opening a project can be enough to run its code, because checks and formatters load files from it. Darkmatter asks first.
 
 - **Project trust.** The first time you open a folder, choose **Only look, run nothing** or **Trust this project**. Until you trust it, checks, formatting, debugging and tasks are off, and the top bar says **only looking**. Change it with **File › Project Trust**. Projects you had already opened before this was added stay trusted.
-- **Hidden text.** Some characters cannot be seen, but programs and AI tools read them. Darkmatter marks them in red and shows what they say. **Claude › Find Hidden Text** looks through the whole project.
-- **AI instructions.** Files such as `CLAUDE.md`, `AGENTS.md`, `.mcp.json` and the `.claude` folder tell AI tools what to do. Darkmatter asks before Claude starts if any are new or changed, and tells you if one changes while Claude is open. **Read them first** shows what changed.
+- **Misleading text.** Darkmatter underlines sentences that try to give an AI tool orders, such as telling it to drop its earlier instructions, and words that mix look-alike letters from two alphabets.
+- **Hidden text.** Some characters cannot be seen, but programs and AI tools read them. Darkmatter marks them in red and shows what they say. **Claude › Find Suspicious Text** looks through the whole project for both.
+- **AI instructions.** Files such as `CLAUDE.md`, `AGENTS.md`, `.mcp.json` and the `.claude` folder tell AI tools what to do. Darkmatter asks before Claude starts if any are new or changed, and tells you if one changes while Claude is open. It also says when part of a file is not in English. **Read them first** shows what changed.
 - **Comments in Markdown** are always shown, so nothing is written there without you seeing it.
 
 [How safety works](security.md) explains what this does and does not protect you from.
