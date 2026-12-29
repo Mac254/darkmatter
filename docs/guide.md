@@ -157,4 +157,6 @@ The top of the Claude panel shows the account you are signed in with and its pla
 
 ## Look
 
+The small words inside code, such as `name:` or `: void`, are hints about the code. They are not in your file. `Space` `u` `h` hides or shows them.
+
 `Space` `i` `t` changes the theme and `Space` `i` `b` the background image. Background images need the Darkmatter window or Kitty.

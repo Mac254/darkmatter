@@ -109,6 +109,23 @@ test("text in the Darkmatter themes is readable", function()
   end
 end)
 
+test("faint text is readable in every theme", function()
+  local readable = require("darkmatter.readable")
+  readable.setup()
+  for _, item in ipairs(themes.items) do
+    assert(themes.apply(item.id or item.name))
+    local page = vim.api.nvim_get_hl(0, { name = "Normal", link = false }).bg
+    for name, target in pairs(readable.groups) do
+      local highlight = vim.api.nvim_get_hl(0, { name = name, link = false })
+      if highlight.fg then
+        local contrast = readable.contrast(highlight.fg, highlight.bg or page)
+        assert(contrast >= target, ("%s %s contrast is %.2f"):format(item.label, name, contrast))
+      end
+    end
+  end
+  themes.apply(themes.default)
+end)
+
 test("every menu entry says what it does", function()
   menus.setup()
   for index, menu in ipairs(menus.items) do

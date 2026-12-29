@@ -229,6 +229,9 @@ local function colors()
     vim.api.nvim_set_hl(0, group, {})
   end
   local normal, bar, muted = get("Normal"), get("StatusLine"), get("Comment")
+  if muted.fg and bar.bg then
+    muted.fg = require("darkmatter.readable").lift(muted.fg, bar.bg)
+  end
   local set = vim.api.nvim_set_hl
   set(0, "DarkmatterToolbar", { fg = normal.fg, bg = bar.bg })
   set(0, "DarkmatterToolbarTitle", { fg = muted.fg, bg = bar.bg })

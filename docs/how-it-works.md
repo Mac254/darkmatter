@@ -45,6 +45,7 @@ For anyone changing the code. It explains each part and why it is built that way
 | `git` | Compare, commit, push, pull, branches and stashes |
 | `changes` | What changed in a file and when, from the Changes list or the coloured bar |
 | `authors` | Who wrote the current line |
+| `readable` | Strengthens faint text, such as hints and comments, in every theme |
 | `reading` | Markdown view |
 | `code` | Definitions, usages and peeking |
 | `projects`, `background`, `catalog`, `claude`, `health` | Projects, wallpapers, extension list, Claude and health check |
