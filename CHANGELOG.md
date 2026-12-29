@@ -4,6 +4,8 @@ Versions are numbered `major.minor.patch`. A new **patch** fixes problems, a new
 
 ## Unreleased
 
+## 0.2.0 - 2026-12-29
+
 ### Added
 
 - **Code Map**: an interactive graph of how files use each other, with areas, all files and single file views
