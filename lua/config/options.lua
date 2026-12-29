@@ -25,9 +25,6 @@ if vim.g.neovide then
   vim.g.neovide_padding_bottom = 4
   vim.g.neovide_padding_left = 8
   vim.g.neovide_padding_right = 8
-  vim.g.neovide_cursor_animation_length = 0.05
-  vim.g.neovide_cursor_trail_size = 0.3
-  vim.g.neovide_scroll_animation_length = 0.2
 end
 
 require("darkmatter.user").load("options")

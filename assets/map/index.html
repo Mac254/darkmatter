@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Code Map</title>
+    <link rel="stylesheet" href="/map.css" />
+    <script src="/layout.js" defer></script>
+    <script src="/map.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <button id="back" class="icon" aria-label="Back" title="Back (Backspace)">←</button>
+      <nav id="trail" aria-label="Where you are"></nav>
+      <div class="switch" role="group" aria-label="View">
+        <button id="view-areas" aria-pressed="true">Areas</button>
+        <button id="view-files" aria-pressed="false">All files</button>
+      </div>
+      <div class="search">
+        <input id="search" type="search" placeholder="Find a file  /" autocomplete="off" spellcheck="false" aria-label="Find a file" aria-controls="results" />
+        <ul id="results" role="listbox" hidden></ul>
+      </div>
+    </header>
+    <main>
+      <section id="stage" aria-label="Graph">
+        <canvas id="files" hidden></canvas>
+        <div id="board">
+          <svg id="lines" aria-hidden="true"></svg>
+          <div id="cards"></div>
+        </div>
+        <p id="hint"></p>
+        <div class="zoom" role="group" aria-label="Zoom">
+          <button id="closer" aria-label="Zoom in" title="Zoom in (+)">+</button>
+          <button id="further" aria-label="Zoom out" title="Zoom out (-)">−</button>
+          <button id="fit" title="Show everything (F)">Fit</button>
+        </div>
+        <div id="tip" role="tooltip" hidden></div>
+        <div id="notice" role="status" hidden></div>
+      </section>
+      <aside id="panel" aria-label="Details"></aside>
+    </main>
+  </body>
+</html>

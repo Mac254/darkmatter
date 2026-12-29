@@ -604,35 +604,117 @@ local function area()
   }
 end
 
-local function refresh(root)
+local function cache_file(root)
+  return vim.fn.stdpath("cache") .. "/darkmatter-map/" .. vim.fn.sha256(root) .. ".json"
+end
+
+local function keep(root, raw)
+  local path = cache_file(root)
+  vim.fn.mkdir(vim.fs.dirname(path), "p", "0700")
+  local waiting = path .. "." .. vim.uv.os_getpid()
+  local file = vim.uv.fs_open(waiting, "w", tonumber("600", 8))
+  if file then
+    vim.uv.fs_write(file, raw)
+    vim.uv.fs_close(file)
+    vim.uv.fs_rename(waiting, path)
+  end
+end
+
+local function sound(data)
+  if type(data) ~= "table" or type(data.files) ~= "table" or type(data.edges) ~= "table" then
+    return false
+  end
+  local count = #data.files
+  for _, path in ipairs(data.files) do
+    if type(path) ~= "string" or path:sub(1, 1) == "/" or vim.tbl_contains(vim.split(path, "/"), "..") then
+      return false
+    end
+  end
+  return vim.iter(data.edges):all(function(edge)
+    return data.files[edge.from] ~= nil and data.files[edge.to] ~= nil and edge.from <= count and edge.to <= count
+  end)
+end
+
+function M.remembered(root)
+  if cache and cache.root == root then
+    return cache.graph
+  end
+  local file = io.open(cache_file(root), "rb")
+  if not file then
+    return
+  end
+  local raw = file:read("*a")
+  file:close()
+  local ok, data = pcall(vim.json.decode, raw)
+  if not ok or not sound(data) then
+    return
+  end
+  cache = { root = root, raw = raw, graph = graph_of.build(data) }
+  return cache.graph
+end
+
+function M.root_of(graph)
+  return cache and cache.graph == graph and cache.root or nil
+end
+
+function M.load(root, done, failed)
   local arguments = { vim.v.progpath, "--clean", "-l", vim.fn.stdpath("config") .. "/lua/darkmatter/map/run.lua", root }
   vim.system(arguments, { text = true, timeout = 60000 }, function(result)
     local ok, data = pcall(vim.json.decode, result.stdout or "")
     vim.schedule(function()
       if result.code ~= 0 or not ok then
-        if is_open() and not (cache and cache.root == root) then
-          M.close()
+        if failed then
+          failed()
         end
         return vim.notify("The project could not be read.\n" .. (result.stderr or ""), vim.log.levels.ERROR)
       end
-      if cache and cache.root == root and cache.raw == result.stdout then
-        return
+      if not (cache and cache.root == root and cache.raw == result.stdout) then
+        cache = { root = root, raw = result.stdout, graph = graph_of.build(data) }
+        keep(root, result.stdout)
       end
-      cache = { root = root, raw = result.stdout, graph = graph_of.build(data) }
-      if is_open() and state.root == root then
-        render()
-      end
+      done(cache.graph)
     end)
   end)
 end
 
-function M.open(path)
+local function refresh(root)
+  M.load(root, function()
+    if is_open() and state.root == root then
+      render()
+    end
+  end, function()
+    if is_open() and not (cache and cache.root == root) then
+      M.close()
+    end
+  end)
+end
+
+local function project()
   local root = vim.fs.normalize(vim.fn.getcwd())
   if root == vim.fs.normalize(vim.uv.os_homedir()) then
     return vim.notify("Open a project first. The home folder is too large to map.")
   end
   if vim.fn.executable("rg") == 0 then
     return vim.notify("The Code Map needs ripgrep (rg).", vim.log.levels.WARN)
+  end
+  return root
+end
+
+function M.open(path)
+  local window = require("darkmatter.map.window")
+  if not window.available() then
+    return M.open_text(path)
+  end
+  local root = project()
+  if root then
+    window.open(root, path and vim.fs.relpath(root, path))
+  end
+end
+
+function M.open_text(path)
+  local root = project()
+  if not root then
+    return
   end
   if is_open() then
     M.close()

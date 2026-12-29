@@ -35,6 +35,24 @@ local function stem(path)
   return (name:match("^([^.]+)") or name):gsub("Test$", ""):gsub("_test$", ""):lower()
 end
 
+function M.short_names(files)
+  local endings, seen = {}, {}
+  for index, path in ipairs(files) do
+    local parts = vim.split(path, "/", { plain = true })
+    endings[index] = {}
+    for first = #parts, 1, -1 do
+      local ending = table.concat(parts, "/", first)
+      table.insert(endings[index], ending)
+      seen[ending] = (seen[ending] or 0) + 1
+    end
+  end
+  return vim.tbl_map(function(options)
+    return vim.iter(options):find(function(ending)
+      return seen[ending] == 1
+    end) or options[#options]
+  end, endings)
+end
+
 function M.build(data)
   local graph = { files = data.files, uses = {}, used_by = {}, position = {}, stems = {}, together = {}, labels = {} }
   graph.missed = data.missed or 0
@@ -46,14 +64,7 @@ function M.build(data)
     graph.stems[key] = graph.stems[key] or {}
     table.insert(graph.stems[key], index)
   end
-  local seen = {}
-  for _, path in ipairs(data.files) do
-    seen[name_of(path)] = (seen[name_of(path)] or 0) + 1
-  end
-  for index, path in ipairs(data.files) do
-    local parent = path:match("([^/]+/[^/]+)$")
-    graph.labels[index] = seen[name_of(path)] > 1 and parent or name_of(path)
-  end
+  graph.labels = M.short_names(data.files)
   for _, edge in ipairs(data.edges) do
     graph.uses[edge.from][edge.to] = edge
     graph.used_by[edge.to][edge.from] = edge
@@ -215,7 +226,7 @@ function M.areas(graph, folder)
 
   local area_of, areas = {}, {}
   for path, files in pairs(groups) do
-    local area = { path = path, count = #files, uses = {}, loose = path == folder or nil }
+    local area = { path = path, count = #files, files = files, uses = {}, loose = path == folder or nil }
     areas[#areas + 1] = area
     for _, index in ipairs(files) do
       area_of[index] = area

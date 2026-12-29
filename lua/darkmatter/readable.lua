@@ -52,6 +52,8 @@ local function mix(from, to, amount)
   return result
 end
 
+M.mix = mix
+
 function M.lift(color, background, target)
   target = target or text
   local towards = luminance(background) < 0.18 and 0xffffff or 0x000000
