@@ -142,7 +142,7 @@ M.items = {
     name = "C# and .NET",
     module = lazyvim("lang.dotnet"),
     ft = { "cs" },
-    about = ".NET language server, tests and debugging",
+    about = "Language server, tests and debugging. Needs .NET 10",
   },
   {
     id = "ruby",

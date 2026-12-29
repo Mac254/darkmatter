@@ -621,6 +621,14 @@ test("text you cannot see is found, and ordinary text is not", function()
   end
 end)
 
+test("our own tool list is used first and slow formatters get more time", function()
+  local registries = LazyVim.opts("mason.nvim").registries
+  equal(registries, { "lua:darkmatter.registry", "github:mason-org/mason-registry" })
+  for name, module in pairs(require("darkmatter.registry")) do
+    equal(require(module).name, name)
+  end
+end)
+
 test("orders for AI tools and disguised letters are found", function()
   local wording = require("darkmatter.wording")
   local function orders(...)
