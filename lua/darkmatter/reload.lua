@@ -130,7 +130,17 @@ local function restart(found)
   if package.loaded["noice"] then
     pcall(require("noice").disable)
   end
-  vim.cmd(("restart! +qall! lua require('darkmatter.reload').resume(%q)"):format(resume))
+  local ignored = vim.o.eventignore
+  vim.opt.eventignore:append({ "QuitPre", "ExitPre" })
+  local ok, message = pcall(vim.cmd, ("restart! +qall! lua require('darkmatter.reload').resume(%q)"):format(resume))
+  if ok then
+    return
+  end
+  vim.o.eventignore = ignored
+  if package.loaded["noice"] then
+    pcall(require("noice").enable)
+  end
+  vim.notify("Darkmatter could not reload. Nothing was closed.\n" .. message, vim.log.levels.ERROR)
 end
 
 local function stop_waiting()
