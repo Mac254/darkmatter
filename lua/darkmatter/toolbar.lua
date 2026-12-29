@@ -41,7 +41,7 @@ M.buttons = {
   {
     icon = "\u{f0db}",
     title = "Split",
-    about = "Shows the file twice, side by side.",
+    about = "Shows the file twice, side by side. Close a copy with its ×.",
     action = function()
       vim.cmd.vsplit()
     end,

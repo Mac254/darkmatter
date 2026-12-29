@@ -1,3 +1,5 @@
+local missing = require("darkmatter.missing")
+
 local M = {}
 
 local expression = "%{%v:lua.require'darkmatter.tabs'.render()%}"
@@ -98,7 +100,9 @@ function M.render()
     local active = buffer == current
     local base = active and "DarkmatterTabActive" or "DarkmatterTab"
     local icon, icon_group = icon_for(labels[buffer], active)
-    if #vim.diagnostic.get(buffer, { severity = vim.diagnostic.severity.ERROR }) > 0 then
+    if missing.is_missing(buffer) then
+      base = active and "DarkmatterTabMissingActive" or "DarkmatterTabMissing"
+    elseif #vim.diagnostic.get(buffer, { severity = vim.diagnostic.severity.ERROR }) > 0 then
       base = active and "DarkmatterTabErrorActive" or "DarkmatterTabError"
     end
     parts[#parts + 1] = ("%%#%s#%%%d@v:lua.DarkmatterTabClick@ %%#%s#%s%%#%s#%s %%X"):format(
@@ -115,7 +119,9 @@ function M.render()
       first = at,
       last = at + width - 1,
       title = labels[buffer],
-      about = path ~= "" and vim.fn.fnamemodify(path, ":~:.") or "Not saved yet",
+      about = missing.is_missing(buffer) and "No longer on disk. It may belong to another branch."
+        or path ~= "" and vim.fn.fnamemodify(path, ":~:.")
+        or "Not saved yet",
     }
     regions[#regions + 1] = {
       first = at + width,
@@ -134,9 +140,22 @@ function M.render()
   return table.concat(parts)
 end
 
-local function close(buffer)
-  vim.schedule(function()
+function M.close(buffer, window)
+  local copies = vim.tbl_filter(function(other)
+    return is_editor(other) and vim.api.nvim_win_get_buf(other) == buffer
+  end, vim.api.nvim_tabpage_list_wins(0))
+  if #copies > 1 and vim.tbl_contains(copies, window) then
+    return vim.api.nvim_win_close(window, false)
+  end
+  if vim.api.nvim_buf_is_valid(buffer) then
     Snacks.bufdelete(buffer)
+  end
+end
+
+local function close(buffer)
+  local window = vim.fn.getmousepos().winid
+  vim.schedule(function()
+    M.close(buffer, window)
   end)
 end
 
@@ -168,6 +187,8 @@ local function colors()
   set(0, "DarkmatterToolbarRun", { fg = get("DiagnosticOk").fg, bg = bar.bg })
   set(0, "DarkmatterTab", { fg = muted.fg, bg = bar.bg })
   set(0, "DarkmatterTabActive", { fg = normal.fg, bg = normal.bg, bold = true })
+  set(0, "DarkmatterTabMissing", { fg = muted.fg, bg = bar.bg, strikethrough = true })
+  set(0, "DarkmatterTabMissingActive", { fg = muted.fg, bg = normal.bg, strikethrough = true })
   set(0, "DarkmatterTabError", { fg = get("DiagnosticError").fg, bg = bar.bg })
   set(0, "DarkmatterTabErrorActive", { fg = get("DiagnosticError").fg, bg = normal.bg, bold = true })
 end

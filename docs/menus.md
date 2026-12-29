@@ -137,7 +137,7 @@ Shortcuts, manual and health.
 | Run | Starts debugging, or continues to the next breakpoint. | `F5` |
 | Breakpoint | Pauses the program at this line when debugging. | `F9` |
 | Search | Finds text in every file of the project. | `Ctrl+Shift+F` |
-| Split | Shows the file twice, side by side. |  |
+| Split | Shows the file twice, side by side. Close a copy with its ×. |  |
 | Terminal | Shows or hides the terminal. | `` Ctrl+` `` |
 | Claude | Shows or hides Claude. Select code first to share it. | `Alt+C` |
 | Extensions | Adds or removes languages and tools. | `Space` `i` `x` |

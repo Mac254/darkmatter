@@ -6,6 +6,7 @@ return {
   {
     "folke/snacks.nvim",
     opts = {
+      notifier = { margin = { top = 1, right = 1, bottom = 0 } },
       dashboard = {
         preset = {
           header = "D A R K M A T T E R",

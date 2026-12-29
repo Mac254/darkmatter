@@ -86,6 +86,10 @@ The bar beside the line numbers marks what you changed. `F7` and `Shift+F7` move
 
 Git does not record when a line was typed before it is committed. For those changes, the time shown is when the file was last saved.
 
+### After changing branch
+
+Files that exist only on the other branch disappear from disk. If one is open, its tab is crossed out and keeps the old text. Close it with `×`, or go back to the other branch and it returns to normal. Saving it writes the file into the branch you are on now.
+
 ### Compare with something else
 
 `Space` `g` `v` compares. Choose one of:

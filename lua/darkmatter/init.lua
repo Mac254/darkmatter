@@ -98,6 +98,7 @@ end
 function M.setup()
   require("darkmatter.menus").setup()
   require("darkmatter.toolbar").setup()
+  require("darkmatter.missing").setup()
   require("darkmatter.tabs").setup()
   require("darkmatter.panels").setup()
   require("darkmatter.panel_buttons").setup()
