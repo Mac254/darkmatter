@@ -12,6 +12,7 @@ Read [how it works](how-it-works.md) first.
 | `lua/darkmatter/ext` | Extensions maintained here |
 | `colors` | Darkmatter themes |
 | `window` | Change to Neovide that adds background images |
+| `benchmarks` | Speed, memory and readability [measurements](benchmarks.md) |
 | `templates/user` | Starting point for user settings |
 | `lazy-lock.json` | Plugin versions shipped with this release |
 

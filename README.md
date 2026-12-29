@@ -66,6 +66,7 @@ Press `Space` and wait to see everything else.
 - [Themes](docs/themes.md)
 - [Settings](docs/settings.md)
 - [How it works](docs/how-it-works.md)
+- [Benchmarks](docs/benchmarks.md)
 - [Development](docs/development.md)
 
 ## Credits
