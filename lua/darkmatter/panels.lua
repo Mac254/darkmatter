@@ -16,6 +16,8 @@ for _, name in ipairs({ "MouseMove", "LeftMouse", "2-LeftMouse", "LeftDrag", "Le
   keys[vim.keycode("<" .. name .. ">")] = name
 end
 
+local deliberate = 0.15
+
 local lit = {}
 local drag
 local left_terminal = { window = 0, at = 0 }
@@ -291,6 +293,8 @@ function M.move(window, side)
   saved[kind] = saved[kind] or {}
   saved[kind].side = side
   save_panels(saved)
+  local where = (side == "left" or side == "right") and "on the " .. side or "at the " .. side
+  vim.notify(("%s is now %s. To undo, choose Reset Layout in All Actions."):format(names[kind], where))
 end
 
 function M.reset_layout()
@@ -312,6 +316,18 @@ function M.side_at(x, y)
     end
   end
   return nearest
+end
+
+function M.is_deliberate(start, mouse, header)
+  local across = math.abs(mouse.column - start.column) / vim.o.columns
+  local down = math.abs(mouse.row - start.row) / vim.o.lines
+  if across < deliberate and down < deliberate then
+    return false
+  end
+  local on_header = math.abs(mouse.row - start.row) <= 1
+    and mouse.column >= header.first
+    and mouse.column <= header.last
+  return not on_header
 end
 
 local preview
@@ -381,10 +397,10 @@ end
 
 local function follow_mouse()
   local mouse = vim.fn.getmousepos()
-  if math.abs(mouse.screenrow - drag.row) + math.abs(mouse.screencol - drag.column) < 2 then
-    return
+  local side
+  if M.is_deliberate(drag, { row = mouse.screenrow, column = mouse.screencol }, drag.header) then
+    side = M.side_at((mouse.screencol - 1) / (vim.o.columns - 1), (mouse.screenrow - 1) / (vim.o.lines - 1))
   end
-  local side = M.side_at((mouse.screencol - 1) / (vim.o.columns - 1), (mouse.screenrow - 1) / (vim.o.lines - 1))
   if side == drag.side then
     return
   end
@@ -454,8 +470,10 @@ local handlers = {
       local header = header_under_mouse()
       if header then
         local mouse = vim.fn.getmousepos()
+        local first = vim.api.nvim_win_get_position(header)[2] + 1
         drag = {
           moving = header,
+          header = { first = first, last = first + vim.api.nvim_win_get_width(header) - 1 },
           row = mouse.screenrow,
           column = mouse.screencol,
           sizes = {},

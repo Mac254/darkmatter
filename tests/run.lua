@@ -523,6 +523,22 @@ test("a dragged panel goes to the nearest side", function()
   equal(side_at(0.2, 0.9), "bottom")
 end)
 
+test("a small slip on a panel header does not move the panel", function()
+  local deliberate = require("darkmatter.panels").is_deliberate
+  local columns, lines = vim.o.columns, vim.o.lines
+  vim.o.columns, vim.o.lines = 200, 50
+  local start, header = { row = 2, column = 10 }, { first = 1, last = 35 }
+  local function moved(row, column)
+    return deliberate(start, { row = row, column = column }, header)
+  end
+  equal(moved(2, 12), false)
+  equal(moved(5, 14), false)
+  equal(moved(2, 35), false)
+  equal(moved(2, 100), true)
+  equal(moved(25, 10), true)
+  vim.o.columns, vim.o.lines = columns, lines
+end)
+
 test("the claude panel is recognised by its command", function()
   local is_claude = require("darkmatter.panel_buttons").is_claude
   local buffer = vim.api.nvim_create_buf(false, true)
