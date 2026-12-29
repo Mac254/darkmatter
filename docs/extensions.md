@@ -17,3 +17,13 @@ return {
 ```
 
 It installs on the next start.
+
+## What some languages need
+
+| Language | Needed |
+| --- | --- |
+| Java | Java 21 or newer |
+| Kotlin | Java 11 to 23. If your main Java is newer, Darkmatter looks for an older one |
+| C# | The .NET 10 SDK. Run `dotnet restore` once in a new project, or common names show as errors |
+| Go | Go itself |
+| Ruby | Ruby with `gem` |

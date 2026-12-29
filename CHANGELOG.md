@@ -28,6 +28,7 @@ Versions are numbered `major.minor.patch`. A new **patch** fixes problems, a new
 - Each Go problem is listed once
 - Java and C# support downloads again, after both addresses had stopped working
 - Slow Ruby, Kotlin and C# formatters get enough time on the first save
+- Kotlin files are tidied on save, and its language server uses an older Java when the newest one is too new for it
 - Large tools have 20 minutes to download, so slow connections can finish them
 
 ## 0.1.0 - 2026-12-27

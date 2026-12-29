@@ -126,7 +126,7 @@ M.items = {
     name = "Kotlin",
     module = lazyvim("lang.kotlin"),
     ft = { "kotlin" },
-    about = "Kotlin language server and ktlint",
+    about = "Language server and ktlint. Needs Java 11 to 23",
   },
   {
     id = "clangd",

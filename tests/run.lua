@@ -638,6 +638,23 @@ test("the version matches the changelog and is announced once", function()
   equal({ release.announce(), release.announce() }, { true, false })
 end)
 
+test("a fitting java is chosen for tools that need an older one", function()
+  local java = require("darkmatter.java")
+  local root = vim.fn.tempname()
+  local homes = {}
+  for _, version in ipairs({ "1.8.0_402", "17.0.9", "21.0.2", "25.0.5.1" }) do
+    local home = root .. "/" .. version
+    vim.fn.mkdir(home, "p")
+    vim.fn.writefile({ 'JAVA_VERSION="' .. version .. '"' }, home .. "/release")
+    homes[#homes + 1] = home
+  end
+  equal(java.home(11, 23, homes), homes[3])
+  equal(java.home(11, 23, java.installed({ root .. "/*" })), homes[3])
+  equal(java.home(26, 30, homes), nil)
+  equal(java.major(homes[1]), 8)
+  vim.fn.delete(root, "rf")
+end)
+
 test("our own tool list is used first and slow formatters get more time", function()
   local registries = LazyVim.opts("mason.nvim").registries
   equal(registries, { "lua:darkmatter.registry", "github:mason-org/mason-registry" })
