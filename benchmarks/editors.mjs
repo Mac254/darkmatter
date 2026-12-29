@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process'
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { median, root } from './isolated.mjs'
@@ -79,7 +79,8 @@ const editors = (home, project, file) => {
   const hook = `lua vim.api.nvim_create_autocmd('User', { pattern = 'VeryLazy', callback = function() vim.schedule(function() vim.cmd.redraw() local now = vim.uv.clock_gettime('realtime') vim.fn.writefile({ string.format('%.3f', now.sec * 1000 + now.nsec / 1e6) }, '${ready}.tmp') vim.uv.fs_rename('${ready}.tmp', '${ready}') end) end })`
   const code = (id, extensions) => {
     const user = join(home.folder, id)
-    mkdirSync(user, { recursive: true })
+    mkdirSync(join(user, 'User'), { recursive: true })
+    writeFileSync(join(user, 'User/settings.json'), JSON.stringify({ 'editor.cursorBlinking': 'solid', 'workbench.startupEditor': 'none' }))
     return {
       start: () => spawn('/usr/share/code/code', ['--user-data-dir', user, '--extensions-dir', extensions, '--ozone-platform=x11', '--disable-workspace-trust', '--skip-welcome', '--skip-release-notes', '--disable-updates', '--disable-telemetry', `--remote-debugging-port=${port}`, project, file], { env, detached: true, stdio: 'ignore' }),
       opened: workbench,

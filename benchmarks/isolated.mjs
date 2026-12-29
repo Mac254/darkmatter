@@ -12,6 +12,8 @@ export const createHome = () => {
   mkdirSync(data, { recursive: true })
   mkdirSync(config)
   symlinkSync(root, join(config, 'darkmatter'))
+  const fonts = join(installed, '../fonts')
+  if (existsSync(fonts)) symlinkSync(fonts, join(folder, 'data/fonts'))
   for (const name of ['lazy', 'mason', 'site']) {
     if (existsSync(join(installed, name))) symlinkSync(join(installed, name), join(data, name))
   }

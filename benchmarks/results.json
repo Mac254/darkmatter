@@ -1,291 +1,291 @@
 {
   "contrast": [
     {
-      "theme": "Darkmatter Dark",
       "after": {
-        "comments": 4.772127168819917,
         "hints": 4.680143300839117,
         "numbers": 3.092663936638409,
-        "unused": 4.893964470454518
+        "unused": 4.893964470454518,
+        "comments": 4.772127168819917
       },
+      "theme": "Darkmatter Dark",
       "background": "dark",
       "before": {
-        "comments": 4.772127168819917,
         "hints": 2.288482607749732,
         "numbers": 2.393036249888385,
-        "unused": 2.393036249888385
+        "unused": 2.393036249888385,
+        "comments": 4.772127168819917
       }
     },
     {
-      "theme": "Darkmatter Light",
       "after": {
-        "comments": 5.403247920418489,
         "hints": 4.982088765761795,
         "numbers": 3.094081339228571,
-        "unused": 4.654285834599342
+        "unused": 4.654285834599342,
+        "comments": 5.403247920418489
       },
+      "theme": "Darkmatter Light",
       "background": "light",
       "before": {
-        "comments": 5.403247920418489,
         "hints": 2.666785200419878,
         "numbers": 2.798560248225006,
-        "unused": 2.798560248225006
+        "unused": 2.798560248225006,
+        "comments": 5.403247920418489
       }
     },
     {
-      "theme": "Tokyo Night Storm",
       "after": {
-        "comments": 4.569912835442587,
         "hints": 4.663281909008598,
         "numbers": 3.024871896794974,
-        "unused": 4.660364016475271
+        "unused": 4.660364016475271,
+        "comments": 4.569912835442587
       },
+      "theme": "Tokyo Night Storm",
       "background": "dark",
       "before": {
-        "comments": 2.354052325835529,
         "hints": 2.115811893611987,
         "numbers": 1.482891644592159,
-        "unused": 1.631151586629907
+        "unused": 1.631151586629907,
+        "comments": 2.354052325835529
       }
     },
     {
-      "theme": "Tokyo Night",
       "after": {
-        "comments": 4.835607423682093,
         "hints": 4.922695598148238,
         "numbers": 3.106133536925034,
-        "unused": 4.874838511572382
+        "unused": 4.874838511572382,
+        "comments": 4.835607423682093
       },
+      "theme": "Tokyo Night",
       "background": "dark",
       "before": {
-        "comments": 2.76214195830104,
         "hints": 2.474740972898052,
         "numbers": 1.739960147100065,
-        "unused": 1.913921873499835
+        "unused": 1.913921873499835,
+        "comments": 2.76214195830104
       }
     },
     {
-      "theme": "Tokyo Night Day",
       "after": {
-        "comments": 4.626909200380726,
         "hints": 4.6732325499436,
         "numbers": 3.283087527992854,
-        "unused": 4.518535960661182
+        "unused": 4.518535960661182,
+        "comments": 4.626909200380726
       },
+      "theme": "Tokyo Night Day",
       "background": "light",
       "before": {
-        "comments": 2.536722566628442,
         "hints": 2.285091579906746,
         "numbers": 1.694258713424141,
-        "unused": 1.849782409981225
+        "unused": 1.849782409981225,
+        "comments": 2.536722566628442
       }
     },
     {
-      "theme": "Catppuccin Mocha",
       "after": {
-        "comments": 5.81082367650918,
         "hints": 4.622155244810501,
         "numbers": 3.15837493112154,
-        "unused": 5.81082367650918
+        "unused": 5.81082367650918,
+        "comments": 5.81082367650918
       },
+      "theme": "Catppuccin Mocha",
       "background": "dark",
       "before": {
-        "comments": 5.81082367650918,
         "hints": 2.848798856598844,
         "numbers": 1.797905293054602,
-        "unused": 5.81082367650918
+        "unused": 5.81082367650918,
+        "comments": 5.81082367650918
       }
     },
     {
-      "theme": "Catppuccin Macchiato",
       "after": {
-        "comments": 5.290982884291469,
         "hints": 4.624219665377974,
         "numbers": 3.042820024874904,
-        "unused": 5.290982884291469
+        "unused": 5.290982884291469,
+        "comments": 5.290982884291469
       },
+      "theme": "Catppuccin Macchiato",
       "background": "dark",
       "before": {
-        "comments": 5.290982884291469,
         "hints": 2.662365246556215,
         "numbers": 1.773000716013287,
-        "unused": 5.290982884291469
+        "unused": 5.290982884291469,
+        "comments": 5.290982884291469
       }
     },
     {
-      "theme": "Catppuccin Latte",
       "after": {
-        "comments": 4.59466859985098,
         "hints": 4.66529360998278,
         "numbers": 3.208618659787354,
-        "unused": 4.59466859985098
+        "unused": 4.59466859985098,
+        "comments": 4.59466859985098
       },
+      "theme": "Catppuccin Latte",
       "background": "light",
       "before": {
-        "comments": 3.494634637111988,
         "hints": 2.183494706889642,
         "numbers": 1.607851931844244,
-        "unused": 3.494634637111988
+        "unused": 3.494634637111988,
+        "comments": 3.494634637111988
       }
     },
     {
-      "theme": "VS Code Dark+",
       "after": {
-        "comments": 4.94528789479411,
         "hints": 4.649790282178815,
         "numbers": 3.092948567338535,
-        "unused": 5.642833142786963
+        "unused": 5.642833142786963,
+        "comments": 4.94528789479411
       },
+      "theme": "VS Code Dark+",
       "background": "dark",
       "before": {
-        "comments": 4.94528789479411,
         "hints": 3.047443059498465,
         "numbers": 2.389901959329706,
-        "unused": 5.642833142786963
+        "unused": 5.642833142786963,
+        "comments": 4.94528789479411
       }
     },
     {
-      "theme": "VS Code Light+",
       "after": {
-        "comments": 5.137402780824574,
         "hints": 4.810568953263625,
         "numbers": 4.602668710566616,
-        "unused": 4.848421986787685
+        "unused": 4.848421986787685,
+        "comments": 5.137402780824574
       },
+      "theme": "VS Code Light+",
       "background": "light",
       "before": {
-        "comments": 5.137402780824574,
         "hints": 3.640807327607705,
         "numbers": 4.602668710566616,
-        "unused": 2.921046406697034
+        "unused": 2.921046406697034,
+        "comments": 5.137402780824574
       }
     },
     {
-      "theme": "GitHub Dark",
       "after": {
-        "comments": 4.556532506167647,
         "hints": 4.688862104184431,
         "numbers": 3.232994008671267,
-        "unused": 4.556532506167647
+        "unused": 4.556532506167647,
+        "comments": 4.556532506167647
       },
+      "theme": "GitHub Dark",
       "background": "dark",
       "before": {
-        "comments": 3.967788478050143,
         "hints": 3.618802094799825,
         "numbers": 2.656649885759452,
-        "unused": 3.967788478050143
+        "unused": 3.967788478050143,
+        "comments": 3.967788478050143
       }
     },
     {
-      "theme": "GitHub Light",
       "after": {
-        "comments": 6.389742738717334,
         "hints": 5.660835628685381,
         "numbers": 4.546708849145402,
-        "unused": 6.389742738717334
+        "unused": 6.389742738717334,
+        "comments": 6.389742738717334
       },
+      "theme": "GitHub Light",
       "background": "light",
       "before": {
-        "comments": 6.389742738717334,
         "hints": 5.660835628685381,
         "numbers": 4.546708849145402,
-        "unused": 6.389742738717334
+        "unused": 6.389742738717334,
+        "comments": 6.389742738717334
       }
     },
     {
-      "theme": "Kanagawa Wave",
       "after": {
-        "comments": 4.910872637595321,
         "hints": 5.660835628685381,
         "numbers": 3.184722679272868,
-        "unused": 4.910872637595321
+        "unused": 4.910872637595321,
+        "comments": 4.910872637595321
       },
+      "theme": "Kanagawa Wave",
       "background": "dark",
       "before": {
-        "comments": 3.332188944155123,
         "hints": 5.660835628685381,
         "numbers": 1.930170083474462,
-        "unused": 3.332188944155123
+        "unused": 3.332188944155123,
+        "comments": 3.332188944155123
       }
     },
     {
-      "theme": "Rosé Pine",
       "after": {
-        "comments": 5.479840856334901,
         "hints": 4.68995701154095,
         "numbers": 3.421025988290983,
-        "unused": 5.479840856334901
+        "unused": 5.479840856334901,
+        "comments": 5.479840856334901
       },
+      "theme": "Rosé Pine",
       "background": "dark",
       "before": {
-        "comments": 5.479840856334901,
         "hints": 3.121578100695627,
         "numbers": 3.421025988290983,
-        "unused": 5.479840856334901
+        "unused": 5.479840856334901,
+        "comments": 5.479840856334901
       }
     },
     {
-      "theme": "Rosé Pine Dawn",
       "after": {
-        "comments": 4.802114230571404,
         "hints": 4.629760675524602,
         "numbers": 3.316214813591781,
-        "unused": 4.802114230571404
+        "unused": 4.802114230571404,
+        "comments": 4.802114230571404
       },
+      "theme": "Rosé Pine Dawn",
       "background": "light",
       "before": {
-        "comments": 4.023576516134979,
         "hints": 2.498169274152076,
         "numbers": 2.726638870304631,
-        "unused": 4.023576516134979
+        "unused": 4.023576516134979,
+        "comments": 4.023576516134979
       }
     },
     {
-      "theme": "Gruvbox Dark",
       "after": {
-        "comments": 4.693230850842552,
         "hints": 4.693230850842552,
         "numbers": 3.029256488972158,
-        "unused": 4.693230850842552
+        "unused": 4.693230850842552,
+        "comments": 4.693230850842552
       },
+      "theme": "Gruvbox Dark",
       "background": "dark",
       "before": {
-        "comments": 4.0164199961346,
         "hints": 4.0164199961346,
         "numbers": 3.029256488972158,
-        "unused": 4.0164199961346
+        "unused": 4.0164199961346,
+        "comments": 4.0164199961346
       }
     },
     {
-      "theme": "Gruvbox Light",
       "after": {
-        "comments": 4.703511851891121,
         "hints": 4.703511851891121,
         "numbers": 3.30810203287715,
-        "unused": 4.703511851891121
+        "unused": 4.703511851891121,
+        "comments": 4.703511851891121
       },
+      "theme": "Gruvbox Light",
       "background": "light",
       "before": {
-        "comments": 3.235267064623998,
         "hints": 3.235267064623998,
         "numbers": 2.449971082896005,
-        "unused": 3.235267064623998
+        "unused": 3.235267064623998,
+        "comments": 3.235267064623998
       }
     },
     {
-      "theme": "Nightfox",
       "after": {
-        "comments": 4.698963528259367,
         "hints": 4.768353871886847,
         "numbers": 4.093824674331402,
-        "unused": 4.698963528259367
+        "unused": 4.698963528259367,
+        "comments": 4.698963528259367
       },
+      "theme": "Nightfox",
       "background": "dark",
       "before": {
-        "comments": 3.945480879877039,
         "hints": 3.421531515717251,
         "numbers": 4.093824674331402,
-        "unused": 3.945480879877039
+        "unused": 3.945480879877039,
+        "comments": 3.945480879877039
       }
     }
   ],
@@ -297,7 +297,7 @@
     "threads": 8
   },
   "tests": {
-    "passed": 47,
+    "passed": 49,
     "failed": 0
   },
   "map": [
@@ -384,5 +384,51 @@
       "memory": 2597,
       "processes": 28
     }
-  }
+  },
+  "typing": [
+    {
+      "lines": 400,
+      "letters": 168,
+      "median": 5.5,
+      "slow": 24.3,
+      "slowest": 68
+    },
+    {
+      "lines": 10000,
+      "letters": 168,
+      "median": 8.7,
+      "slow": 120.1,
+      "slowest": 266.7
+    },
+    {
+      "lines": 30000,
+      "letters": 168,
+      "median": 7,
+      "slow": 74.2,
+      "slowest": 203.3
+    }
+  ],
+  "typingBefore": [
+    {
+      "lines": 400,
+      "letters": 168,
+      "median": 6.5,
+      "slow": 17.1,
+      "slowest": 52.7
+    },
+    {
+      "lines": 10000,
+      "letters": 168,
+      "median": 55.3,
+      "slow": 181.3,
+      "slowest": 226.8
+    },
+    {
+      "lines": 30000,
+      "letters": 168,
+      "median": 515.6,
+      "slow": 1647.2,
+      "slowest": 2595.7
+    }
+  ]
 }

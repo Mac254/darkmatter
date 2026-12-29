@@ -4,7 +4,7 @@ import { homedir, tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
 const here = import.meta.dirname
-const { about, contrast, editors, map, tests } = JSON.parse(readFileSync(join(here, 'results.json'), 'utf8'))
+const { about, contrast, editors, map, tests, typing, typingBefore } = JSON.parse(readFileSync(join(here, 'results.json'), 'utf8'))
 const output = resolve(here, '../docs/benchmarks.pdf')
 
 const blue = '#257de0'
@@ -108,13 +108,14 @@ const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>
   table { width: 100%; border-collapse: collapse; font-size: 9pt; font-variant-numeric: tabular-nums; break-inside: avoid; margin: 4pt 0 8pt; }
   th, td { text-align: left; padding: 4pt 6pt; border-bottom: 1px solid #e5e5e5; }
   th { color: #666; font-weight: 600; }
+  figure { margin: 0; break-inside: avoid; }
   ul { margin: 0 0 6pt; padding-left: 14pt; }
   li { margin-bottom: 2pt; }
   .page { break-before: page; }
 </style></head><body>
   <h1>Darkmatter benchmarks</h1>
   <div class="meta">${about.date} · Neovim ${about.neovim} · VS Code ${about.vscode} · ${escape(about.cpu)}, ${about.threads} threads</div>
-  <p>How fast Darkmatter opens, how much memory it uses, how well the Code Map reads a project, and how readable its themes are.</p>
+  <p>How fast Darkmatter opens, how much memory it uses, how quickly it shows what you type, how well the Code Map reads a project, and how readable its themes are.</p>
   <div class="summary">
     <div class="stat"><b>${seconds(editors.darkmatter.median)}</b><span>to open a file, against ${seconds(editors.vscode.median)} for VS Code without extensions</span></div>
     <div class="stat"><b>${total('missing')} missing</b><span>of ${count(total('checked'))} file links checked on the Code Map</span></div>
@@ -131,17 +132,24 @@ const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>
   <p>Measured 25 seconds after opening the same file, counting every process the editor started, including the language tools.</p>
   ${editorBars('memory', (value) => `${count(value)} MB`)}
 
-  <h2>Code Map</h2>
+  <h2>Typing</h2>
+  <p>Time from a key press until the editor has drawn the letter, for ${typing[0].letters} letters in a TypeScript file with all language tools running. One screen refresh is about 16 ms.</p>
+  ${table(['File', 'Before, middle', 'Now, middle', 'Before, slowest 5% from', 'Now'], typing.map((row, index) => [`${count(row.lines)} lines`, `${typingBefore[index].median} ms`, `${row.median} ms`, `${typingBefore[index].slow} ms`, `${row.slow} ms`]))}
+  <p>Before, the whole file was read again after each letter to mark the current block. Now only the part on screen is read.</p>
+
+  <h2 class="page">Code Map</h2>
   <p>The map reads every project file and draws which files use each other. A separate script read the same import lines and checked that each one is on the map.</p>
   ${table(['Project', 'Files', 'Links found', 'Time', 'Links checked', 'Missing'], map.map((item) => [item.name, count(item.files), count(item.links), `${item.ms} ms`, count(item.checked), item.missing]))}
   <p>The check covers imports with a relative path in JavaScript, TypeScript, Vue and Svelte. Links through path nicknames, packages and automatically loaded components are counted in “Links found” but not checked here. ${total('elsewhere')} more import lines point to files that are not on the map, such as built files and data files.</p>
 
-  <h2 class="page">Readable text</h2>
+  <h2>Readable text</h2>
   <p>Contrast says how clearly text stands out from its background, from 1 (invisible) to 21. The web accessibility guideline asks for 4.5 for normal text. Darkmatter raises colours that are too faint.</p>
   ${table(['Text', 'Target', 'Lowest before', 'Lowest now', 'Themes below target before', 'Now'], readability.map((row) => [row.name, row.target, row.before.toFixed(1), row.after.toFixed(1), `${row.low} of ${row.themes}`, `${row.still} of ${row.themes}`]))}
+  <figure>
   <h3>Hints in the code, by theme</h3>
   <p class="key"><i style="background:${grey}"></i>before<i style="background:${blue}"></i>now</p>
   ${dots('hints')}
+  </figure>
 
   <h2>Method and limits</h2>
   <ul>
@@ -149,6 +157,7 @@ const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>
     <li>The editors do not do the same work: they start different language tools, and extensions differ from person to person. VS Code “with extensions” uses the ones installed on this computer.</li>
     <li>Each editor reports for itself when the file is on screen, so small differences in opening time mean little.</li>
     <li>Memory shared between processes is split between them, so nothing is counted twice.</li>
+    <li>Typing times do not include the keyboard, the window or the screen, and they change between runs with what else the computer is doing.</li>
     <li>Processor use while idle was left out, because it changed too much between runs to compare fairly.</li>
     <li>Darkmatter ran in its own window with temporary settings, the default theme and no background image.</li>
     <li>The automatic tests check settings, menus, themes and the Code Map. They do not cover macOS, the Kitty window or debugging in every language.</li>

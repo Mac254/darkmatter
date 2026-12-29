@@ -5,6 +5,7 @@ import { join, relative, resolve } from 'node:path'
 import { measureEditors } from './editors.mjs'
 import { createHome, root } from './isolated.mjs'
 import { measureMap } from './map.mjs'
+import { measureTyping } from './typing.mjs'
 
 if (typeof WebSocket === 'undefined') {
   console.error('Benchmarks need Node.js 22 or newer.')
@@ -31,6 +32,7 @@ const parts = {
     const [, passed, failed] = /(\d+) passed, (\d+) failed/.exec(run.stdout + run.stderr)
     return { passed: +passed, failed: +failed }
   },
+  typing: () => measureTyping(home, values.map(Number)),
   editors: async () => {
     const project = resolve(values[0])
     return { ...results.editors, ...(await measureEditors(home, project, resolve(project, values[1]), values[2])) }
@@ -38,7 +40,7 @@ const parts = {
 }
 
 if (!parts[part]) {
-  console.error(`Usage: node ${relative(process.cwd(), process.argv[1])} map <project ...> | contrast | tests | editors <project> <file> [darkmatter | vscode | vscodeExtensions]`)
+  console.error(`Usage: node ${relative(process.cwd(), process.argv[1])} map <project ...> | contrast | tests | typing <lines ...> | editors <project> <file> [darkmatter | vscode | vscodeExtensions]`)
   process.exit(1)
 }
 
