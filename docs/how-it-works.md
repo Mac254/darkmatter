@@ -31,6 +31,7 @@ For anyone changing the code. It explains each part and why it is built that way
 | `menus`, `toolbar`, `tabs` | The top bar, its menus and the file tabs |
 | `tips` | The boxes shown when the mouse rests on something |
 | `panels`, `panel_buttons` | Resizing, moving, hiding and closing panels |
+| `account` | The Claude account shown in the Claude panel's header |
 | `typing` | Sends keys to the terminal when a terminal panel is in normal mode |
 | `explorer` | Clicks in the file list |
 | `missing` | Open files that disappear from disk, for example after changing branch |

@@ -32,7 +32,12 @@ local function panel_tip(window, kind, column)
   if button then
     return { title = button[1], about = button[2] }
   end
-  return { title = "Move Panel", about = "Drag this header to another side of the window." }
+  local move = "Drag this header to another side of the window."
+  local account = kind == "claude" and require("darkmatter.account").about()
+  if account then
+    return { title = "Claude Account", about = account .. "\n" .. move }
+  end
+  return { title = "Move Panel", about = move }
 end
 
 local function problem_tip(mouse)

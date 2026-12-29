@@ -2,6 +2,8 @@ local M = {}
 
 local header = "%{%v:lua.require'darkmatter.panel_buttons'.render()%}"
 
+local button_width = 3
+
 local titles = { explorer = "Explorer", terminal = "Terminal", claude = "Claude" }
 
 local function instance(buffer)
@@ -46,10 +48,17 @@ function M.render()
       button("Minimize", "×"),
     })
   end
+  local account = ""
+  if M.is_claude(buffer) then
+    local taken = vim.api.nvim_strwidth(" ⠿ " .. titles[kind] .. "  ") + 3 * button_width + 1
+    account = require("darkmatter.account").header(vim.api.nvim_win_get_width(window) - taken)
+  end
   return table.concat({
     zoomed and "%#DarkmatterTabActive# " or "%#DarkmatterTabActive# ⠿ ",
     titles[kind],
-    "%#DarkmatterTab#%=",
+    "%#DarkmatterTab#  ",
+    account,
+    "%=",
     button("Minimize", "−"),
     button("Maximize", zoomed and "❐" or "□"),
     button("Close", "×"),

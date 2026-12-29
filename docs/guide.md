@@ -141,6 +141,8 @@ Drag the line between two sections to resize them. Drag a panel by its header to
 
 `Alt+C` opens Claude beside your code. Select code first to share it. Each edit Claude suggests opens as a comparison to accept or reject.
 
+The top of the Claude panel shows the account you are signed in with and its plan. Rest the mouse on it for details. To change account, type `/login` in Claude; the header follows within 15 seconds.
+
 ## Look
 
 `Space` `i` `t` changes the theme and `Space` `i` `b` the background image. Background images need the Darkmatter window or Kitty.

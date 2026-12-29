@@ -508,6 +508,22 @@ test("the claude panel is recognised by its command", function()
   vim.api.nvim_buf_delete(buffer, { force = true })
 end)
 
+test("the claude account is read and fits its header", function()
+  local account = require("darkmatter.account")
+  local person =
+    account.parse('{"loggedIn":true,"authMethod":"claude.ai","email":"me@example.com","subscriptionType":"pro"}')
+  equal(person, { name = "me@example.com", plan = "Pro", signed_in = true })
+  equal(account.label(person, 40), "me@example.com · Pro")
+  equal(account.label(person, 15), "me@example.com")
+  equal(account.label(person, 10), "me@exampl…")
+  equal(account.label(person, 3), "")
+  equal(account.parse('{"loggedIn":true,"authMethod":"api_key","email":null}').name, "API key")
+  equal(account.parse('{"loggedIn":false,"authMethod":"none"}').name, "Not signed in")
+  equal(account.parse("unknown command"), nil)
+  equal(account.label(nil, 40), "")
+  assert(account.describe(person):find("Pro plan", 1, true))
+end)
+
 test("user templates are valid Lua", function()
   for _, file in ipairs(require("darkmatter.user").files) do
     local path = vim.fn.stdpath("config") .. "/templates/" .. file.path:gsub("^lua/", "")
