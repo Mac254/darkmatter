@@ -84,7 +84,7 @@ Click a file to put it in the middle. What uses it is on the left, what it uses 
 
 Click the middle box, or press `o`, to open the file. `/` finds a file, `Backspace` goes back and `Esc` closes the map.
 
-The map is made on your computer by reading import lines, and is read again each time you open it. It follows path nicknames such as `@/`, packages in the same project, and Vue components loaded without an import. It understands JavaScript, TypeScript, Vue, Svelte, Astro, HTML, CSS, Python, PHP, Lua and C. Links made while the program runs, such as a file name built from pieces, are not shown.
+The map is made on your computer by reading import lines, and is read again each time you open it. It follows path nicknames such as `@/`, packages in the same project, and Vue components loaded without an import. It understands JavaScript, TypeScript, Vue, Svelte, Astro, HTML, CSS, Python, PHP, Lua and C. Installed packages such as `node_modules` are left out. Links made while the program runs, such as a file name built from pieces, are not shown.
 
 ## Fix errors
 

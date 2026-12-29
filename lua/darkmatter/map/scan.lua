@@ -570,15 +570,27 @@ function M.pairs_from_log(output, position)
   return result
 end
 
+local installed = { "node_modules", ".venv", "venv", "__pycache__" }
+local generated = { "dist", "build", "coverage", "vendor", "target", ".next", ".nuxt", ".output", ".svelte-kit" }
+
 function M.scan(root)
-  local listed = vim.system({ "rg", "--files", "--hidden", "--glob", "!.git", "." }, { cwd = root, text = true }):wait()
+  local command = { "rg", "--files", "--hidden", "--no-require-git" }
+  local skipped = vim.list_extend({ ".git" }, installed)
+  if not vim.fs.root(root, ".git") then
+    vim.list_extend(skipped, generated)
+  end
+  for _, name in ipairs(skipped) do
+    vim.list_extend(command, { "--glob", "!**/" .. name })
+  end
+  command[#command + 1] = "."
+  local listed = vim.system(command, { cwd = root, text = true }):wait()
   local known, files, position = {}, {}, {}
   for path in (listed.stdout or ""):gmatch("[^\n]+") do
     known[path:gsub("^%./", "")] = true
   end
   for path in pairs(known) do
-    local generated = path:find("%.min%.") or path:find("components%.d%.ts$") or path:find("auto%-imports%.d%.ts$")
-    if M.kind(path) and not generated then
+    local written = path:find("%.min%.") or path:find("components%.d%.ts$") or path:find("auto%-imports%.d%.ts$")
+    if M.kind(path) and not written then
       files[#files + 1] = path
     end
   end
