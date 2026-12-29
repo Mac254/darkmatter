@@ -77,6 +77,15 @@ M.views = {
     action = menu_action("View", "Outline"),
   },
   {
+    icon = "\u{f0e8}",
+    title = "Code Map",
+    about = "Shows how the files in this project use each other.",
+    shortcut = "Alt+M",
+    action = function()
+      require("darkmatter.map").open()
+    end,
+  },
+  {
     icon = "\u{f120}",
     title = "Terminal",
     kind = "terminal",

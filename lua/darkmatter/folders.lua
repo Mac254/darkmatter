@@ -292,6 +292,9 @@ local function run(action)
   if action == "compare" then
     return require("darkmatter.changes").open(node.path)
   end
+  if action == "map" then
+    return require("darkmatter.map").open(node.path)
+  end
   if action == "commit" then
     return require("darkmatter.commit").start(node.path)
   end
@@ -376,6 +379,7 @@ local entries = {
   { "Paste", "paste" },
   { "Delete", "delete" },
   { "Copy Path", "path" },
+  { "Show on Code Map", "map", file_only = true },
   { "Change Icon", "icon", folder_only = true },
 }
 

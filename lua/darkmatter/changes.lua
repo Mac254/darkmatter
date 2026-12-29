@@ -222,6 +222,8 @@ local function editor_window()
   return vim.api.nvim_get_current_win()
 end
 
+M.editor_window = editor_window
+
 local function scratch(lines, filetype)
   local buffer = vim.api.nvim_create_buf(false, true)
   vim.api.nvim_buf_set_lines(buffer, 0, -1, false, lines)

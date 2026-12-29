@@ -52,6 +52,7 @@ The terminal and Claude panels have three buttons at the top right:
 | --- | --- | --- |
 | Go to definition | `F12` | `Ctrl` and click |
 | Peek at a definition | `Alt+F12` | `Space` `c` `p` |
+| Code map, map of this file | `Alt+M`, `Alt+Shift+M` | **View** menu |
 | Find usages | `Shift+F12` | `gr` |
 | Usages panel | `Space` `c` `u` | |
 | Go back, go forward | `Alt+Left`, `Alt+Right` | `Ctrl+O`, `Ctrl+I` |

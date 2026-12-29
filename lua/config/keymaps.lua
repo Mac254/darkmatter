@@ -87,6 +87,13 @@ map({ "n", "i" }, "<A-p>", darkmatter.projects, { desc = "Open project" })
 map("n", "<leader>fp", darkmatter.projects, { desc = "Open project" })
 map("n", "<leader>fo", darkmatter.folder, { desc = "Open folder" })
 
+map({ "n", "i" }, "<A-m>", function()
+  require("darkmatter.map").open()
+end, { desc = "Code map" })
+map({ "n", "i" }, "<A-S-m>", function()
+  require("darkmatter.map").open_current()
+end, { desc = "Map of this file" })
+
 map("n", "<leader>m", darkmatter.menu, { desc = "Menu" })
 map("n", "<leader>ix", darkmatter.extensions, { desc = "Extensions" })
 map("n", "<leader>it", darkmatter.themes, { desc = "Themes" })

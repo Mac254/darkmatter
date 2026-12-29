@@ -133,6 +133,22 @@ M.items = {
         "Space c s",
         about = "Lists the functions and headings in this file.",
       },
+      {
+        "Code Map",
+        function()
+          require("darkmatter.map").open()
+        end,
+        "Alt+M",
+        about = "Shows how the files in this project use each other.",
+      },
+      {
+        "Map of This File",
+        function()
+          require("darkmatter.map").open_current()
+        end,
+        "Alt+Shift+M",
+        about = "Shows what uses this file and what it uses.",
+      },
       { "Problems", cmd("Trouble diagnostics toggle"), "Ctrl+Shift+M", about = "Lists the errors and warnings." },
       { "Next Problem", step("problems", "jump", 1), "F8", about = "Jumps to the next error and explains it." },
       {

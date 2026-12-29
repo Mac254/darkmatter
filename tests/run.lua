@@ -262,6 +262,78 @@ test("git status is read and counted", function()
   equal(commit.buttons(nil), {})
 end)
 
+test("the code map reads how files use each other", function()
+  local scan = require("darkmatter.map.scan")
+  local function specs(kind, text)
+    return vim.tbl_map(function(item)
+      return item.spec .. ":" .. table.concat(item.names, ",")
+    end, scan.imports(kind, text))
+  end
+  equal(
+    specs(
+      "script",
+      'import a, { b as c, type D } from "./one"\nimport {\n  e,\n  f,\n} from "./two"\nexport * from "./three"\n'
+    ),
+    { "./one:a,b,D", "./two:e,f", "./three:" }
+  )
+  equal(specs("script", '// import x from "./no"\nconst page = () => import("./late.vue")\n'), { "./late.vue:" })
+  equal(specs("python", "from .models import User, Role as R\nimport os.path\n"), { ".models:User,Role", "os.path:" })
+  equal(specs("php", "<?php\nuse App\\Models\\User;\n"), { "App\\Models\\User:User" })
+  equal(specs("style", '@use "tokens";'), { "tokens:" })
+
+  local root = vim.fn.tempname()
+  local function write(path, text)
+    vim.fn.mkdir(vim.fs.dirname(root .. "/" .. path), "p")
+    vim.fn.writefile(vim.split(text, "\n"), root .. "/" .. path)
+  end
+  write("tsconfig.json", '{ "compilerOptions": { /* note */ "paths": { "@/*": ["./src/*"], }, }, }')
+  write("package.json", '{ "name": "shop" }')
+  write("src/main.ts", 'import { total } from "@/cart"\nimport App from "./App.vue"')
+  write("src/App.vue", "<template><ItemList /></template>")
+  write("src/list/ItemList.vue", '<script setup>\nimport { total } from "@/cart.js"\n</script>')
+  write("src/cart.ts", "export const total = 1")
+  write("src/cart.test.ts", 'import { expect } from "vitest"')
+  local graph = require("darkmatter.map.graph")
+  local built = graph.build(scan.scan(root))
+  local function links(path, direction)
+    return vim.tbl_map(function(item)
+      return built.files[item.file]
+    end, graph.neighbours(built, built.position[path], direction))
+  end
+  equal(links("src/cart.ts", "used_by"), { "src/list/ItemList.vue", "src/main.ts" })
+  equal(links("src/App.vue", "uses"), { "src/list/ItemList.vue" })
+  local match = graph.related(built, built.position["src/cart.ts"])[1]
+  equal({ built.files[match.file], match.reasons[1].text }, { "src/cart.test.ts", "tests this file" })
+  equal(built.files[graph.starting_points(built, "", 5)[1].file], "src/main.ts")
+  equal(graph.circles(built, ""), {})
+
+  local map = require("darkmatter.map")
+  for _, view in ipairs({ { kind = "file", path = "src/cart.ts" }, { kind = "file", path = "src/main.ts" } }) do
+    for _, width in ipairs({ 60, 100, 180 }) do
+      for _, line in ipairs(map.draw(built, view, width, 30, root).lines) do
+        assert(vim.api.nvim_strwidth(line) <= width, view.path .. " is too wide at " .. width .. ": " .. line)
+      end
+    end
+  end
+  vim.fn.delete(root, "rf")
+end)
+
+test("the code map finds related files and circles", function()
+  local graph = require("darkmatter.map.graph")
+  local built = graph.build({
+    files = { "a.ts", "b.ts", "c.ts" },
+    edges = {
+      { from = 1, to = 2, names = {} },
+      { from = 2, to = 1, names = {} },
+      { from = 2, to = 3, names = {}, only_types = true },
+      { from = 3, to = 2, names = {} },
+    },
+    together = { { 1, 3, 4 } },
+  })
+  equal(graph.circles(built, ""), { { 1, 2 } })
+  equal(graph.related(built, 1)[1].reasons[1].text, "changed together 4 times")
+end)
+
 test("changes are found by line and dated", function()
   local changes = require("darkmatter.changes")
   local hunks = changes.hunks({ "one", "two", "three", "four" }, { "one", "TWO", "three", "four", "five" })

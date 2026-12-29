@@ -41,6 +41,7 @@ For anyone changing the code. It explains each part and why it is built that way
 | `direct` | The "Type Like VS Code" setting: keeps files in insert mode |
 | `usage` | Counts how the project uses names, and ranks suggestions |
 | `debugging` | Opens the debugging panels, and keeps the output when a program ends |
+| `map` | The Code Map: `scan` reads the project in a separate process, `graph` matches files, `init` draws |
 | `problems` | Error colours, jumping and finding the problem under the mouse |
 | `git` | Compare, commit, push, pull, branches and stashes |
 | `commit` | Counts changes, and commits and pushes them |

@@ -42,6 +42,8 @@ Panels, problems, themes and reading.
 | --- | --- | --- |
 | Explorer | Shows or hides the project files. | `Ctrl+B` |
 | Outline | Lists the functions and headings in this file. | `Space` `c` `s` |
+| Code Map | Shows how the files in this project use each other. | `Alt+M` |
+| Map of This File | Shows what uses this file and what it uses. | `Alt+Shift+M` |
 | Problems | Lists the errors and warnings. | `Ctrl+Shift+M` |
 | Next Problem | Jumps to the next error and explains it. | `F8` |
 | Previous Problem | Jumps to the error before and explains it. | `Shift+F8` |
@@ -143,6 +145,7 @@ Shortcuts, manual and health.
 | Changes | Shows or hides the files changed since the last commit. | `Ctrl+Shift+G` |
 | Problems | Shows or hides the errors and warnings. | `Ctrl+Shift+M` |
 | Outline | Shows or hides the functions and headings in this file. | `Space` `c` `s` |
+| Code Map | Shows how the files in this project use each other. | `Alt+M` |
 | Terminal | Shows or hides the terminal. It keeps running. | `` Ctrl+` `` |
 | Claude | Shows or hides Claude. Select code first to share it. | `Alt+C` |
 | Extensions | Adds or removes languages and tools. | `Space` `i` `x` |

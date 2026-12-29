@@ -69,6 +69,23 @@ While it is on:
 
 Lists, read-only files and Claude's suggested edits are not changed, so their keys work as before.
 
+## Understand a project
+
+The **Code Map** shows how the files use each other. Open it with `Alt+M` or its icon in the top bar. `Alt+Shift+M` opens it on the file you are in, and so does **Show on Code Map** when you right-click a file in the file list.
+
+| Part | What it shows |
+| --- | --- |
+| Areas | The main folders, how many files they have and which other areas they use. Click one to look inside |
+| Most used | The files most others depend on. A change there reaches far |
+| Good places to start | Files nothing else uses, such as pages, and how many files each one leads to |
+| Going round in circles | Files that need each other, which can be hard to change separately |
+
+Click a file to put it in the middle. What uses it is on the left, what it uses is on the right, and the names between them are what is shared. **Goes together with** lists files that are not linked but belong together, and says why: a test for this file, the same name, changed together in earlier commits, or used by the same files.
+
+Click the middle box, or press `o`, to open the file. `/` finds a file, `Backspace` goes back and `Esc` closes the map.
+
+The map is made on your computer by reading import lines, and is read again each time you open it. It follows path nicknames such as `@/`, packages in the same project, and Vue components loaded without an import. It understands JavaScript, TypeScript, Vue, Svelte, Astro, HTML, CSS, Python, PHP, Lua and C. Links made while the program runs, such as a file name built from pieces, are not shown.
+
 ## Fix errors
 
 - A line with an error has a red background, a red line number and a wavy underline at the exact place. Warnings use the warning colour.
