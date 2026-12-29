@@ -148,6 +148,14 @@ M.items = {
         about = "Switches between formatted and plain Markdown.",
       },
       { "Markdown in Browser", reading("preview"), "Space c p", about = "Shows this Markdown file as a web page." },
+      {
+        "Fold Long Lines",
+        function()
+          require("darkmatter.scroll").toggle_fold()
+        end,
+        "Alt+Z",
+        about = "Fits long lines to the panel, or stops doing so.",
+      },
       { "Notifications", pick("notifications"), "Space n", about = "Shows earlier messages." },
       { "Reset Layout", darkmatter("layout"), about = "Puts every panel back in its first place." },
       {

@@ -58,6 +58,9 @@ The terminal and Claude panels have three buttons at the top right:
 | Rename | `F2` | `Space` `c` `r` |
 | Quick fix | `Ctrl+.` | `Space` `c` `a` |
 | Find in file | `Ctrl+F` | `/` |
+| Scroll sideways | `Shift` and mouse wheel | Two fingers on a touchpad |
+| Fold long lines | `Alt+Z` | **View** menu |
+| See more file tabs | Mouse wheel over the tabs | |
 | Search workspace | `Ctrl+Shift+F` | `Space` `/` |
 
 ## Problems

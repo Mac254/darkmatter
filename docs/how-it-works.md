@@ -29,6 +29,7 @@ For anyone changing the code. It explains each part and why it is built that way
 | `init` | Starts everything and holds the `:Darkmatter` commands |
 | `state` | Reads and writes the files above |
 | `menus`, `toolbar`, `tabs` | The top bar, its menus and the file tabs |
+| `scroll` | Sideways scrolling, the wheel over the tabs and folding long lines |
 | `tips` | The boxes shown when the mouse rests on something |
 | `panels`, `panel_buttons` | Resizing, moving, hiding and closing panels |
 | `account` | The Claude account shown in the Claude panel's header |

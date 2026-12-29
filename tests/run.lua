@@ -313,6 +313,28 @@ test("the toolbar and tabs render", function()
   assert(tabs.str:find("Untitled", 1, true), tabs.str)
 end)
 
+test("the row of tabs moves without leaving empty space", function()
+  local range = require("darkmatter.tabs").range_from
+  local function shown(first, available)
+    return { range({ 10, 10, 10, 10 }, first, available) }
+  end
+  equal(shown(1, 20), { 1, 2 })
+  equal(shown(2, 20), { 2, 3 })
+  equal(shown(4, 20), { 3, 4 })
+  equal(shown(0, 20), { 1, 2 })
+  equal(shown(3, 100), { 1, 4 })
+  equal(shown(4, 5), { 4, 4 })
+end)
+
+test("long lines fold and unfold", function()
+  local scroll = require("darkmatter.scroll")
+  local before = vim.wo.wrap
+  scroll.toggle_fold()
+  equal(vim.wo.wrap, not before)
+  scroll.toggle_fold()
+  equal(vim.wo.wrap, before)
+end)
+
 test("projects are remembered newest first without repeats", function()
   local projects = require("darkmatter.projects")
   local first, second = vim.fn.tempname(), vim.fn.tempname()

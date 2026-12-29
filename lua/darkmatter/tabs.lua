@@ -6,6 +6,8 @@ local expression = "%{%v:lua.require'darkmatter.tabs'.render()%}"
 
 M.regions = {}
 
+local views = {}
+
 local function is_editor(window)
   if vim.wo[window].diff then
     return false
@@ -77,6 +79,43 @@ local function visible_range(widths, current, available)
   end
 end
 
+function M.range_from(widths, first, available)
+  local used = 0
+  local furthest = #widths + 1
+  while furthest > 1 and used + widths[furthest - 1] <= available do
+    furthest = furthest - 1
+    used = used + widths[furthest]
+  end
+  first = math.max(1, math.min(first, furthest, #widths))
+  local last = first
+  used = widths[first]
+  while widths[last + 1] and used + widths[last + 1] <= available do
+    last = last + 1
+    used = used + widths[last]
+  end
+  return first, last
+end
+
+function M.under_mouse(mouse)
+  if mouse.winid == 0 or not vim.api.nvim_win_is_valid(mouse.winid) then
+    return false
+  end
+  return vim.wo[mouse.winid].winbar == expression
+    and mouse.screenrow - 1 == vim.api.nvim_win_get_position(mouse.winid)[1]
+end
+
+function M.step(window, amount)
+  local view = views[window]
+  if not view or not vim.api.nvim_win_is_valid(window) then
+    return
+  end
+  if amount > 0 and view.last == view.count or amount < 0 and view.first == 1 then
+    return
+  end
+  view.wanted = view.first + amount
+  vim.cmd.redrawstatus({ bang = true })
+end
+
 function M.render()
   local current = vim.api.nvim_get_current_buf()
   local buffers = M.buffers(current)
@@ -91,7 +130,16 @@ function M.render()
   end
 
   local available = vim.api.nvim_win_get_width(0) - 4
-  local first, last = visible_range(widths, position, available)
+  local window = vim.api.nvim_get_current_win()
+  local view = views[window]
+  local wanted = view and view.current == current and view.wanted
+  local first, last
+  if wanted then
+    first, last = M.range_from(widths, wanted, available)
+  else
+    first, last = visible_range(widths, position, available)
+  end
+  views[window] = { current = current, wanted = wanted, first = first, last = last, count = #buffers }
   local regions = {}
   local at = first > 1 and 3 or 1
   local parts = { first > 1 and "%#DarkmatterTab#‹ " or "" }
@@ -136,7 +184,7 @@ function M.render()
     )
   end
   parts[#parts + 1] = last < #buffers and "%#DarkmatterTab# ›" or "%#DarkmatterTab#"
-  M.regions[vim.api.nvim_get_current_win()] = regions
+  M.regions[window] = regions
   return table.concat(parts)
 end
 

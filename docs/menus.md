@@ -47,6 +47,7 @@ Panels, problems, themes and reading.
 | Previous Problem | Jumps to the error before and explains it. | `Shift+F8` |
 | Markdown Reading View | Switches between formatted and plain Markdown. | `Space` `u` `m` |
 | Markdown in Browser | Shows this Markdown file as a web page. | `Space` `c` `p` |
+| Fold Long Lines | Fits long lines to the panel, or stops doing so. | `Alt+Z` |
 | Notifications | Shows earlier messages. | `Space` `n` |
 | Reset Layout | Puts every panel back in its first place. |  |
 | Type Like VS Code | Keeps files ready to type in, or goes back to Vim. | `Space` `i` `v` |
