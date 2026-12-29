@@ -216,6 +216,12 @@ M.items = {
         about = "Throws away your edits to this part of the file.",
       },
       { "Commit", git("commit"), "Space g c", about = "Saves your changes to Git with a message." },
+      {
+        "Commit This File",
+        git("commit_file"),
+        "Space g C",
+        about = "Saves only the open file to Git with a message.",
+      },
       { "Pull", git("pull"), "Space g P", about = "Gets new commits. Stops if the branches have split." },
       { "Push", git("push"), "Space g p", about = "Sends your commits to the server." },
       { "Switch Branch", pick("git_branches"), about = "Lists branches and moves to the one you pick." },

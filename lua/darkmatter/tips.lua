@@ -25,6 +25,12 @@ end
 local function panel_tip(window, kind, column)
   local width = vim.api.nvim_win_get_width(window)
   local slot = math.floor((width - column) / 3)
+  local commit = kind == "explorer"
+    and vim.b[vim.api.nvim_win_get_buf(window)].neo_tree_source == "git_status"
+    and inside(require("darkmatter.commit").regions[window], column)
+  if commit then
+    return commit
+  end
   if kind == "explorer" and slot == 0 then
     return { title = "Hide Explorer", shortcut = "Ctrl+B" }
   end

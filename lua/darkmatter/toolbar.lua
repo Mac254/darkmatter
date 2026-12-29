@@ -51,6 +51,9 @@ M.views = {
     icon = "\u{f126}",
     title = "Changes",
     kind = "changes",
+    badge = function()
+      return require("darkmatter.commit").badge()
+    end,
     about = "Shows or hides the files changed since the last commit.",
     shortcut = "Ctrl+Shift+G",
     action = function(open)
@@ -191,8 +194,13 @@ function M.toggle_menu_names()
   vim.cmd.redrawtabline()
 end
 
+function M.text(button)
+  local badge = button.badge and button.badge()
+  return badge and button.icon .. " " .. badge or button.icon
+end
+
 local function icon_width(button)
-  return vim.api.nvim_strwidth(button.icon) + 3
+  return vim.api.nvim_strwidth(M.text(button)) + 3
 end
 
 local function total(buttons)
@@ -202,7 +210,7 @@ local function total(buttons)
 end
 
 local function draw(button, click, group)
-  return ("%%#%s#%%%d@v:lua.DarkmatterButtonClick@ %s  %%X"):format(group, click, button.icon)
+  return ("%%#%s#%%%d@v:lua.DarkmatterButtonClick@ %s  %%X"):format(group, click, M.text(button))
 end
 
 function M.render()

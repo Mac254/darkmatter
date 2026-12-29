@@ -227,6 +227,41 @@ test("the menu guide matches the menus", function()
   equal(vim.fn.readfile(guide.path), guide.build())
 end)
 
+test("git status is read and counted", function()
+  local commit = require("darkmatter.commit")
+  local hash = ("a"):rep(40)
+  local modes = "N... 100644 100644 100644 " .. hash .. " " .. hash
+  local status = commit.parse(table.concat({
+    "# branch.oid " .. hash,
+    "# branch.head main",
+    "# branch.upstream origin/main",
+    "# branch.ab +2 -1",
+    "1 .M " .. modes .. " src/with space.ts",
+    "1 A. " .. modes .. " src/new.ts",
+    "2 R. " .. modes .. " R100 lib/after.ts",
+    "lib/before.ts",
+    "? notes.md",
+    "",
+  }, "\0"))
+  equal({ status.ahead, status.behind, status.staged, #status.files }, { 2, 1, 2, 4 })
+  equal(status.files[1].path, "src/with space.ts")
+  equal(status.files[1].staged, false)
+  equal(status.files[3].from, "lib/before.ts")
+  equal(status.files[4].untracked, true)
+  local function labels(path)
+    return vim.tbl_map(function(choice)
+      return choice.label
+    end, commit.choices(status, path))
+  end
+  equal(labels("notes.md"), { "Commit this file", "Commit this file and push" })
+  equal(labels("src")[1], "Commit this folder (2)")
+  equal(labels("other.ts"), {})
+  equal(labels()[1], "Commit only what is staged (2)")
+  equal(labels()[3], "Commit every change (4)")
+  equal(commit.buttons(status)[2].label, " ↑2 ")
+  equal(commit.buttons(nil), {})
+end)
+
 test("changes are found by line and dated", function()
   local changes = require("darkmatter.changes")
   local hunks = changes.hunks({ "one", "two", "three", "four" }, { "one", "TWO", "three", "four", "five" })
@@ -238,6 +273,9 @@ test("changes are found by line and dated", function()
   equal(changes.age(300), "5m")
   equal(changes.age(7200), "2h")
   equal(changes.age(259200), "3d")
+  equal(changes.fit("Now · saved", 20), "Now · saved")
+  equal(changes.fit("Now · saved", 6), "Now ·…")
+  equal(changes.fit("Now · saved", 0), "")
 end)
 
 test("the toolbar says what each icon does", function()
@@ -255,7 +293,7 @@ test("the toolbar says what each icon does", function()
       local icon = vim.iter(icons):find(function(button)
         return button.title == area.title
       end)
-      equal(shown, label or icon.icon)
+      equal(shown, label or toolbar.text(icon))
     end
   end
   check(160, #icons)

@@ -132,7 +132,7 @@ return {
       opts.sections.lualine_b = {
         "branch",
         function()
-          return require("darkmatter.git").ahead_behind
+          return require("darkmatter.commit").sync_text()
         end,
       }
     end,

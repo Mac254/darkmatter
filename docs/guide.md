@@ -90,6 +90,24 @@ The bar beside the line numbers marks what you changed. `F7` and `Shift+F7` move
 
 Git does not record when a line was typed before it is committed. For those changes, the time shown is when the file was last saved.
 
+### Commit and push
+
+The number beside the Changes icon in the top bar is how many files you changed. The top of the Changes list has the buttons:
+
+| Button | What it does |
+| --- | --- |
+| `✓` | Commits: saves your changes to Git with a message |
+| `↑2` | Pushes. The number is how many commits are waiting to go to the server |
+| `↓1` | Pulls. It appears only when the server has commits you do not have |
+
+- **All your changes:** click `✓`, choose what to commit, write the message and press `Enter`. Choices ending in **and push** send it straight away.
+- **One file:** right-click it in the list and choose **Commit This**, or click **Commit** at the top of its comparison.
+- **Several files:** right-click each one and choose **Add to Next Commit**. Then click `✓` and choose **Commit only what is staged**.
+
+If a commit is refused, for example by a check in the project, your message is there when you try again. Committing saves every open file first.
+
+The keys are `Space` `g` `c` to commit, `Space` `g` `Shift+C` for the open file, `Space` `g` `p` to push and `Space` `g` `Shift+P` to pull. Pulling stops if both sides have new commits, so it never merges without you. The `↓` count is as fresh as your last pull or fetch.
+
 ### After changing branch
 
 Files that exist only on the other branch disappear from disk. If one is open, its tab is crossed out and keeps the old text. Close it with `×`, or go back to the other branch and it returns to normal. Saving it writes the file into the branch you are on now.
@@ -109,8 +127,6 @@ Files that exist only on the other branch disappear from disk. If one is open, i
 | This file with the clipboard | The file beside the text you copied |
 
 Changed words are marked inside each line. `Space` `g` `Shift+V` closes the comparison.
-
-`Space` `g` `c` commits. If some changes are staged, it asks whether to commit only those or everything. `Space` `g` `p` pushes and `Space` `g` `Shift+P` pulls. Pulling stops if both sides have new commits, so it never merges without you. The branch name at the bottom shows `↑` for commits to push and `↓` for commits to pull. The `↓` count is as fresh as your last pull or fetch.
 
 **Undo This Change** cannot be taken back once the file is closed.
 

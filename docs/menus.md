@@ -72,6 +72,7 @@ Compare, commit, push and history.
 | Stage This Change | Adds only this part to the next commit. | `Space` `g` `h` `s` |
 | Undo This Change | Throws away your edits to this part of the file. | `Space` `g` `h` `r` |
 | Commit | Saves your changes to Git with a message. | `Space` `g` `c` |
+| Commit This File | Saves only the open file to Git with a message. | `Space` `g` `C` |
 | Pull | Gets new commits. Stops if the branches have split. | `Space` `g` `P` |
 | Push | Sends your commits to the server. | `Space` `g` `p` |
 | Switch Branch | Lists branches and moves to the one you pick. |  |

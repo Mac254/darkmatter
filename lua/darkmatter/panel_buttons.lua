@@ -77,10 +77,16 @@ function M.render()
     return ("%%%d@v:lua.DarkmatterPanel%s@ %s %%X"):format(window, action, label)
   end
   if kind == "explorer" then
+    local changes = vim.b[buffer].neo_tree_source == "git_status"
+    local commit = require("darkmatter.commit")
+    local badge = changes and commit.badge()
     return table.concat({
       "%#DarkmatterTabActive# ⠿ ",
-      vim.b[buffer].neo_tree_source == "git_status" and "Changes" or titles[kind],
-      "%#DarkmatterTab#%=",
+      changes and "Changes" or titles[kind],
+      badge and " · " .. badge or "",
+      "%#DarkmatterTab#%=%#DarkmatterToolbar#",
+      changes and commit.header(window, button_width) or "",
+      "%#DarkmatterTab#",
       button("Minimize", "×"),
     })
   end

@@ -1,11 +1,15 @@
 local M = {}
 
-M.ahead_behind = ""
-
-local function run(arguments, done)
+local function run(arguments, done, folder)
   vim.system(
     vim.list_extend({ "git" }, arguments),
-    { cwd = vim.fn.getcwd(), text = true, timeout = 120000, detach = true, env = { GIT_TERMINAL_PROMPT = "0" } },
+    {
+      cwd = folder or vim.fn.getcwd(),
+      text = true,
+      timeout = 120000,
+      detach = true,
+      env = { GIT_TERMINAL_PROMPT = "0" },
+    },
     vim.schedule_wrap(function(result)
       local output = result.code == 0 and result.stdout or (result.stdout or "") .. "\n" .. (result.stderr or "")
       done(result.code == 0, (output:gsub("%s+$", "")))
@@ -13,9 +17,13 @@ local function run(arguments, done)
   )
 end
 
+M.run = run
+
 local function failed(title, output)
   vim.notify(title .. "\n" .. output, vim.log.levels.ERROR)
 end
+
+M.failed = failed
 
 function M.refresh()
   vim.cmd("silent! checktime")
@@ -23,17 +31,7 @@ function M.refresh()
     local events = require("neo-tree.events")
     events.fire_event(events.GIT_EVENT)
   end
-  run({ "rev-list", "--left-right", "--count", "HEAD...@{upstream}" }, function(ok, output)
-    local ahead, behind = output:match("^(%d+)%s+(%d+)$")
-    local parts = {}
-    if ok and ahead and ahead ~= "0" then
-      parts[#parts + 1] = "↑" .. ahead
-    end
-    if ok and behind and behind ~= "0" then
-      parts[#parts + 1] = "↓" .. behind
-    end
-    M.ahead_behind = table.concat(parts, " ")
-  end)
+  require("darkmatter.commit").update()
 end
 
 local function act(arguments, success, problem)
@@ -47,67 +45,22 @@ local function act(arguments, success, problem)
   end)
 end
 
-local function write_commit(stage_all)
-  vim.ui.input({ prompt = "Commit message" }, function(message)
-    if not message or vim.trim(message) == "" then
-      return
-    end
-    local function commit()
-      act({ "commit", "-m", message }, "Committed: " .. message, "The commit did not work.")
-    end
-    if not stage_all then
-      return commit()
-    end
-    run({ "add", "--all" }, function(ok, output)
-      if ok then
-        commit()
-      else
-        failed("The files could not be staged.", output)
-      end
-    end)
-  end)
-end
+M.act = act
 
 function M.commit()
-  vim.cmd("silent! wall")
-  run({ "status", "--porcelain" }, function(ok, output)
-    if not ok then
-      return failed("This folder is not a Git repository.", output)
-    end
-    if output == "" then
-      return vim.notify("Nothing to commit.")
-    end
-    local rows = vim.split(output, "\n")
-    local staged = #vim.tbl_filter(function(row)
-      return row:match("^[MADRCT]") ~= nil
-    end, rows)
-    local everything = { "Commit every change (" .. #rows .. ")", true }
-    local choices = staged > 0 and { { "Commit only what is staged (" .. staged .. ")", false }, everything }
-      or { everything }
-    choices[#choices + 1] = { "Look at the changes first" }
-    vim.ui.select(choices, {
-      prompt = "Commit",
-      format_item = function(choice)
-        return choice[1]
-      end,
-    }, function(choice)
-      if not choice then
-        return
-      end
-      if choice[2] == nil then
-        return M.open_diff("")
-      end
-      write_commit(choice[2])
-    end)
-  end)
+  require("darkmatter.commit").start()
+end
+
+function M.commit_file()
+  local path = vim.api.nvim_buf_get_name(0)
+  if vim.bo.buftype ~= "" or path == "" then
+    return vim.notify("Open the file you want to commit first.")
+  end
+  require("darkmatter.commit").start(path)
 end
 
 function M.push()
-  run({ "rev-parse", "--abbrev-ref", "@{upstream}" }, function(has_upstream)
-    local arguments = has_upstream and { "push" } or { "push", "--set-upstream", "origin", "HEAD" }
-    vim.notify("Pushing…")
-    act(arguments, "Pushed.", "The push did not work.")
-  end)
+  require("darkmatter.commit").push()
 end
 
 function M.pull()

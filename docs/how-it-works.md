@@ -43,6 +43,7 @@ For anyone changing the code. It explains each part and why it is built that way
 | `debugging` | Opens the debugging panels, and keeps the output when a program ends |
 | `problems` | Error colours, jumping and finding the problem under the mouse |
 | `git` | Compare, commit, push, pull, branches and stashes |
+| `commit` | Counts changes, and commits and pushes them |
 | `changes` | What changed in a file and when, from the Changes list or the coloured bar |
 | `authors` | Who wrote the current line |
 | `readable` | Strengthens faint text, such as hints and comments, in every theme |

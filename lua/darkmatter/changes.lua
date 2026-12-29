@@ -156,9 +156,22 @@ function M.history()
 end
 
 local buttons = {
+  {
+    title = "Commit This File",
+    label = " ✓ Commit ",
+    about = "Saves the changes in this file to Git with a message.",
+    action = "commit",
+  },
   { title = "History", label = " History ", about = "Shows every commit that changed this file.", action = "history" },
   { title = "Close Comparison", label = " × ", about = "Goes back to the file.", action = "close" },
 }
+
+function M.fit(title, room)
+  if vim.api.nvim_strwidth(title) <= room then
+    return title
+  end
+  return room > 1 and vim.fn.strcharpart(title, 0, room - 1) .. "…" or ""
+end
 
 function M.render(side)
   local window = vim.api.nvim_get_current_win()
@@ -166,7 +179,13 @@ function M.render(side)
     return ""
   end
   local title = side == "before" and view.before_title or view.after_title
-  local parts = { "%#DarkmatterTabActive# ", (title:gsub("%%", "%%%%")), " %<%#DarkmatterTab#%=" }
+  local taken = side == "after"
+      and vim.iter(buttons):fold(0, function(sum, button)
+        return sum + vim.api.nvim_strwidth(button.label)
+      end)
+    or 0
+  title = M.fit(title, vim.api.nvim_win_get_width(window) - taken - 2)
+  local parts = { "%#DarkmatterTabActive# ", (title:gsub("%%", "%%%%")), " %#DarkmatterTab#%=" }
   local regions = {}
   if side == "after" then
     local at = vim.api.nvim_win_get_width(window) + 1
@@ -186,7 +205,9 @@ end
 
 local function editor_window()
   local function usable(window)
-    return vim.api.nvim_win_get_config(window).relative == "" and vim.bo[vim.api.nvim_win_get_buf(window)].buftype == ""
+    local buffer = vim.api.nvim_win_get_buf(window)
+    local free = vim.bo[buffer].buftype == "" or vim.bo[buffer].filetype == "snacks_dashboard"
+    return vim.api.nvim_win_get_config(window).relative == "" and free
   end
   local previous = vim.fn.win_getid(vim.fn.winnr("#"))
   if previous ~= 0 and usable(previous) then
@@ -392,6 +413,12 @@ end
 function M.list_age(_, node)
   local stat = node.type == "file" and vim.uv.fs_stat(node.path)
   return stat and { text = " " .. M.age(os.time() - stat.mtime.sec), highlight = "Comment" } or {}
+end
+
+function M.commit()
+  if view then
+    require("darkmatter.commit").start(view.path)
+  end
 end
 
 function M.setup()

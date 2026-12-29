@@ -289,6 +289,15 @@ local function run(action)
   if not node then
     return
   end
+  if action == "compare" then
+    return require("darkmatter.changes").open(node.path)
+  end
+  if action == "commit" then
+    return require("darkmatter.commit").start(node.path)
+  end
+  if action == "stage" or action == "unstage" then
+    return require("darkmatter.commit")[action](node.path)
+  end
   if action == "icon" then
     return M.pick(node.name)
   end
@@ -319,13 +328,18 @@ function M.run(action)
   end)
 end
 
+M.menus = {
+  filesystem = { directory = "DarkmatterFolder", file = "DarkmatterFile" },
+  git_status = { directory = "DarkmatterChangedFolder", file = "DarkmatterChange" },
+}
+
 local function under_mouse()
   local window = vim.fn.getmousepos().winid
   if window == 0 or not vim.api.nvim_win_is_valid(window) then
     return
   end
   local buffer = vim.api.nvim_win_get_buf(window)
-  if vim.bo[buffer].filetype == "neo-tree" and vim.b[buffer].neo_tree_source == "filesystem" then
+  if vim.bo[buffer].filetype == "neo-tree" and M.menus[vim.b[buffer].neo_tree_source] then
     return window
   end
 end
@@ -346,7 +360,7 @@ function M.context(window)
     return
   end
   tree = state
-  local menu = node.type == "directory" and "DarkmatterFolder" or "DarkmatterFile"
+  local menu = M.menus[state.name][node.type]
   when_idle(function()
     vim.cmd("popup! " .. menu)
   end)
@@ -365,23 +379,37 @@ local entries = {
   { "Change Icon", "icon", folder_only = true },
 }
 
+local change_entries = {
+  { "Show Changes", "compare", file_only = true },
+  { "Commit This", "commit" },
+  { "Add to Next Commit", "stage" },
+  { "Leave Out of Next Commit", "unstage" },
+  { "Copy Path", "path" },
+}
+
+local function shown(entry, kind)
+  return not (entry.folder_only and kind == "file" or entry.file_only and kind == "directory")
+end
+
 function M.setup()
   if vim.g.neovide and M.has_font() then
     vim.opt.guifont = vim.o.guifont:gsub(":", ",Darkmatter Icons:", 1)
   end
-  for _, menu in ipairs({ "DarkmatterFolder", "DarkmatterFile" }) do
-    for _, entry in ipairs(entries) do
-      if menu == "DarkmatterFolder" or not entry.folder_only then
-        local label = entry[1]:gsub(" ", "\\ ")
-        for _, mode in ipairs({ "n", "i", "v" }) do
-          vim.cmd(
-            ("%snoremenu %s.%s <Cmd>lua require('darkmatter.folders').run('%s')<CR>"):format(
-              mode,
-              menu,
-              label,
-              entry[2]
+  for source, menus in pairs(M.menus) do
+    for kind, menu in pairs(menus) do
+      for _, entry in ipairs(source == "git_status" and change_entries or entries) do
+        if shown(entry, kind) then
+          local label = entry[1]:gsub(" ", "\\ ")
+          for _, mode in ipairs({ "n", "i", "v" }) do
+            vim.cmd(
+              ("%snoremenu %s.%s <Cmd>lua require('darkmatter.folders').run('%s')<CR>"):format(
+                mode,
+                menu,
+                label,
+                entry[2]
+              )
             )
-          )
+          end
         end
       end
     end
