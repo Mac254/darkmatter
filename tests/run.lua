@@ -329,8 +329,13 @@ test("a project's own code rules win over the defaults", function()
   equal(practices.oxlint_root(root .. "/plain/a.ts"), nil)
   equal(practices.oxlint_root(root .. "/ox/a.ts"), root .. "/ox")
   equal(practices.python_options(root .. "/python", {}), {})
+  equal(practices.go_settings(root .. "/plain").gopls.staticcheck, false)
   practices.toggle()
   practices.has_clippy = has_clippy
+  vim.fn.mkdir(root .. "/golang", "p")
+  equal(practices.go_settings(root .. "/golang").gopls.staticcheck, true)
+  vim.fn.writefile({ 'version: "2"' }, root .. "/golang/.golangci.yml")
+  equal(practices.go_settings(root .. "/golang").gopls.staticcheck, false)
 
   equal(practices.python_options(root .. "/ruff", {}), {})
   assert(vim.tbl_contains(practices.python_options(root .. "/python", {}).settings.lint.select, "B"))

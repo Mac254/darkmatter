@@ -50,12 +50,13 @@ local own_rules = {
   },
   php = { files = { "phpcs.xml", "phpcs.xml.dist", ".phpcs.xml", ".phpcs.xml.dist" } },
   clang = { files = { ".clang-tidy" } },
+  go = { files = { ".golangci.yml", ".golangci.yaml", ".golangci.toml", ".golangci.json" } },
 }
 
 local checkers = {
   rust = { name = "Clippy", rules = "rust" },
   python = { name = "Ruff", rules = "python" },
-  go = { name = "Staticcheck" },
+  go = { name = "Staticcheck", own_name = "golangci-lint", rules = "go" },
   php = { name = "PHP_CodeSniffer", rules = "php" },
   c = { name = "clang-tidy", rules = "clang" },
   cpp = { name = "clang-tidy", rules = "clang" },
@@ -120,6 +121,11 @@ function M.python_options(root, options)
     options = vim.tbl_deep_extend("force", options or {}, { settings = { lint = { select = python_rules } } })
   end
   return options
+end
+
+function M.go_settings(root, settings)
+  local staticcheck = M.enabled() and not (root and M.has_own("go", root))
+  return vim.tbl_deep_extend("force", settings or {}, { gopls = { staticcheck = staticcheck } })
 end
 
 function M.web_checker(path)
@@ -190,8 +196,9 @@ function M.describe(buffer)
   if vim.tbl_contains(web, filetype) then
     name, theirs = M.web_checker(path)
   elseif checkers[filetype] then
-    name = checkers[filetype].name
-    theirs = checkers[filetype].rules and M.has_own(checkers[filetype].rules, path) ~= nil
+    local checker = checkers[filetype]
+    theirs = checker.rules and M.has_own(checker.rules, path) ~= nil
+    name = theirs and checker.own_name or checker.name
   end
   local lines = {}
   if not name then

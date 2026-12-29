@@ -123,7 +123,7 @@ Darkmatter checks your code against each language's usual good practices, and ti
 | JavaScript, TypeScript, Vue, Svelte, Astro | ESLint or Biome if the project uses it, otherwise Oxlint | Prettier |
 | Rust | Clippy | rustfmt |
 | Python | Ruff and Pyright | Ruff |
-| Go | Staticcheck | gofumpt |
+| Go | Staticcheck, and golangci-lint if the project uses it | gofumpt |
 | PHP | PHP_CodeSniffer (PSR-12) | PHP CS Fixer |
 | C and C++ | clang-tidy | clang-format |
 

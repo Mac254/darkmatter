@@ -19,6 +19,13 @@ return {
   {
     "mfussenegger/nvim-lint",
     opts = function(_, opts)
+      if installed("go") then
+        opts.linters.golangcilint = {
+          condition = function(context)
+            return practices.has_own("go", context.filename) ~= nil
+          end,
+        }
+      end
       if installed("php") then
         local base = require("lint.linters.phpcs")
         local args = vim.deepcopy(base.args)
@@ -83,6 +90,14 @@ return {
         servers.ruff = vim.tbl_deep_extend("force", servers.ruff or {}, {
           before_init = function(params, config)
             params.initializationOptions = practices.python_options(config.root_dir, params.initializationOptions)
+          end,
+        })
+      end
+      if installed("go") then
+        servers.gopls = vim.tbl_deep_extend("force", servers.gopls or {}, {
+          settings = { gopls = {} },
+          before_init = function(_, config)
+            config.settings.gopls = practices.go_settings(config.root_dir, config.settings).gopls
           end,
         })
       end
