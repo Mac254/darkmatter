@@ -1,4 +1,4 @@
-local M = { version = "0.1.0", name = "Darkmatter" }
+local M = { version = require("darkmatter.release").read(), name = "Darkmatter" }
 
 function M.extensions()
   require("darkmatter.extensions").pick()
@@ -33,7 +33,11 @@ function M.menu()
 end
 
 function M.about()
-  vim.notify(M.name .. " " .. M.version .. "\nNeovim " .. tostring(vim.version()))
+  require("darkmatter.release").about()
+end
+
+function M.news()
+  require("darkmatter.release").whats_new()
 end
 
 function M.with_module(module, feature, callback)
@@ -74,6 +78,7 @@ M.commands = {
   health = M.health,
   menu = M.menu,
   about = M.about,
+  news = M.news,
 }
 
 function M.create_command()
@@ -127,6 +132,7 @@ function M.setup()
   require("darkmatter.typing").setup()
   require("darkmatter.reading").setup()
   require("darkmatter.extensions").setup()
+  require("darkmatter.release").setup()
 end
 
 return M

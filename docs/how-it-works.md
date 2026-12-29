@@ -46,6 +46,7 @@ For anyone changing the code. It explains each part and why it is built that way
 | `hidden` | Finds and marks text you cannot see |
 | `wording` | Finds orders for AI tools and look-alike letters, and which languages a file uses |
 | `instructions` | Files that tell AI tools what to do, and the question before Claude starts |
+| `release` | The version, What's New, and the note after an update |
 | `motion` | How much the editor and the Code Map move |
 | `annotations` | Hints, usage counts and short messages beside the code |
 | `speed` | Keeps code reading to the part on screen, so large files stay fast |

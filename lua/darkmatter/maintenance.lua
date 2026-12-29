@@ -45,7 +45,11 @@ function M.update()
         return finish(pull)
       end
       state.merge_lock()
-      M.sync({ restore = true, start_message = "Updating plugins…", message = "Darkmatter is up to date." })
+      M.sync({
+        restore = true,
+        start_message = "Updating plugins…",
+        message = "Darkmatter " .. require("darkmatter.release").read() .. " is installed.",
+      })
     end)
   end)
 end

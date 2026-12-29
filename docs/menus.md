@@ -141,6 +141,7 @@ Shortcuts, manual and health.
 | Help Pages | Searches the Neovim manual. | `Space` `s` `h` |
 | Health Check | Checks that every tool is installed. | `Space` `i` `h` |
 | Check for Updates | Looks for a newer Darkmatter. | `Space` `i` `u` |
+| What's New | Lists what changed in each version. |  |
 | About | Shows the version. |  |
 
 ## Top bar icons

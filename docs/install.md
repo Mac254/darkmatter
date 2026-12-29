@@ -33,6 +33,8 @@ Language servers and other tools download with the plugins.
 
 Run `darkmatter --update`, or `:Darkmatter update` inside the editor. This installs the plugin versions tested with that release. Your settings, theme and extensions stay as they are.
 
+**Help › What's New** lists the changes in each version, and **Help › About** shows the one you have. `darkmatter --version` prints it.
+
 ## Fix a problem
 
 Run `darkmatter --health`. It lists missing tools and what they are for.

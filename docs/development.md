@@ -32,6 +32,15 @@ After changing a menu, update its guide:
 UPDATE_DOCS=1 scripts/check.sh
 ```
 
+## Release a version
+
+The number lives in `VERSION`. Everything else reads it from there.
+
+1. Add each change people will notice under **Unreleased** in `CHANGELOG.md`, in the same commit as the change.
+2. Pick the number: a fix raises the last part, a feature the middle one, and a change that breaks something the first.
+3. Run `scripts/release.sh 1.2.3`. It dates the changelog, runs every check, commits and adds the tag `v1.2.3`. Nothing is published yet.
+4. Publish with the command it prints.
+
 ## Update the Darkmatter window
 
 `scripts/build-window.sh` builds a fixed Neovide version with `window/background-image.patch`. To move to a newer version, change `version` in the script, fix the patch if it no longer applies, and build again.

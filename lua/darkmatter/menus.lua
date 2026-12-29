@@ -406,6 +406,7 @@ M.items = {
       { "Help Pages", pick("help"), "Space s h", about = "Searches the Neovim manual." },
       { "Health Check", darkmatter("health"), "Space i h", about = "Checks that every tool is installed." },
       { "Check for Updates", darkmatter("update"), "Space i u", about = "Looks for a newer Darkmatter." },
+      { "What's New", darkmatter("news"), about = "Lists what changed in each version." },
       { "About", darkmatter("about"), about = "Shows the version." },
     },
   },

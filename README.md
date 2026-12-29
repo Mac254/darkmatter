@@ -68,6 +68,7 @@ Press `Space` and wait to see everything else.
 - [Settings](docs/settings.md)
 - [How safety works](docs/security.md)
 - [How it works](docs/how-it-works.md)
+- [What's new](CHANGELOG.md)
 - [Benchmarks](docs/benchmarks.md)
 - [Development](docs/development.md)
 

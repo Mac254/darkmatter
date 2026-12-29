@@ -1,0 +1,34 @@
+# What's new
+
+Versions are numbered `major.minor.patch`. A new **patch** fixes problems, a new **minor** adds features, and a new **major** may change something you rely on.
+
+## Unreleased
+
+### Added
+
+- **Code Map**: an interactive graph of how files use each other, with areas, all files and single file views
+- **Project trust**: a project runs nothing until you trust it
+- **Suspicious text**: hidden characters, look-alike letters and common orders for AI tools are pointed out
+- **AI instructions**: Darkmatter asks before Claude starts if files that instruct it are new or changed
+- **Good practices**: each language is checked by default, and a project's own rules win
+- **Motion**: full, subtle or off, for the editor and the Code Map
+- **Git**: commit and push from the changes list, with counts, and compare with a commit, branch, file or the clipboard
+- **History**: see what changed in a file, when, and who wrote each line
+- **Projects**: a list of recent projects, and each one reopens with its files
+- **Panels**: move, resize, fill, hide and close them, and switch views with icons
+- **Suggestions** ranked by how your project uses names
+- **Type Like VS Code**: an option for people who do not know Vim
+- **Our own window** with wallpapers, folder icons and an icon for each extension
+- **Reload in place** that keeps your files and Claude chat
+- **Versions**: this page, and the version in Help › About
+
+### Fixed
+
+- Saving with text selected tidies the whole file
+- Each Go problem is listed once
+- Java and C# support downloads again, after both addresses had stopped working
+- Slow Ruby, Kotlin and C# formatters get enough time on the first save
+
+## 0.1.0 - 2026-12-27
+
+- The first version: extensions, themes, language tools, Claude, installer and checks

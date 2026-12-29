@@ -621,6 +621,23 @@ test("text you cannot see is found, and ordinary text is not", function()
   end
 end)
 
+test("the version matches the changelog and is announced once", function()
+  local release = require("darkmatter.release")
+  local version = release.read()
+  assert(version:match("^%d+%.%d+%.%d+$"), version)
+  equal(require("darkmatter").version, version)
+  local newest
+  for _, line in ipairs(vim.fn.readfile(vim.fn.stdpath("config") .. "/CHANGELOG.md")) do
+    newest = newest or line:match("^## (%d+%.%d+%.%d+) %- %d%d%d%d%-%d%d%-%d%d$")
+  end
+  equal(newest, version)
+  equal(release.describe("v1.2.0-0-gabc1234"), "")
+  equal(release.describe("v1.2.0-3-gabc1234"), " + 3 newer changes (abc1234)")
+  local state = require("darkmatter.state")
+  state.set("seen_version", "0.0.1")
+  equal({ release.announce(), release.announce() }, { true, false })
+end)
+
 test("our own tool list is used first and slow formatters get more time", function()
   local registries = LazyVim.opts("mason.nvim").registries
   equal(registries, { "lua:darkmatter.registry", "github:mason-org/mason-registry" })
