@@ -34,7 +34,8 @@ darkmatter --last
 | Area | Included |
 | --- | --- |
 | Code | Completion ranked by how your project uses names, highlighted errors, go to definition, rename, quick fixes, good-practice checks for each language, format on save |
-| Code Map | See how files use each other, where to start reading and which files belong together |
+| Code Map | An interactive graph of how files use each other, where to start reading and which files belong together |
+| Safety | Projects run nothing until you trust them, and hidden text and new AI instructions are pointed out |
 | Projects | Recent projects on the start screen, and each one reopens with the files you left open |
 | Files | Explorer, tabs, quick open, workspace search and replace, sessions |
 | Run | Debugger, test runner, task runner, terminal |
@@ -65,6 +66,7 @@ Press `Space` and wait to see everything else.
 - [Extensions](docs/extensions.md)
 - [Themes](docs/themes.md)
 - [Settings](docs/settings.md)
+- [How safety works](docs/security.md)
 - [How it works](docs/how-it-works.md)
 - [Benchmarks](docs/benchmarks.md)
 - [Development](docs/development.md)

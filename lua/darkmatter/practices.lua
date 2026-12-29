@@ -153,7 +153,8 @@ local clippy
 
 function M.has_clippy()
   if clippy == nil then
-    clippy = vim.fn.executable("cargo") == 1 and vim.system({ "cargo", "clippy", "--version" }):wait(5000).code == 0
+    clippy = vim.fn.executable("cargo") == 1
+      and vim.system({ "cargo", "clippy", "--version" }, { cwd = vim.uv.os_homedir() }):wait(5000).code == 0
   end
   return clippy
 end

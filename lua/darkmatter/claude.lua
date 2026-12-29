@@ -11,6 +11,15 @@ local function install()
   end)
 end
 
+local function start(command)
+  vim.cmd(command)
+  vim.schedule(function()
+    if vim.bo.buftype ~= "terminal" and editor and vim.api.nvim_win_is_valid(editor) then
+      vim.api.nvim_set_current_win(editor)
+    end
+  end)
+end
+
 function M.run(command)
   local item = require("darkmatter.catalog").find("claude-code")
   if not require("darkmatter.extensions").installed()[item.module] then
@@ -25,11 +34,11 @@ function M.run(command)
   if vim.bo.buftype == "" then
     editor = vim.api.nvim_get_current_win()
   end
-  vim.cmd(command)
-  vim.schedule(function()
-    if vim.bo.buftype ~= "terminal" and editor and vim.api.nvim_win_is_valid(editor) then
-      vim.api.nvim_set_current_win(editor)
-    end
+  if not command:match("^ClaudeCode%f[%s%z]") then
+    return start(command)
+  end
+  require("darkmatter.instructions").before_claude(function()
+    start(command)
   end)
 end
 

@@ -218,7 +218,25 @@ local function total(buttons)
   end)
 end
 
+local pressed
+
+local function press(click)
+  local length = require("darkmatter.motion").level().pulse / 3
+  if length == 0 then
+    return
+  end
+  pressed = click
+  vim.cmd.redrawtabline()
+  vim.defer_fn(function()
+    if pressed == click then
+      pressed = nil
+      vim.cmd.redrawtabline()
+    end
+  end, math.floor(length))
+end
+
 local function draw(button, click, group)
+  group = pressed == click and "DarkmatterPulse" or group
   return ("%%#%s#%%%d@v:lua.DarkmatterButtonClick@ %s  %%X"):format(group, click, M.text(button))
 end
 
@@ -269,6 +287,7 @@ function M.render()
     table.concat(left),
     "%#DarkmatterToolbar#%=%#DarkmatterToolbarTitle#%0@v:lua.DarkmatterProjectClick@ ",
     escape(vim.fn.fnamemodify(vim.fn.getcwd(), ":t")),
+    require("darkmatter.trust").allows(vim.fn.getcwd()) and "" or " · only looking",
     " %X%#DarkmatterToolbar#%=",
     pages(),
     table.concat(right),
@@ -302,6 +321,7 @@ function M.setup()
     run(require("darkmatter").projects)
   end
   _G.DarkmatterButtonClick = function(index)
+    press(index)
     local view = M.views[index - view_click]
     if view then
       return run(function()

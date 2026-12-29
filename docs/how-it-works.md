@@ -41,7 +41,11 @@ For anyone changing the code. It explains each part and why it is built that way
 | `direct` | The "Type Like VS Code" setting: keeps files in insert mode |
 | `usage` | Counts how the project uses names, and ranks suggestions |
 | `debugging` | Opens the debugging panels, and keeps the output when a program ends |
-| `map` | The Code Map: `scan` reads the project in a separate process, `graph` matches files, `init` draws |
+| `map` | The Code Map: `scan` reads the project in a separate process, `graph` matches files, `server` and `window` show the graph in `assets/map`, `init` draws the text version. The last result is kept in the cache folder, so a known project opens at once |
+| `trust` | Which projects may run code, and the guards around language servers, checks and formatters |
+| `hidden` | Finds and marks text you cannot see |
+| `instructions` | Files that tell AI tools what to do, and the question before Claude starts |
+| `motion` | How much the editor and the Code Map move |
 | `annotations` | Hints, usage counts and short messages beside the code |
 | `speed` | Keeps code reading to the part on screen, so large files stay fast |
 | `problems` | Error colours, jumping and finding the problem under the mouse |
@@ -104,6 +108,7 @@ When the language server has no answer, `usage/source.lua` offers names from the
 10. Our own folder icons and a right-click menu in the file list
 11. The Code Map, then tidier hints and faster typing in large files
 12. Good-practice checks for each language, on by default
+13. The Code Map as an interactive graph, project trust, hidden text and AI instruction checks, and motion settings
 
 ## Limits
 

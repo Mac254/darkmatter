@@ -40,6 +40,7 @@ end
 require("lazy").setup({
   spec = spec,
   lockfile = state.lock_file,
+  local_spec = false,
   defaults = { lazy = false, version = false },
   install = { colorscheme = { "habamax" } },
   checker = { enabled = false },

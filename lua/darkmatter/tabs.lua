@@ -7,6 +7,19 @@ local expression = "%{%v:lua.require'darkmatter.tabs'.render()%}"
 M.regions = {}
 
 local views = {}
+local saved = {}
+
+local function show_saved(event)
+  local length = require("darkmatter.motion").level().pulse * 2
+  if length == 0 then
+    return
+  end
+  saved[event.buf] = true
+  vim.defer_fn(function()
+    saved[event.buf] = nil
+    vim.cmd.redrawstatus({ bang = true })
+  end, length)
+end
 
 local function is_editor(window)
   if vim.wo[window].diff then
@@ -180,7 +193,7 @@ function M.render()
     at = at + width + 2
     parts[#parts + 1] = ("%%%d@v:lua.DarkmatterTabClose@%s %%X"):format(
       buffer,
-      vim.bo[buffer].modified and "●" or "×"
+      vim.bo[buffer].modified and "●" or saved[buffer] and "✓" or "×"
     )
   end
   parts[#parts + 1] = last < #buffers and "%#DarkmatterTab# ›" or "%#DarkmatterTab#"
@@ -262,6 +275,7 @@ function M.setup()
 
   colors()
   local group = vim.api.nvim_create_augroup("darkmatter_tabs", { clear = true })
+  vim.api.nvim_create_autocmd("BufWritePost", { group = group, callback = show_saved })
   vim.api.nvim_create_autocmd("ColorScheme", { group = group, callback = colors })
   vim.api.nvim_create_autocmd({ "BufWinEnter", "WinEnter", "TermOpen" }, {
     group = group,

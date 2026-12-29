@@ -71,20 +71,26 @@ Lists, read-only files and Claude's suggested edits are not changed, so their ke
 
 ## Understand a project
 
-The **Code Map** shows how the files use each other. Open it with `Alt+M` or its icon in the top bar. `Alt+Shift+M` opens it on the file you are in, and so does **Show on Code Map** when you right-click a file in the file list.
+The **Code Map** is a graph of how the files use each other. Open it with `Alt+M` or its icon in the top bar. `Alt+Shift+M` opens it on the file you are in, and so does **Show on Code Map** when you right-click a file in the file list.
 
-| Part | What it shows |
+It opens in its own window, so you can keep it beside your code. It updates when you save, and it uses your theme's colours.
+
+| View | What it shows |
 | --- | --- |
-| Areas | The main folders, how many files they have and which other areas they use. Click one to look inside |
-| Most used | The files most others depend on. A change there reaches far |
-| Good places to start | Files nothing else uses, such as pages, and how many files each one leads to |
-| Going round in circles | Files that need each other, which can be hard to change separately |
+| Areas | The main folders. Lines run from an area to what it uses, and thicker lines mean more links. Click an area to look inside, or a line to list its files |
+| All files | Every linked file as a dot. Larger dots are used by more files. Click one to follow its links |
+| One file | What uses it is on the left, what it uses is on the right. Hold the mouse over a line to see what they share |
 
-Click a file to put it in the middle. What uses it is on the left, what it uses is on the right, and the names between them are what is shared. **Goes together with** lists files that are not linked but belong together, and says why: a test for this file, the same name, changed together in earlier commits, or used by the same files.
+- **Move around:** drag the background, turn the wheel to zoom, and drag a box or dot to move it. `F` shows everything.
+- **Find:** press `/` and type part of a name.
+- **Open:** click **Open in Darkmatter**, click the middle box, or double-click a dot. The ring marks the file you are in.
+- **Go back:** `Backspace` or `Esc`.
 
-Click the middle box, or press `o`, to open the file. `/` finds a file, `Backspace` goes back and `Esc` closes the map.
+The panel on the right lists the **most used** files, **good places to start**, and files **going round in circles**, which need each other and can be hard to change separately. For one file, **Goes together with** lists files that are not linked but belong together, and says why.
 
-The map is made on your computer by reading import lines, and is read again each time you open it. It follows path nicknames such as `@/`, packages in the same project, and Vue components loaded without an import. It understands JavaScript, TypeScript, Vue, Svelte, Astro, HTML, CSS, Python, PHP, Lua and C. Installed packages such as `node_modules` are left out. Links made while the program runs, such as a file name built from pieces, are not shown.
+The map is made on your computer by reading import lines. It follows path nicknames such as `@/`, packages in the same project, and Vue components loaded without an import. It understands JavaScript, TypeScript, Vue, Svelte, Astro, HTML, CSS, Python, PHP, Lua and C. Installed packages such as `node_modules` are left out. Links made while the program runs, such as a file name built from pieces, are not shown.
+
+Over SSH, or with **View › Code Map as Text**, the map is drawn inside the editor instead.
 
 ## Read the notes beside your code
 
@@ -216,6 +222,17 @@ Drag the line between two sections to resize them. Drag a panel by its header to
 
 Panels on the left show the variables and how the program got there. What the program prints appears at the bottom and stays there after it ends, until you close it with `×`.
 
+## Stay safe
+
+Opening a project can be enough to run its code, because checks and formatters load files from it. Darkmatter asks first.
+
+- **Project trust.** The first time you open a folder, choose **Only look, run nothing** or **Trust this project**. Until you trust it, checks, formatting, debugging and tasks are off, and the top bar says **only looking**. Change it with **File › Project Trust**. Projects you had already opened before this was added stay trusted.
+- **Hidden text.** Some characters cannot be seen, but programs and AI tools read them. Darkmatter marks them in red and shows what they say. **Claude › Find Hidden Text** looks through the whole project.
+- **AI instructions.** Files such as `CLAUDE.md`, `AGENTS.md`, `.mcp.json` and the `.claude` folder tell AI tools what to do. Darkmatter asks before Claude starts if any are new or changed, and tells you if one changes while Claude is open. **Read them first** shows what changed.
+- **Comments in Markdown** are always shown, so nothing is written there without you seeing it.
+
+[How safety works](security.md) explains what this does and does not protect you from.
+
 ## Claude
 
 `Alt+C` opens Claude beside your code. Select code first to share it. Each edit Claude suggests opens as a comparison to accept or reject.
@@ -227,3 +244,7 @@ The top of the Claude panel shows the account you are signed in with and its pla
 The small words inside code, such as `name:` or `: void`, are hints about the code. They are not in your file. `Space` `u` `h` hides or shows them.
 
 `Space` `i` `t` changes the theme and `Space` `i` `b` the background image. Background images need the Darkmatter window or Kitty.
+
+### Motion
+
+Lines light up where you land, buttons react when you press them, and a tab shows `✓` when its file is saved. **View › Motion** offers **Full**, **Subtle** and **Off**, for the editor and the Code Map. The map also follows your computer's own setting for less movement.

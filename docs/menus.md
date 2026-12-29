@@ -13,6 +13,7 @@ Open, save and quit.
 | Open Recent | Lists files you opened before. | `Space` `f` `r` |
 | Open Project | Switches to another project and its open files. | `Alt+P` |
 | Open Folder | Opens any folder as a project. | `Space` `f` `o` |
+| Project Trust | Chooses whether this project may run code here. |  |
 | Save | Saves this file. | `Ctrl+S` |
 | Save All | Saves every changed file. |  |
 | Settings | Opens your own settings files. | `Space` `i` `s` |
@@ -43,6 +44,7 @@ Panels, problems, themes and reading.
 | Explorer | Shows or hides the project files. | `Ctrl+B` |
 | Outline | Lists the functions and headings in this file. | `Space` `c` `s` |
 | Code Map | Shows how the files in this project use each other. | `Alt+M` |
+| Code Map as Text | Shows the map inside the editor. |  |
 | Map of This File | Shows what uses this file and what it uses. | `Alt+Shift+M` |
 | Problems | Lists the errors and warnings. | `Ctrl+Shift+M` |
 | Next Problem | Jumps to the next error and explains it. | `F8` |
@@ -54,6 +56,7 @@ Panels, problems, themes and reading.
 | Default Code Rules | Checks projects that have no rules of their own. |  |
 | Hints and Usage Counts | Shows or hides the grey notes beside your code. |  |
 | Notifications | Shows earlier messages. | `Space` `n` |
+| Motion | Chooses full, subtle or no movement. |  |
 | Menu Names | Shows or hides File, Edit and the rest in the top bar. |  |
 | Reset Layout | Puts every panel back in its first place. |  |
 | Type Like VS Code | Keeps files ready to type in, or goes back to Vim. | `Space` `i` `v` |
@@ -125,6 +128,8 @@ Chat, share code and review edits.
 | Share This File | Gives Claude the open file. | `Space` `a` `b` |
 | Accept Change | Saves the edit Claude suggests. | `Space` `a` `a` |
 | Reject Change | Refuses the edit Claude suggests. | `Space` `a` `d` |
+| AI Instructions | Lists files that tell AI tools what to do. |  |
+| Find Hidden Text | Finds text that you cannot see but AI tools can. |  |
 
 ## Help
 

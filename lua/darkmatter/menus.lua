@@ -91,6 +91,13 @@ M.items = {
       { "Open Recent", pick("recent"), "Space f r", about = "Lists files you opened before." },
       { "Open Project", darkmatter("projects"), "Alt+P", about = "Switches to another project and its open files." },
       { "Open Folder", darkmatter("folder"), "Space f o", about = "Opens any folder as a project." },
+      {
+        "Project Trust",
+        function()
+          require("darkmatter.trust").change()
+        end,
+        about = "Chooses whether this project may run code here.",
+      },
       { "Save", cmd("write"), "Ctrl+S", about = "Saves this file." },
       { "Save All", cmd("wall"), about = "Saves every changed file." },
       { "Settings", darkmatter("settings"), "Space i s", about = "Opens your own settings files." },
@@ -140,6 +147,13 @@ M.items = {
         end,
         "Alt+M",
         about = "Shows how the files in this project use each other.",
+      },
+      {
+        "Code Map as Text",
+        function()
+          require("darkmatter.map").open_text()
+        end,
+        about = "Shows the map inside the editor.",
       },
       {
         "Map of This File",
@@ -194,6 +208,13 @@ M.items = {
         about = "Shows or hides the grey notes beside your code.",
       },
       { "Notifications", pick("notifications"), "Space n", about = "Shows earlier messages." },
+      {
+        "Motion",
+        function()
+          require("darkmatter.motion").choose()
+        end,
+        about = "Chooses full, subtle or no movement.",
+      },
       {
         "Menu Names",
         function()
@@ -361,6 +382,20 @@ M.items = {
       { "Share This File", claude("ClaudeCodeAdd %"), "Space a b", about = "Gives Claude the open file." },
       { "Accept Change", claude("ClaudeCodeDiffAccept"), "Space a a", about = "Saves the edit Claude suggests." },
       { "Reject Change", claude("ClaudeCodeDiffDeny"), "Space a d", about = "Refuses the edit Claude suggests." },
+      {
+        "AI Instructions",
+        function()
+          require("darkmatter.instructions").review()
+        end,
+        about = "Lists files that tell AI tools what to do.",
+      },
+      {
+        "Find Hidden Text",
+        function()
+          require("darkmatter.hidden").show(vim.fs.normalize(vim.fn.getcwd()))
+        end,
+        about = "Finds text that you cannot see but AI tools can.",
+      },
     },
   },
   {
