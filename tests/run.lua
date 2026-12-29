@@ -262,6 +262,31 @@ test("git status is read and counted", function()
   equal(commit.buttons(nil), {})
 end)
 
+test("reading code stays limited to what is on screen", function()
+  require("lazy").load({ plugins = { "snacks.nvim" } })
+  local speed = require("darkmatter.speed")
+  speed.read_only_what_shows()
+  local buffer = vim.api.nvim_create_buf(false, true)
+  vim.api.nvim_buf_set_lines(buffer, 0, -1, false, vim.split(("local a = 1\n"):rep(5000), "\n"))
+  equal(speed.visible(buffer), nil)
+  vim.api.nvim_win_set_buf(0, buffer)
+  vim.api.nvim_win_set_cursor(0, { 2500, 0 })
+  vim.cmd("redraw")
+  local range = speed.visible(buffer)
+  assert(range[1] < 2499 and range[2] >= 2500 and range[2] - range[1] < 300, vim.inspect(range))
+  local asked
+  local parser = {
+    source = function()
+      return buffer
+    end,
+    parse = function(_, wanted)
+      asked = wanted
+    end,
+  }
+  Snacks.util.parse(parser, true, function() end)
+  equal(asked, range)
+end)
+
 test("the code map reads how files use each other", function()
   local scan = require("darkmatter.map.scan")
   local function specs(kind, text)

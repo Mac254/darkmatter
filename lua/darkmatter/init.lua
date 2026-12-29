@@ -97,6 +97,7 @@ end
 
 function M.setup()
   require("darkmatter.readable").setup()
+  require("darkmatter.speed").setup()
   require("darkmatter.menus").setup()
   require("darkmatter.toolbar").setup()
   require("darkmatter.missing").setup()
