@@ -9,6 +9,7 @@ M.groups = {
   LspInlayHint = text,
   LspCodeLens = text,
   LspCodeLensSeparator = text,
+  DiagnosticUnnecessary = text,
   GitSignsCurrentLineBlame = text,
   NonText = quiet,
   LineNr = quiet,
