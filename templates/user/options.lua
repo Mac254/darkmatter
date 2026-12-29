@@ -1,2 +1,2 @@
-vim.opt.relativenumber = true
+vim.opt.relativenumber = false
 vim.opt.wrap = false
