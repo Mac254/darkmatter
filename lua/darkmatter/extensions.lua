@@ -33,6 +33,39 @@ function M.toggle(item)
   return enabled
 end
 
+local icons = {
+  tailwind = { "\u{f13ff}", "MiniIconsCyan" },
+  prettier = { "\u{f0284}", "MiniIconsAzure" },
+  eslint = { "\u{f0c7a}", "MiniIconsPurple" },
+  tests = { "\u{f0668}", "MiniIconsGreen" },
+  vitest = { "\u{f0668}", "MiniIconsYellow" },
+  debugger = { "\u{f188}", "MiniIconsRed" },
+  refactoring = { "\u{f0ad}", "MiniIconsAzure" },
+  tasks = { "\u{f0ae}", "MiniIconsGreen" },
+  outline = { "\u{f0ca}", "MiniIconsBlue" },
+  rename = { "\u{f044}", "MiniIconsYellow" },
+  colors = { "\u{f03d8}", "MiniIconsOrange" },
+  context = { "\u{f08d}", "MiniIconsCyan" },
+  panels = { "\u{f0db}", "MiniIconsGrey" },
+  harpoon = { "\u{f02e}", "MiniIconsRed" },
+  diffview = { "\u{f440}", "MiniIconsGreen" },
+  github = { "\u{f09b}", "MiniIconsGrey" },
+  database = { "\u{f1c0}", "MiniIconsYellow" },
+  rest = { "\u{f059f}", "MiniIconsBlue" },
+  ["claude-code"] = { "\u{f075}", "MiniIconsOrange" },
+  avante = { "\u{f06a9}", "MiniIconsPurple" },
+  copilot = { "\u{f4b8}", "MiniIconsGrey" },
+}
+
+function M.icon(item)
+  local own = icons[item.id]
+  if own then
+    return own[1], own[2]
+  end
+  local icon, color = require("mini.icons").get("filetype", item.ft and item.ft[1] or item.id)
+  return icon, color
+end
+
 function M.pick()
   local before = M.installed()
   local installed = M.installed()
@@ -54,8 +87,10 @@ function M.pick()
     format = function(item)
       local entry = item.entry
       local active = installed[entry.module]
+      local icon, color = M.icon(entry)
       return {
         { active and "● " or "○ ", active and "DiagnosticOk" or "Comment" },
+        { icon .. "  ", color },
         { Snacks.picker.util.align(entry.name, 28), active and "Title" or "Normal" },
         { Snacks.picker.util.align(entry.category, 15), "Special" },
         { entry.about, "Comment" },
