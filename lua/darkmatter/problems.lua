@@ -6,7 +6,16 @@ M.config = {
   underline = true,
   severity_sort = true,
   update_in_insert = require("darkmatter.direct").enabled(),
-  virtual_text = { spacing = 3, source = "if_many", prefix = "●" },
+  virtual_text = {
+    spacing = 3,
+    severity = { min = severity.WARN },
+    prefix = function(_, index, total)
+      return index == total and "● " or ""
+    end,
+    format = function(problem)
+      return require("darkmatter.annotations").short(problem.message)
+    end,
+  },
   float = { border = "rounded", source = true, header = "" },
   signs = {
     linehl = { [severity.ERROR] = "DarkmatterErrorLine", [severity.WARN] = "DarkmatterWarnLine" },

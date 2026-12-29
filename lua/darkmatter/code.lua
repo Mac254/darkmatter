@@ -39,9 +39,6 @@ end
 
 function M.setup()
   keep_popups_still()
-  if vim.lsp.codelens.enable then
-    vim.lsp.codelens.enable(true)
-  end
   vim.lsp.commands["editor.action.showReferences"] = function(command, context)
     local locations = command.arguments and command.arguments[3] or {}
     if #locations == 0 then

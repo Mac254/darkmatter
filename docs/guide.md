@@ -86,6 +86,19 @@ Click the middle box, or press `o`, to open the file. `/` finds a file, `Backspa
 
 The map is made on your computer by reading import lines, and is read again each time you open it. It follows path nicknames such as `@/`, packages in the same project, and Vue components loaded without an import. It understands JavaScript, TypeScript, Vue, Svelte, Astro, HTML, CSS, Python, PHP, Lua and C. Installed packages such as `node_modules` are left out. Links made while the program runs, such as a file name built from pieces, are not shown.
 
+## Read the notes beside your code
+
+Grey text is added by Darkmatter and is not part of your file.
+
+| Note | Meaning |
+| --- | --- |
+| `3 usages` at the end of a line | How often this function or type is used. `Shift+F12` lists the places |
+| `: number` after a function | What the function gives back |
+| `limit:` before a value | The name of that setting |
+| ● and a message | An error or warning. Point at the underlined code to read all of it |
+
+Smaller remarks, such as a name that is never used, are dimmed and underlined without a message. Turn the grey notes on or off with **View › Hints and Usage Counts**.
+
 ## Fix errors
 
 - A line with an error has a red background, a red line number and a wavy underline at the exact place. Warnings use the warning colour.

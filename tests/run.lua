@@ -262,6 +262,49 @@ test("git status is read and counted", function()
   equal(commit.buttons(nil), {})
 end)
 
+test("hints and usage counts stay out of the way", function()
+  local annotations = require("darkmatter.annotations")
+  local lines = {
+    "export const sum = (items: Item[]) => items.reduce((all, item) => all + item.price, 0)",
+    "const chosen = items.filter((item) => item.price > 5)",
+    "export async function load() {",
+  }
+  local function hint(row, text, kind)
+    local _, last = lines[row + 1]:find(text, 1, true)
+    return { kind = kind, label = text, position = { line = row, character = last } }
+  end
+  local hints = {
+    hint(0, "Item[])", 1),
+    hint(0, "(all, item)", 1),
+    hint(0, "item.price, ", 2),
+    hint(1, "(item", 1),
+    hint(1, "(item)", 1),
+    hint(2, "load()", 1),
+  }
+  local kept = annotations.useful_hints(hints, function(row)
+    return lines[row + 1]
+  end)
+  equal(
+    vim.tbl_map(function(item)
+      return item.label
+    end, kept),
+    { "Item[])", "item.price, ", "load()" }
+  )
+
+  equal(annotations.count_text("3 references"), "3 usages")
+  equal(annotations.count_text("1 reference"), "1 usage")
+  equal(annotations.count_text("0 references"), "no usages")
+  equal(annotations.count_text("2 implementations"), "2 implementations")
+  equal(annotations.count_text("Run test"), "Run test")
+  equal(annotations.short("First line.\nMore detail"), "First line.")
+  equal(vim.fn.strchars(annotations.short(("a"):rep(200))), 90)
+
+  annotations.toggle()
+  equal({ annotations.enabled(), vim.lsp.inlay_hint.is_enabled() }, { false, false })
+  annotations.toggle()
+  equal({ annotations.enabled(), vim.lsp.inlay_hint.is_enabled() }, { true, true })
+end)
+
 test("reading code stays limited to what is on screen", function()
   require("lazy").load({ plugins = { "snacks.nvim" } })
   local speed = require("darkmatter.speed")

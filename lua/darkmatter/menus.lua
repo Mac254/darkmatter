@@ -172,6 +172,13 @@ M.items = {
         "Alt+Z",
         about = "Fits long lines to the panel, or stops doing so.",
       },
+      {
+        "Hints and Usage Counts",
+        function()
+          require("darkmatter.annotations").toggle()
+        end,
+        about = "Shows or hides the grey notes beside your code.",
+      },
       { "Notifications", pick("notifications"), "Space n", about = "Shows earlier messages." },
       {
         "Menu Names",

@@ -8,6 +8,7 @@ return {
     "neovim/nvim-lspconfig",
     opts = {
       diagnostics = require("darkmatter.problems").config,
+      inlay_hints = { enabled = false },
       codelens = { enabled = vim.lsp.codelens.enable == nil },
       servers = {
         ["*"] = { keys = { { "<a-p>", false }, { "<a-n>", false } } },

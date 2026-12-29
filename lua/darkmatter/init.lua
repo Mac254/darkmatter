@@ -96,6 +96,7 @@ function M.create_command()
 end
 
 function M.setup()
+  require("darkmatter.annotations").setup()
   require("darkmatter.readable").setup()
   require("darkmatter.speed").setup()
   require("darkmatter.menus").setup()

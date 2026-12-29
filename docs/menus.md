@@ -50,6 +50,7 @@ Panels, problems, themes and reading.
 | Markdown Reading View | Switches between formatted and plain Markdown. | `Space` `u` `m` |
 | Markdown in Browser | Shows this Markdown file as a web page. | `Space` `c` `p` |
 | Fold Long Lines | Fits long lines to the panel, or stops doing so. | `Alt+Z` |
+| Hints and Usage Counts | Shows or hides the grey notes beside your code. |  |
 | Notifications | Shows earlier messages. | `Space` `n` |
 | Menu Names | Shows or hides File, Edit and the rest in the top bar. |  |
 | Reset Layout | Puts every panel back in its first place. |  |
