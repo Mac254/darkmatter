@@ -9,7 +9,7 @@ Some terminals do not send `Ctrl+Shift` combinations. Use the `Space` version th
 | Action | Shortcut | Alternative |
 | --- | --- | --- |
 | Command palette | `F1` | `Ctrl+Shift+P` |
-| Menus | `Space` `m` | Click the toolbar |
+| Every action | `Space` `m` | First icon in the top bar |
 | Open a file | `Ctrl+P` | `Space` `Space` |
 | Open a project | `Alt+P` | `Space` `f` `p` |
 | Open a folder | `Space` `f` `o` | |

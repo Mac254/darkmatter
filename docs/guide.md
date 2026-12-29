@@ -23,6 +23,10 @@ Choose **File › Reload Darkmatter** or press `Ctrl+Shift+R` after an update, a
 
 ## Find out what something does
 
+The icons at the top left switch between Files, Search, Changes, Problems, Outline, Terminal, Claude and Extensions. One click opens a view and another click hides it. Icons of open views are highlighted. The first icon searches every action.
+
+If you prefer File, Edit, View and the other menus in words, choose **View › Menu Names** from the first icon. Choose it again to go back to icons only.
+
 Hold the mouse still over a menu, button, tab, panel header or divider. A small box says what it does and shows its shortcut. In an open menu, the description is on the bottom edge.
 
 ## The file list

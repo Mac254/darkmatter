@@ -23,11 +23,9 @@ local function build()
       lines[#lines + 1] = ("| %s | %s | %s |"):format(item[1], item.about, keys(item[3]))
     end
   end
-  vim.list_extend(
-    lines,
-    { "", "## Toolbar buttons", "", "| Button | What it does | Shortcut |", "| --- | --- | --- |" }
-  )
-  for _, button in ipairs(require("darkmatter.toolbar").buttons) do
+  local toolbar = require("darkmatter.toolbar")
+  vim.list_extend(lines, { "", "## Top bar icons", "", "| Icon | What it does | Shortcut |", "| --- | --- | --- |" })
+  for _, button in ipairs(vim.iter({ { toolbar.menu_button }, toolbar.views, toolbar.buttons }):flatten():totable()) do
     lines[#lines + 1] = ("| %s | %s | %s |"):format(button.title, button.about, keys(button.shortcut))
   end
   return lines

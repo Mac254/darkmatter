@@ -43,7 +43,7 @@ function M.render()
   if kind == "explorer" then
     return table.concat({
       "%#DarkmatterTabActive# ⠿ ",
-      titles[kind],
+      vim.b[buffer].neo_tree_source == "git_status" and "Changes" or titles[kind],
       "%#DarkmatterTab#%=",
       button("Minimize", "×"),
     })

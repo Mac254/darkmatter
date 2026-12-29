@@ -157,6 +157,13 @@ M.items = {
         about = "Fits long lines to the panel, or stops doing so.",
       },
       { "Notifications", pick("notifications"), "Space n", about = "Shows earlier messages." },
+      {
+        "Menu Names",
+        function()
+          require("darkmatter.toolbar").toggle_menu_names()
+        end,
+        about = "Shows or hides File, Edit and the rest in the top bar.",
+      },
       { "Reset Layout", darkmatter("layout"), about = "Puts every panel back in its first place." },
       {
         "Type Like VS Code",
@@ -560,6 +567,16 @@ function M.popup(menu_index)
     end),
   })
   describe()
+end
+
+function M.action(label, name)
+  for _, menu in ipairs(M.items) do
+    for _, item in ipairs(menu.items) do
+      if menu.label == label and item[1] == name then
+        return item[2]
+      end
+    end
+  end
 end
 
 function M.pick()

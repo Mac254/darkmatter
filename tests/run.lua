@@ -205,23 +205,31 @@ test("changes are found by line and dated", function()
   equal(changes.age(259200), "3d")
 end)
 
-test("the toolbar says what each button does", function()
+test("the toolbar says what each icon does", function()
   local toolbar = require("darkmatter.toolbar")
   local columns = vim.o.columns
-  vim.o.columns = 160
-  local text = vim.api.nvim_eval_statusline(toolbar.render(), { use_tabline = true, maxwidth = 160 }).str
-  equal(#toolbar.regions, #menus.items + #toolbar.buttons)
-  for _, area in ipairs(toolbar.regions) do
-    assert(area.about, area.title .. " has no description")
-    local label = area.title:match("^(%a+) Menu$")
-    if label then
-      equal(vim.trim(vim.fn.strcharpart(text, area.first - 1, area.last - area.first + 1)), label)
+  local icons = vim.iter({ { toolbar.menu_button }, toolbar.views, toolbar.buttons }):flatten():totable()
+  local function check(width, expected)
+    vim.o.columns = width
+    local text = vim.api.nvim_eval_statusline(toolbar.render(), { use_tabline = true, maxwidth = width }).str
+    equal(#toolbar.regions, expected)
+    for _, area in ipairs(toolbar.regions) do
+      assert(area.about, area.title .. " has no description")
+      local shown = vim.trim(vim.fn.strcharpart(text, area.first - 1, area.last - area.first + 1))
+      local label = area.title:match("^(%a+) Menu$")
+      local icon = vim.iter(icons):find(function(button)
+        return button.title == area.title
+      end)
+      equal(shown, label or icon.icon)
     end
   end
-  for index, button in ipairs(toolbar.buttons) do
-    local area = toolbar.regions[#toolbar.regions - index + 1]
-    equal(vim.trim(vim.fn.strcharpart(text, area.first - 1, area.last - area.first + 1)), button.icon)
-  end
+  check(160, #icons)
+  check(20, 1)
+  toolbar.toggle_menu_names()
+  equal(toolbar.menu_names(), true)
+  check(160, #icons + #menus.items)
+  toolbar.toggle_menu_names()
+  equal(toolbar.menu_names(), false)
   vim.o.columns = columns
 end)
 
@@ -305,10 +313,9 @@ test("files removed from disk are marked, close cleanly and recover", function()
 end)
 
 test("the toolbar and tabs render", function()
-  local toolbar = vim.api.nvim_eval_statusline(require("darkmatter.toolbar").render(), { use_tabline = true })
-  for _, menu in ipairs(menus.items) do
-    assert(toolbar.str:find(menu.label, 1, true), menu.label .. " missing from the toolbar")
-  end
+  local toolbar = require("darkmatter.toolbar")
+  local bar = vim.api.nvim_eval_statusline(toolbar.render(), { use_tabline = true })
+  assert(bar.str:find(toolbar.menu_button.icon, 1, true), bar.str)
   local tabs = vim.api.nvim_eval_statusline(require("darkmatter.tabs").render(), { use_winbar = true })
   assert(tabs.str:find("Untitled", 1, true), tabs.str)
 end)

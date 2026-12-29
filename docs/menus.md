@@ -49,6 +49,7 @@ Panels, problems, themes and reading.
 | Markdown in Browser | Shows this Markdown file as a web page. | `Space` `c` `p` |
 | Fold Long Lines | Fits long lines to the panel, or stops doing so. | `Alt+Z` |
 | Notifications | Shows earlier messages. | `Space` `n` |
+| Menu Names | Shows or hides File, Edit and the rest in the top bar. |  |
 | Reset Layout | Puts every panel back in its first place. |  |
 | Type Like VS Code | Keeps files ready to type in, or goes back to Vim. | `Space` `i` `v` |
 | Themes | Changes the colours, with a live preview. | `Space` `i` `t` |
@@ -131,15 +132,20 @@ Shortcuts, manual and health.
 | Check for Updates | Looks for a newer Darkmatter. | `Space` `i` `u` |
 | About | Shows the version. |  |
 
-## Toolbar buttons
+## Top bar icons
 
-| Button | What it does | Shortcut |
+| Icon | What it does | Shortcut |
 | --- | --- | --- |
-| Run | Starts debugging, or continues to the next breakpoint. | `F5` |
-| Breakpoint | Pauses the program at this line when debugging. | `F9` |
+| All Actions | Searches everything Darkmatter can do. | `Space` `m` |
+| Files | Shows or hides the project files. | `Ctrl+B` |
 | Search | Finds text in every file of the project. | `Ctrl+Shift+F` |
-| Split | Shows the file twice, side by side. Close a copy with its ×. |  |
-| Terminal | Shows or hides the terminal. | `` Ctrl+` `` |
+| Changes | Shows or hides the files changed since the last commit. | `Ctrl+Shift+G` |
+| Problems | Shows or hides the errors and warnings. | `Ctrl+Shift+M` |
+| Outline | Shows or hides the functions and headings in this file. | `Space` `c` `s` |
+| Terminal | Shows or hides the terminal. It keeps running. | `` Ctrl+` `` |
 | Claude | Shows or hides Claude. Select code first to share it. | `Alt+C` |
 | Extensions | Adds or removes languages and tools. | `Space` `i` `x` |
+| Run | Starts debugging, or continues to the next breakpoint. | `F5` |
+| Breakpoint | Pauses the program at this line when debugging. | `F9` |
+| Split | Shows the file twice, side by side. Close a copy with its ×. |  |
 | Settings | Opens your own settings files. | `Space` `i` `s` |
