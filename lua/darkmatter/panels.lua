@@ -186,6 +186,8 @@ local function settle()
   end
 end
 
+M.settle = settle
+
 local function sizes()
   local result = {}
   for _, window in ipairs(docked_windows()) do

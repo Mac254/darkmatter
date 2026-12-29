@@ -141,6 +141,14 @@ return {
 
 Drag the line between two sections to resize them. Drag a panel by its header to move it to another side. **View › Reset Layout** undoes both.
 
+## Find bugs by running step by step
+
+1. Click the line you want to stop at and press `F9`. A mark appears beside it.
+2. Press `F5` or click **Run**, then choose how to start the program.
+3. When it stops, `F10` goes to the next line, `F11` goes into a function and `F5` continues.
+
+Panels on the left show the variables and how the program got there. What the program prints appears at the bottom and stays there after it ends, until you close it with `×`.
+
 ## Claude
 
 `Alt+C` opens Claude beside your code. Select code first to share it. Each edit Claude suggests opens as a comparison to accept or reject.

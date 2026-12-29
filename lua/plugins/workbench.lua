@@ -109,6 +109,13 @@ return {
   },
   { "akinsho/bufferline.nvim", enabled = false },
   {
+    "rcarriga/nvim-dap-ui",
+    optional = true,
+    config = function(_, opts)
+      require("darkmatter.debugging").setup(opts)
+    end,
+  },
+  {
     "nvim-lualine/lualine.nvim",
     opts = function(_, opts)
       opts.sections.lualine_b = {
