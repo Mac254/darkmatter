@@ -50,6 +50,9 @@ local own_rules = {
   },
   php = { files = { "phpcs.xml", "phpcs.xml.dist", ".phpcs.xml", ".phpcs.xml.dist" } },
   clang = { files = { ".clang-tidy" } },
+  ruby = { files = { ".rubocop.yml" } },
+  kotlin = { files = {}, inside = { [".editorconfig"] = "ktlint" } },
+  dotnet = { files = { ".globalconfig" }, inside = { [".editorconfig"] = "dotnet_" } },
   go = { files = { ".golangci.yml", ".golangci.yaml", ".golangci.toml", ".golangci.json" } },
 }
 
@@ -62,8 +65,10 @@ local checkers = {
   cpp = { name = "clang-tidy", rules = "clang" },
   sh = { name = "ShellCheck" },
   bash = { name = "ShellCheck" },
-  ruby = { name = "RuboCop" },
-  kotlin = { name = "ktlint" },
+  ruby = { name = "RuboCop", rules = "ruby" },
+  kotlin = { name = "ktlint", rules = "kotlin" },
+  java = { name = "Java compiler checks" },
+  cs = { name = ".NET code analysis", rules = "dotnet" },
   dockerfile = { name = "Hadolint" },
   markdown = { name = "markdownlint" },
   terraform = { name = "Terraform validate" },
