@@ -162,7 +162,14 @@ return {
   },
   {
     "folke/noice.nvim",
-    opts = { presets = { lsp_doc_border = true }, lsp = { progress = { enabled = false } } },
+    opts = {
+      presets = { lsp_doc_border = true },
+      lsp = { progress = { enabled = false } },
+      routes = vim.g.darkmatter_app == 1 and {
+        { filter = { event = "msg_show", find = "Recovery completed" }, opts = { skip = true } },
+        { filter = { event = "msg_show", find = "^Using swap file" }, opts = { skip = true } },
+      } or nil,
+    },
   },
   {
     "folke/which-key.nvim",
