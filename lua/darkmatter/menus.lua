@@ -77,6 +77,12 @@ local function reading(name)
   end
 end
 
+local function font_size(step)
+  return function()
+    require("darkmatter.fonts").resize(step)
+  end
+end
+
 local function claude(command)
   return require("darkmatter.claude").command(command)
 end
@@ -177,7 +183,12 @@ M.items = {
         "Space u m",
         about = "Switches between formatted and plain Markdown.",
       },
-      { "Markdown in Browser", reading("preview"), "Space c p", about = "Shows this Markdown file as a web page." },
+      {
+        "Markdown Preview",
+        reading("preview"),
+        "Space c p",
+        about = "Shows the formatted page, with diagrams and maths.",
+      },
       {
         "Fold Long Lines",
         function()
@@ -213,7 +224,7 @@ M.items = {
         function()
           require("darkmatter.motion").choose()
         end,
-        about = "Chooses full, subtle or no movement.",
+        about = "Sets each animation, or picks a preset.",
       },
       {
         "Menu Names",
@@ -232,6 +243,10 @@ M.items = {
         about = "Keeps files ready to type in, or goes back to Vim.",
       },
       { "Themes", darkmatter("themes"), "Space i t", about = "Changes the colours, with a live preview." },
+      { "Fonts", darkmatter("fonts"), "Space i f", about = "Chooses or downloads a font, with a live preview." },
+      { "Bigger Font", font_size(1), "Ctrl+=", about = "Makes the text in the window bigger." },
+      { "Smaller Font", font_size(-1), "Ctrl+-", about = "Makes the text in the window smaller." },
+      { "Default Font Size", font_size(), "Ctrl+0", about = "Puts the text size back to normal." },
       { "Background Image", darkmatter("background"), "Space i b", about = "Chooses a wallpaper for the window." },
       { "Extensions", darkmatter("extensions"), "Ctrl+Shift+X", about = "Adds or removes languages and tools." },
     },
