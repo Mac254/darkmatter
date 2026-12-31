@@ -101,6 +101,7 @@ function M.open(buffer)
     return false
   end
   M.close()
+  require("darkmatter.app_preview").close()
   shown = buffer
   vim.api.nvim_create_autocmd({ "TextChanged", "TextChangedI" }, {
     group = group,

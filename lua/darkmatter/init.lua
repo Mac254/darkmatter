@@ -60,6 +60,14 @@ function M.fonts()
   require("darkmatter.fonts").pick()
 end
 
+function M.app()
+  require("darkmatter.app_preview").toggle()
+end
+
+function M.app_address()
+  require("darkmatter.app_preview").open({ ask = true })
+end
+
 function M.background()
   require("darkmatter.background").pick()
 end
@@ -75,6 +83,8 @@ M.commands = {
   extensions = M.extensions,
   themes = M.themes,
   fonts = M.fonts,
+  app = M.app,
+  ["app-address"] = M.app_address,
   background = M.background,
   settings = M.settings,
   layout = M.layout,
@@ -137,6 +147,7 @@ function M.setup()
   require("darkmatter.tips").setup()
   require("darkmatter.typing").setup()
   require("darkmatter.reading").setup()
+  require("darkmatter.app_preview").setup()
   require("darkmatter.extensions").setup()
   require("darkmatter.release").setup()
 end
