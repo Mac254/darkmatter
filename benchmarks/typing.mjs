@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { median } from './isolated.mjs'
 
-const sample = (lines) => {
+export const sample = (lines) => {
   const blocks = ['export interface Item { id: number; name: string; price: number; tags: string[] }', '', 'export const start = (items: Item[]) => {', '  ', '  return items', '}', '']
   for (let index = 0; blocks.length < lines; index += 1) {
     blocks.push(
