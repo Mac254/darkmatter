@@ -1,0 +1,61 @@
+export interface PreviewTheme {
+  readonly dark: boolean
+  readonly page: string
+  readonly ink: string
+  readonly quiet: string
+  readonly accent: string
+  readonly string: string
+  readonly keyword: string
+  readonly number: string
+  readonly panel: string
+  readonly line: string
+  readonly motion: 'full' | 'subtle' | 'off'
+}
+
+export type PreviewMessage =
+  | { readonly kind: 'markdown'; readonly buffer: number; readonly path: string; readonly text: string; readonly line: number; readonly theme: PreviewTheme }
+  | { readonly kind: 'scroll'; readonly buffer: number; readonly line: number }
+  | { readonly kind: 'close' }
+
+export interface Notice {
+  readonly name: string
+  readonly payload: unknown
+}
+
+type Fields = Readonly<Record<string, unknown>>
+
+const isFields = (value: unknown): value is Fields => typeof value === 'object' && value !== null && !Array.isArray(value)
+
+const isColor = (value: unknown): value is string => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value)
+
+const isCount = (value: unknown): value is number => typeof value === 'number' && Number.isInteger(value) && value >= 0
+
+const motions = ['full', 'subtle', 'off'] as const
+
+const isMotion = (value: unknown): value is PreviewTheme['motion'] => motions.some((motion) => motion === value)
+
+const colorKeys = ['page', 'ink', 'quiet', 'accent', 'string', 'keyword', 'number', 'panel', 'line'] as const
+
+const readTheme = (value: unknown): PreviewTheme | null => {
+  if (!isFields(value) || typeof value.dark !== 'boolean' || !isMotion(value.motion)) return null
+  if (!colorKeys.every((key) => isColor(value[key]))) return null
+  return value as unknown as PreviewTheme
+}
+
+export const readPreviewMessage = (payload: unknown): PreviewMessage | null => {
+  if (!isFields(payload)) return null
+  switch (payload.kind) {
+    case 'close':
+      return { kind: 'close' }
+    case 'scroll':
+      return isCount(payload.buffer) && isCount(payload.line) ? { kind: 'scroll', buffer: payload.buffer, line: payload.line } : null
+    case 'markdown': {
+      const theme = readTheme(payload.theme)
+      if (!theme || !isCount(payload.buffer) || !isCount(payload.line)) return null
+      if (typeof payload.text !== 'string' || typeof payload.path !== 'string') return null
+      return { kind: 'markdown', buffer: payload.buffer, path: payload.path, text: payload.text, line: payload.line, theme }
+    }
+    default:
+      return null
+  }
+}

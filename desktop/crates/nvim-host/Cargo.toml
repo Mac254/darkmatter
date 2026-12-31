@@ -1,0 +1,16 @@
+[package]
+name = "nvim-host"
+version = "0.0.0"
+description = "Embeds Neovim over msgpack-RPC and turns its linegrid UI into typed redraw batches"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+rmpv.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true
