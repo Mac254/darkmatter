@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Tip from './Tip.vue'
 import { computed } from 'vue'
 import { claude, run, shell } from './state'
 
@@ -26,27 +27,30 @@ const language = computed(() => {
 
 <template>
   <footer v-if="shell.state" class="status" aria-label="Status">
-    <button type="button" class="item" title="Switch branch" @click="run('Git', 'Switch Branch')">
-      <span class="glyph" aria-hidden="true">&#xe725;</span>{{ shell.state.branch ?? 'No branch' }}
-    </button>
-    <button type="button" class="item" title="Problems" @click="run('View', 'Problems')">
-      <span class="count error">✕ {{ shell.state.problems.errors }}</span>
-      <span class="count warning">⚠ {{ shell.state.problems.warnings }}</span>
-    </button>
+    <Tip label="Switch branch" side="top">
+      <button type="button" class="item" @click="run('Git', 'Switch Branch')">
+        <span class="glyph" aria-hidden="true">&#xe725;</span>{{ shell.state.branch ?? 'No branch' }}
+      </button>
+    </Tip>
+    <Tip :label="`${shell.state.problems.errors} errors and ${shell.state.problems.warnings} warnings. Show the list.`" side="top">
+      <button type="button" class="item" @click="run('View', 'Problems')">
+        <span class="count error">✕ {{ shell.state.problems.errors }}</span>
+        <span class="count warning">⚠ {{ shell.state.problems.warnings }}</span>
+      </button>
+    </Tip>
     <span class="spacer" />
     <span v-if="!shell.state.welcome && shell.state.file.editing" class="item plain">Ln {{ shell.cursor.line }}, Col {{ shell.cursor.column }}</span>
     <span v-if="language && !shell.state.welcome && shell.state.file.editing" class="item plain">{{ language }}</span>
-    <span v-if="shell.state.tools.length" class="item plain" :title="shell.state.tools.join(', ')">
+    <Tip v-if="shell.state.tools.length" :label="`Language tools: ${shell.state.tools.join(', ')}`" side="top">
+    <span class="item plain" tabindex="0">
       <span class="ready" aria-hidden="true" />{{ shell.state.tools.length === 1 ? shell.state.tools[0] : `${shell.state.tools.length} language tools` }}
     </span>
-    <button
-      type="button"
-      class="item"
-      :title="shell.state.claude.connected ? 'Claude can see your editor' : 'Open Claude'"
-      @click="claude('toggle')"
-    >
-      <span class="ready" :class="{ off: !shell.state.claude.connected }" aria-hidden="true" />Claude
-    </button>
+    </Tip>
+    <Tip :label="shell.state.claude.connected ? 'Claude can see your editor' : 'Claude is not connected. Open it.'" keys="Alt C" side="top">
+      <button type="button" class="item" @click="claude('toggle')">
+        <span class="ready" :class="{ off: !shell.state.claude.connected }" aria-hidden="true" />Claude
+      </button>
+    </Tip>
     <span class="item plain mode">{{ shell.state.mode }}</span>
   </footer>
 </template>

@@ -1,19 +1,21 @@
 <script setup lang="ts">
+import Tip from './Tip.vue'
 import { LvIcon } from '@lovince/icons/vue'
 import type { IconName } from '@lovince/icons'
 import { claude, run, shell } from './state'
 
 interface Item {
   readonly label: string
+  readonly keys?: string
   readonly icon: IconName
   readonly action: () => void
   readonly active?: () => boolean
 }
 
 const top: readonly Item[] = [
-  { label: 'Files', icon: 'folder', action: () => (shell.sidebar = !shell.sidebar), active: () => shell.sidebar },
-  { label: 'Find in workspace', icon: 'search', action: () => void run('Search', 'Find in Workspace') },
-  { label: 'Claude', icon: 'spark', action: () => void claude('toggle'), active: () => shell.state?.claude.open === true },
+  { label: 'Files', keys: 'Ctrl B', icon: 'folder', action: () => (shell.sidebar = !shell.sidebar), active: () => shell.sidebar },
+  { label: 'Find in workspace', keys: 'Ctrl Shift F', icon: 'search', action: () => void run('Search', 'Find in Workspace') },
+  { label: 'Claude', keys: 'Alt C', icon: 'spark', action: () => void claude('toggle'), active: () => shell.state?.claude.open === true },
   { label: 'Changes', icon: 'share', action: () => void run('Git', 'Changes') },
   { label: 'Problems', icon: 'warning', action: () => void run('View', 'Problems') },
   { label: 'Extensions', icon: 'install', action: () => void run('View', 'Extensions') },
@@ -27,31 +29,24 @@ const bottom: readonly Item[] = [
 
 <template>
   <nav class="rail" aria-label="Views">
-    <button
-      v-for="item in top"
-      :key="item.label"
-      type="button"
-      class="rail-button"
-      :class="{ active: item.active?.() }"
-      :title="item.label"
-      :aria-label="item.label"
-      :aria-pressed="item.active ? item.active() : undefined"
-      @click="item.action"
-    >
-      <LvIcon :name="item.icon" :size="20" />
-    </button>
+    <Tip v-for="item in top" :key="item.label" :label="item.label" :keys="item.keys" side="right">
+      <button
+        type="button"
+        class="rail-button"
+        :class="{ active: item.active?.() }"
+        :aria-label="item.label"
+        :aria-pressed="item.active ? item.active() : undefined"
+        @click="item.action"
+      >
+        <LvIcon :name="item.icon" :size="20" />
+      </button>
+    </Tip>
     <span class="spacer" />
-    <button
-      v-for="item in bottom"
-      :key="item.label"
-      type="button"
-      class="rail-button"
-      :title="item.label"
-      :aria-label="item.label"
-      @click="item.action"
-    >
-      <LvIcon :name="item.icon" :size="20" />
-    </button>
+    <Tip v-for="item in bottom" :key="item.label" :label="item.label" :keys="item.keys" side="right">
+      <button type="button" class="rail-button" :aria-label="item.label" @click="item.action">
+        <LvIcon :name="item.icon" :size="20" />
+      </button>
+    </Tip>
   </nav>
 </template>
 

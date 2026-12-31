@@ -43,7 +43,6 @@ const shortcuts = [
             :key="project.path"
             type="button"
             class="recent"
-            :title="project.path"
             @click="act('open_project', { path: project.path })"
           >
             <span class="recent-name">{{ project.name }}</span>

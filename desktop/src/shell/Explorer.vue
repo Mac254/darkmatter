@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Tip from './Tip.vue'
 import { LvIcon } from '@lovince/icons/vue'
 import { ref } from 'vue'
 import FileTree from './FileTree.vue'
@@ -11,12 +12,16 @@ const tree = ref<InstanceType<typeof FileTree>>()
   <section class="explorer" aria-label="Explorer">
     <header class="explorer-head">
       <span class="title">{{ shell.state?.project ?? 'Files' }}</span>
-      <button type="button" class="head-button" title="New file" aria-label="New file" @click="act('new_file')">
-        <LvIcon name="plus" :size="15" />
-      </button>
-      <button type="button" class="head-button" title="Refresh" aria-label="Refresh the file list" @click="tree?.refresh()">
-        <LvIcon name="restart" :size="14" />
-      </button>
+      <Tip label="New file">
+        <button type="button" class="head-button" aria-label="New file" @click="act('new_file')">
+          <LvIcon name="plus" :size="15" />
+        </button>
+      </Tip>
+      <Tip label="Refresh the file list">
+        <button type="button" class="head-button" aria-label="Refresh the file list" @click="tree?.refresh()">
+          <LvIcon name="restart" :size="14" />
+        </button>
+      </Tip>
     </header>
     <div class="explorer-body">
       <FileTree v-if="shell.state" ref="tree" :root="shell.state.root" />
