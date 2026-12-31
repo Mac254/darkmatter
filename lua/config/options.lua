@@ -19,9 +19,7 @@ opt.titlestring = "%t — Darkmatter"
 
 vim.g.lazyvim_prettier_needs_config = false
 
-if vim.g.neovide or vim.g.darkmatter_window then
-  opt.guifont = "JetBrainsMono Nerd Font:h12"
-end
+require("darkmatter.fonts").apply()
 
 if vim.g.neovide then
   vim.g.neovide_padding_top = 8

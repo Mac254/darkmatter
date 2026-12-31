@@ -4,6 +4,20 @@ Open the list with `Space` `i` `t` or `:Darkmatter themes`. Move through it to p
 
 Darkmatter Dark and Darkmatter Light are made for this editor. Tokyo Night, Catppuccin, VS Code, GitHub, Kanagawa, Rosé Pine, Gruvbox and Nightfox are also included.
 
+## Fonts
+
+Open the list with `Space` `i` `f` or **View › Fonts**. Installed monospace fonts come first, and each one shows as you move to it. Below them are about 70 free coding fonts, such as JetBrains Mono, Fira Code, Cascadia Code, Iosevka, Monaspace and Maple Mono. Choose one and Darkmatter downloads and installs it.
+
+| Action | Shortcut |
+| --- | --- |
+| Bigger | `Ctrl+=` |
+| Smaller | `Ctrl+-` |
+| Default size | `Ctrl+0` |
+
+Sizes run from 8 to 32, and your choice is kept. Downloads go to `~/.local/share/fonts/darkmatter`, or `~/Library/Fonts/darkmatter` on a Mac, and need `curl`, `tar` and `unzip`.
+
+Fonts and sizes apply in the Darkmatter window and Neovide. In a terminal, change the terminal's own font.
+
 ## Make your own
 
 Create a file in `~/.config/darkmatter/colors`, for example `ocean.lua`:

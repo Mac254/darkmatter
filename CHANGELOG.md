@@ -10,6 +10,12 @@ Versions are numbered `major.minor.patch`. A new **patch** fixes problems, a new
 - The status bar says when the language tools are starting, working and ready
 - The Claude panel and the Code Map show that they are starting instead of staying blank
 - Installing extensions shows how many tools are ready
+- **Fonts**: pick from installed monospace fonts with a live preview, or install one of about 70 free coding fonts; `Ctrl+=`, `Ctrl+-` and `Ctrl+0` change the size
+- **Motion settings**: each kind of movement has its own setting under View › Motion, with Full, Subtle and Off presets and the system's Reduce motion respected
+- **Tailwind CSS**: offered for projects that use it, with completion inside `cn()`, `clsx()`, `cva()`, `tv()`, `twMerge()` and `ui` props, colour swatches and conflict warnings
+- **Creative coding** extension: GLSL and WGSL support, shader colours inside JavaScript strings, GSAP, three.js, React Three Fiber and TresJS snippets, and an offer to add `@types/three`
+- **Markdown preview** beside the file in the Darkmatter window, following the cursor, with Mermaid diagrams, maths and coloured code
+- Mermaid diagrams and maths draw inside Markdown files in Kitty, Ghostty and WezTerm
 
 ### Fixed
 

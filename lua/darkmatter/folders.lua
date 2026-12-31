@@ -112,7 +112,7 @@ function M.has_font()
   if vim.g.darkmatter_icons ~= nil then
     return vim.g.darkmatter_icons == true
   end
-  return (vim.g.neovide ~= nil or vim.g.darkmatter_window ~= nil) and vim.uv.fs_stat(font_path()) ~= nil
+  return require("darkmatter.fonts").is_window() and vim.uv.fs_stat(font_path()) ~= nil
 end
 
 local function custom()
@@ -396,9 +396,7 @@ local function shown(entry, kind)
 end
 
 function M.setup()
-  if (vim.g.neovide or vim.g.darkmatter_window) and M.has_font() then
-    vim.opt.guifont = vim.o.guifont:gsub(":", ",Darkmatter Icons:", 1)
-  end
+  require("darkmatter.fonts").apply()
   for source, menus in pairs(M.menus) do
     for kind, menu in pairs(menus) do
       for _, entry in ipairs(source == "git_status" and change_entries or entries) do

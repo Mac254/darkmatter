@@ -1,0 +1,122 @@
+{
+  "gsap.to": {
+    "prefix": "gto",
+    "description": "GSAP: animate to these values",
+    "body": [
+      "gsap.to(${1:\".box\"}, { ${2:x: 200}, duration: ${3:1}, ease: \"${4:power2.out}\" })$0"
+    ]
+  },
+  "gsap.from": {
+    "prefix": "gfrom",
+    "description": "GSAP: animate from these values",
+    "body": [
+      "gsap.from(${1:\".box\"}, { ${2:opacity: 0, y: 40}, duration: ${3:0.8}, ease: \"${4:power3.out}\" })$0"
+    ]
+  },
+  "gsap.fromTo": {
+    "prefix": "gfromto",
+    "description": "GSAP: animate between two sets of values",
+    "body": [
+      "gsap.fromTo(",
+      "  ${1:\".box\"},",
+      "  { ${2:opacity: 0} },",
+      "  { ${3:opacity: 1}, duration: ${4:1}, ease: \"${5:power2.out}\" },",
+      ")$0"
+    ]
+  },
+  "gsap.set": {
+    "prefix": "gset",
+    "description": "GSAP: set values at once",
+    "body": [
+      "gsap.set(${1:\".box\"}, { ${2:opacity: 0} })$0"
+    ]
+  },
+  "gsap.timeline": {
+    "prefix": "gtl",
+    "description": "GSAP: timeline with shared defaults",
+    "body": [
+      "const ${1:timeline} = gsap.timeline({ defaults: { duration: ${2:0.6}, ease: \"${3:power2.out}\" } })",
+      "",
+      "${1:timeline}",
+      "  .from(${4:\".title\"}, { y: 40, opacity: 0 })",
+      "  .from(${5:\".text\"}, { y: 20, opacity: 0 }, \"<0.15\")$0"
+    ]
+  },
+  "ScrollTrigger": {
+    "prefix": "gscroll",
+    "description": "GSAP: animate while scrolling",
+    "body": [
+      "import { gsap } from \"gsap\"",
+      "import { ScrollTrigger } from \"gsap/ScrollTrigger\"",
+      "",
+      "gsap.registerPlugin(ScrollTrigger)",
+      "",
+      "gsap.to(${1:\".panel\"}, {",
+      "  ${2:x: 300},",
+      "  ease: \"none\",",
+      "  scrollTrigger: {",
+      "    trigger: ${3:\".section\"},",
+      "    start: \"${4:top 80%}\",",
+      "    end: \"${5:bottom 20%}\",",
+      "    scrub: ${6:true},",
+      "  },",
+      "})$0"
+    ]
+  },
+  "gsap.context": {
+    "prefix": "gctx",
+    "description": "GSAP: group animations so they can be undone together",
+    "body": [
+      "const ${1:context} = gsap.context(() => {",
+      "  $0",
+      "}, ${2:scope})",
+      "",
+      "return () => ${1:context}.revert()"
+    ]
+  },
+  "gsap.matchMedia": {
+    "prefix": "gmm",
+    "description": "GSAP: respect reduced motion and screen sizes",
+    "body": [
+      "const media = gsap.matchMedia()",
+      "",
+      "media.add(",
+      "  { reduce: \"(prefers-reduced-motion: reduce)\", full: \"(prefers-reduced-motion: no-preference)\" },",
+      "  (context) => {",
+      "    const { reduce } = context.conditions ?? {}",
+      "    gsap.to(${1:\".box\"}, { ${2:x: reduce ? 0 : 200}, duration: reduce ? 0 : ${3:1} })",
+      "  },",
+      ")$0"
+    ]
+  },
+  "SplitText": {
+    "prefix": "gsplit",
+    "description": "GSAP: reveal text letter by letter",
+    "body": [
+      "import { gsap } from \"gsap\"",
+      "import { SplitText } from \"gsap/SplitText\"",
+      "",
+      "gsap.registerPlugin(SplitText)",
+      "",
+      "const split = SplitText.create(${1:\".headline\"}, { type: \"${2:words,chars}\", mask: \"${3:words}\" })",
+      "",
+      "gsap.from(split.${4:chars}, { yPercent: 100, opacity: 0, stagger: ${5:0.03}, ease: \"power3.out\" })$0"
+    ]
+  },
+  "Lenis with ScrollTrigger": {
+    "prefix": "glenis",
+    "description": "Lenis smooth scrolling kept in step with ScrollTrigger",
+    "body": [
+      "import Lenis from \"lenis\"",
+      "import { gsap } from \"gsap\"",
+      "import { ScrollTrigger } from \"gsap/ScrollTrigger\"",
+      "",
+      "gsap.registerPlugin(ScrollTrigger)",
+      "",
+      "const lenis = new Lenis()",
+      "lenis.on(\"scroll\", ScrollTrigger.update)",
+      "gsap.ticker.add((time) => lenis.raf(time * 1000))",
+      "gsap.ticker.lagSmoothing(0)$0"
+    ]
+  }
+}

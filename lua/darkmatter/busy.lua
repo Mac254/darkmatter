@@ -47,7 +47,7 @@ local function now()
 end
 
 local function moves()
-  return require("darkmatter.motion").level().id ~= "off"
+  return require("darkmatter.motion").level().spinners
 end
 
 function M.icon()

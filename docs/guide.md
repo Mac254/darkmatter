@@ -189,7 +189,11 @@ Changed words are marked inside each line. `Space` `g` `Shift+V` closes the comp
 
 ## Read Markdown
 
-Markdown files open formatted, with headings, tables, checkboxes and code blocks. Start typing to edit the plain text. `Space` `u` `m` switches formatting off and on, and `Space` `c` `p` opens the file as a web page.
+Markdown files open formatted, with headings, tables, checkboxes and code blocks. Start typing to edit the plain text. `Space` `u` `m` switches formatting off and on.
+
+`Space` `c` `p` shows the formatted page, with Mermaid diagrams, maths written as `$x^2$` or `$$ … $$`, and coloured code. In the Darkmatter window it opens beside the file, follows your cursor and updates as you type. Press `Space` `c` `p` again to close it. Elsewhere it opens in your web browser.
+
+In Kitty, Ghostty and WezTerm, diagrams and maths can also draw inside the file. Diagrams need `mmdc` (`npm install -g @mermaid-js/mermaid-cli`) and maths needs `pdflatex` or `tectonic`.
 
 Style warnings for Markdown are off. To turn them on, add this in `Space` `i` `s`, **Plugins**:
 
@@ -198,6 +202,22 @@ return {
   { "mfussenegger/nvim-lint", opts = { linters_by_ft = { markdown = { "markdownlint-cli2" } } } },
 }
 ```
+
+## Tailwind CSS
+
+Open a project that uses Tailwind, and Darkmatter offers the Tailwind extension once. It finds Tailwind 3 by its `tailwind.config` file and Tailwind 4 by the `tailwindcss` or `@tailwindcss/vite` package.
+
+With it, class names complete and show what they do on hover, and colour classes show a small swatch. This also works inside `cn()`, `clsx()`, `cva()`, `tv()` and `twMerge()`, in `` tw`…` ``, and in `ui` props. Classes that undo each other, such as `p-2 p-4`, are underlined.
+
+## Shaders and 3D
+
+The **Creative coding** extension, in `Space` `i` `x`, adds:
+
+- GLSL and WGSL files with colours, completion and errors
+- Shader colours inside JavaScript, after `/* glsl */` or in `` glsl`…` `` and `` wgsl`…` ``
+- Snippets: type `gto`, `gtl`, `gscroll`, `gsplit`, `gmm` or `glenis` for GSAP; `three-scene`, `three-orbit`, `three-gltf` or `three-shader` for three.js; `r3f-scene` for React Three Fiber and `tres-scene` for TresJS
+
+three.js has no types of its own. When a file imports it, Darkmatter offers to add `@types/three` with the project's package manager, so suggestions work.
 
 ## Terminals
 
@@ -246,6 +266,8 @@ The small words inside code, such as `name:` or `: void`, are hints about the co
 
 `Space` `i` `t` changes the theme and `Space` `i` `b` the background image. Background images need the Darkmatter window or Kitty.
 
+`Space` `i` `f` changes the font. See [Fonts](themes.md#fonts).
+
 ### When something takes time
 
 - **Things you start**, such as a push, an update or a search for suspicious text, show a message with a spinner. After 5 seconds it also counts the time. The same message then shows the result.
@@ -257,4 +279,19 @@ With **View › Motion** set to **Off**, a still `…` replaces the spinner.
 
 ### Motion
 
-Lines light up where you land, buttons react when you press them, and a tab shows `✓` when its file is saved. **View › Motion** offers **Full**, **Subtle** and **Off**, for the editor and the Code Map. The map also follows your computer's own setting for less movement.
+Lines light up where you land, buttons react when you press them, and a tab shows `✓` when its file is saved.
+
+**View › Motion** lists each kind of movement with its current value. Pick a row to change it:
+
+| Setting | Values |
+| --- | --- |
+| Preset | Full, Subtle, Off |
+| Cursor glide, Cursor trail | Window only |
+| Smooth scrolling | Off to slow |
+| Indent guide animation, Loading spinners | Off, On |
+| Highlight flashes | Off, short, long |
+| Code Map movement | Off, Subtle, Full |
+
+Changing one setting makes the preset **Custom**. Setting them all back to a preset's values returns to that preset.
+
+**Follow the system's Reduce motion** is on at first. While your computer asks for less motion, everything stays still, whatever the preset says.

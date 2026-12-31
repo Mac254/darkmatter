@@ -14,6 +14,9 @@ function M.preview()
   if vim.bo.filetype ~= "markdown" then
     return vim.notify("Open a Markdown file first.")
   end
+  if require("darkmatter.preview").toggle() then
+    return
+  end
   if vim.fn.exists(":MarkdownPreviewToggle") ~= 2 then
     return vim.notify("Install the Markdown extension first: :Darkmatter extensions", vim.log.levels.WARN)
   end
@@ -29,6 +32,7 @@ function M.setup()
         return
       end
       vim.b[event.buf].snacks_indent = false
+      vim.keymap.set("n", "<leader>cp", M.preview, { buffer = event.buf, desc = "Markdown Preview" })
       for _, window in ipairs(vim.fn.win_findbuf(event.buf)) do
         local options = vim.wo[window][0]
         options.wrap = true

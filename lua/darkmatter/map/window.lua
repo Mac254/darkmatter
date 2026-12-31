@@ -26,7 +26,7 @@ local function theme()
   local dark = readable.contrast(page, 0xffffff) > readable.contrast(page, 0x000000)
   local ink = readable.lift(normal.fg or (dark and 0xefefef or 0x191919), page, 7)
   return {
-    motion = require("darkmatter.motion").level().id,
+    motion = require("darkmatter.motion").level().map,
     dark = dark,
     page = hex(page),
     ink = hex(ink),

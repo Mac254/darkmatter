@@ -1,0 +1,70 @@
+{
+  "name": "darkmatter-creative",
+  "contributes": {
+    "snippets": [
+      {
+        "language": [
+          "javascript",
+          "typescript",
+          "javascriptreact",
+          "typescriptreact",
+          "vue",
+          "svelte",
+          "astro"
+        ],
+        "path": "./gsap.json"
+      },
+      {
+        "language": [
+          "javascriptreact",
+          "typescriptreact"
+        ],
+        "path": "./gsap-react.json"
+      },
+      {
+        "language": [
+          "vue",
+          "typescript"
+        ],
+        "path": "./gsap-vue.json"
+      },
+      {
+        "language": [
+          "javascript",
+          "typescript",
+          "javascriptreact",
+          "typescriptreact",
+          "vue",
+          "svelte",
+          "astro"
+        ],
+        "path": "./three.json"
+      },
+      {
+        "language": [
+          "javascriptreact",
+          "typescriptreact"
+        ],
+        "path": "./react-three.json"
+      },
+      {
+        "language": [
+          "vue"
+        ],
+        "path": "./tres.json"
+      },
+      {
+        "language": [
+          "glsl"
+        ],
+        "path": "./glsl.json"
+      },
+      {
+        "language": [
+          "wgsl"
+        ],
+        "path": "./wgsl.json"
+      }
+    ]
+  }
+}

@@ -129,15 +129,18 @@ map("n", "<leader>ir", darkmatter.reload, { desc = "Reload Darkmatter" })
 map("n", "<leader>ih", darkmatter.health, { desc = "Health check" })
 map("n", "<leader>uC", darkmatter.themes, { desc = "Themes" })
 
-if vim.g.neovide then
-  local function zoom(factor)
-    return function()
-      vim.g.neovide_scale_factor = factor and (vim.g.neovide_scale_factor or 1) * factor or 1
-    end
-  end
-  map("n", "<C-=>", zoom(1.1), { desc = "Zoom in" })
-  map("n", "<C-->", zoom(1 / 1.1), { desc = "Zoom out" })
-  map("n", "<C-0>", zoom(), { desc = "Reset zoom" })
+local fonts = require("darkmatter.fonts")
+map("n", "<leader>if", darkmatter.fonts, { desc = "Fonts" })
+if fonts.is_window() then
+  map({ "n", "i" }, "<C-=>", function()
+    fonts.resize(1)
+  end, { desc = "Bigger font" })
+  map({ "n", "i" }, "<C-->", function()
+    fonts.resize(-1)
+  end, { desc = "Smaller font" })
+  map({ "n", "i" }, "<C-0>", function()
+    fonts.resize()
+  end, { desc = "Default font size" })
 end
 
 local direct = require("darkmatter.direct")

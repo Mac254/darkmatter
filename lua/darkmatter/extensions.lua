@@ -35,6 +35,7 @@ end
 
 local icons = {
   tailwind = { "\u{f13ff}", "MiniIconsCyan" },
+  creative = { "\u{f01a7}", "MiniIconsPurple" },
   prettier = { "\u{f0284}", "MiniIconsAzure" },
   eslint = { "\u{f0c7a}", "MiniIconsPurple" },
   tests = { "\u{f0668}", "MiniIconsGreen" },
@@ -119,8 +120,7 @@ function M.apply()
   end)
 end
 
-function M.suggest(filetype)
-  local item = catalog.for_filetype(filetype)
+function M.offer(item)
   if not item or M.installed()[item.module] then
     return
   end
@@ -143,12 +143,34 @@ function M.suggest(filetype)
   return item
 end
 
+function M.suggest(filetype)
+  return M.offer(catalog.for_filetype(filetype))
+end
+
+M.project_checks = {
+  tailwind = function(buffer)
+    local tailwind = require("darkmatter.tailwind")
+    return vim.tbl_contains(tailwind.filetypes, vim.bo[buffer].filetype)
+      and tailwind.uses(vim.api.nvim_buf_get_name(buffer))
+  end,
+}
+
+function M.suggest_for_project(buffer)
+  for id, applies in pairs(M.project_checks) do
+    if applies(buffer) then
+      return M.offer(catalog.find(id))
+    end
+  end
+end
+
 function M.setup()
   vim.api.nvim_create_autocmd("FileType", {
     group = vim.api.nvim_create_augroup("darkmatter_suggestions", { clear = true }),
     callback = function(event)
       if vim.bo[event.buf].buftype == "" and #vim.api.nvim_list_uis() > 0 then
-        M.suggest(event.match)
+        if not M.suggest(event.match) then
+          M.suggest_for_project(event.buf)
+        end
       end
     end,
   })

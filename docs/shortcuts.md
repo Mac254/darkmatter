@@ -23,6 +23,8 @@ Some terminals do not send `Ctrl+Shift` combinations. Use the `Space` version th
 | Reload Darkmatter | `Ctrl+Shift+R` | `Space` `i` `r` |
 | Type like VS Code, on or off | `Space` `i` `v` | **View** menu |
 | Move line | `Alt+Up`, `Alt+Down` | `Alt+K`, `Alt+J` |
+| Change font | `Space` `i` `f` | **View** menu |
+| Font size | `Ctrl+=`, `Ctrl+-`, `Ctrl+0` | Window only |
 
 ## Panels
 
