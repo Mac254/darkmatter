@@ -56,6 +56,10 @@ function M.folder()
   require("darkmatter.projects").browse()
 end
 
+function M.fonts()
+  require("darkmatter.fonts").pick()
+end
+
 function M.background()
   require("darkmatter.background").pick()
 end
@@ -70,6 +74,7 @@ M.commands = {
   last = M.last,
   extensions = M.extensions,
   themes = M.themes,
+  fonts = M.fonts,
   background = M.background,
   settings = M.settings,
   layout = M.layout,
