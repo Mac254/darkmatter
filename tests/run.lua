@@ -1511,6 +1511,48 @@ test("the Markdown preview sends the page, the cursor line and readable colours"
   vim.api.nvim_buf_delete(buffer, { force = true })
 end)
 
+test("the app preview finds the dev server address in its output", function()
+  local app = require("darkmatter.app_preview")
+  equal(
+    app.url_from("  \27[32m➜\27[39m  Local:   \27[36mhttp://localhost:\27[1m5173\27[22m/\27[39m"),
+    "http://localhost:5173/"
+  )
+  equal(app.url_from("- Local:        http://localhost:3000"), "http://localhost:3000/")
+  equal(app.url_from("Serving HTTP on 0.0.0.0 port 8000 (http://0.0.0.0:8000/) ..."), "http://localhost:8000/")
+  equal(app.url_from("Listening on http://127.0.0.1:4321/app."), "http://127.0.0.1:4321/app")
+  equal(app.url_from("Network: http://192.168.1.4:5173/"), nil)
+  equal(app.url_from("Docs at https://vitejs.dev/guide"), nil)
+  equal(app.url_from("http://localhost/"), nil)
+end)
+
+test("the app preview runs the project's own dev script", function()
+  local app = require("darkmatter.app_preview")
+  local bun =
+    project({ ["bun.lock"] = "", ["package.json"] = vim.json.encode({ scripts = { start = "x", dev = "vite" } }) })
+  local plain = project({ ["package.json"] = vim.json.encode({ scripts = { serve = "http-server" } }) })
+  local none = project({ ["package.json"] = vim.json.encode({ scripts = { build = "vite build" } }) })
+  equal({ app.dev_command(bun) }, { { "bun", "run", "dev" }, "dev" })
+  equal({ app.dev_command(plain) }, { { "npm", "run", "serve" }, "serve" })
+  equal(app.dev_command(none), nil)
+  equal(app.open(), nil)
+end)
+
+test("clicking in the app only opens files inside the project", function()
+  local app = require("darkmatter.app_preview")
+  local root = project({ ["src/App.vue"] = "<template />", ["package.json"] = "{}" })
+  local outside = project({ ["secret.txt"] = "no" })
+  vim.uv.fs_symlink(outside, root .. "/link")
+  equal(app.resolve(root, "src/App.vue"), root .. "/src/App.vue")
+  equal(app.resolve(root, "/src/App.vue?t=1712"), root .. "/src/App.vue")
+  equal(app.resolve(root, "/@fs" .. root .. "/src/App.vue"), root .. "/src/App.vue")
+  equal(app.resolve(root, root .. "/src/App.vue"), root .. "/src/App.vue")
+  equal(app.resolve(root, "../" .. vim.fs.basename(outside) .. "/secret.txt"), nil)
+  equal(app.resolve(root, outside .. "/secret.txt"), nil)
+  equal(app.resolve(root, "link/secret.txt"), nil)
+  equal(app.resolve(root, "src"), nil)
+  equal(app.resolve(root, ""), nil)
+end)
+
 io.stdout:write(("\n%d passed, %d failed\n"):format(results.passed, #results.failed))
 for _, failure in ipairs(results.failed) do
   io.stdout:write("FAIL " .. failure .. "\n")
