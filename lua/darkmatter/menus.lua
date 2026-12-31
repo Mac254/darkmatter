@@ -190,6 +190,17 @@ M.items = {
         about = "Shows the formatted page, with diagrams and maths.",
       },
       {
+        "App Preview",
+        darkmatter("app"),
+        "Space c w",
+        about = "Runs your app and shows it beside the code.",
+      },
+      {
+        "App Preview at an Address",
+        darkmatter("app_address"),
+        about = "Shows an app you already started.",
+      },
+      {
         "Fold Long Lines",
         function()
           require("darkmatter.scroll").toggle_fold()

@@ -57,6 +57,7 @@ The terminal and Claude panels have three buttons at the top right:
 | Code map, map of this file | `Alt+M`, `Alt+Shift+M` | **View** menu |
 | Find usages | `Shift+F12` | `gr` |
 | Usages panel | `Space` `c` `u` | |
+| App preview, window only | `Space` `c` `w` | **View** menu |
 | Go back, go forward | `Alt+Left`, `Alt+Right` | `Ctrl+O`, `Ctrl+I` |
 | Rename | `F2` | `Space` `c` `r` |
 | Quick fix | `Ctrl+.` | `Space` `c` `a` |

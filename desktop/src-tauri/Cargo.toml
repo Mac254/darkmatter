@@ -15,11 +15,12 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 nvim-host = { path = "../crates/nvim-host" }
-tauri = { version = "2", features = [] }
+tauri = { version = "2", features = ["unstable"] }
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
 tauri-plugin-opener = "2"
+url = "2"
 
 [lints]
 workspace = true

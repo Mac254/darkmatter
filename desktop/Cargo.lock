@@ -549,6 +549,7 @@ dependencies = [
  "tauri-build",
  "tauri-plugin-opener",
  "thiserror 2.0.28",
+ "url",
 ]
 
 [[package]]

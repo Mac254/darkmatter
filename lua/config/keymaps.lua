@@ -131,6 +131,7 @@ map("n", "<leader>uC", darkmatter.themes, { desc = "Themes" })
 
 local fonts = require("darkmatter.fonts")
 map("n", "<leader>if", darkmatter.fonts, { desc = "Fonts" })
+map("n", "<leader>cw", darkmatter.app, { desc = "App Preview" })
 if fonts.is_window() then
   map({ "n", "i" }, "<C-=>", function()
     fonts.resize(1)

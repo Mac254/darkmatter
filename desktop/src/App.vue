@@ -7,10 +7,11 @@ import { cssFont } from './grid/font'
 import { mouseModifier, toNvimKey } from './grid/keys'
 import { hex, resolve } from './grid/renderer'
 import { createSession, type FrameTiming, type Session } from './grid/session'
-import { readPreviewMessage, type Notice, type PreviewMessage } from './preview/messages'
+import { readAppMessage, readPreviewMessage, type AppMessage, type Notice, type PreviewMessage } from './preview/messages'
 import { enableTrace, trace } from './trace'
 
 const MarkdownPreview = defineAsyncComponent(() => import('./preview/MarkdownPreview.vue'))
+const AppPreview = defineAsyncComponent(() => import('./preview/AppPreview.vue'))
 
 const container = ref<HTMLDivElement>()
 const canvas = ref<HTMLCanvasElement>()
@@ -20,6 +21,7 @@ const showStats = ref(false)
 const cursor = reactive({ left: 0, top: 0, width: 0, height: 0, text: '', fg: '', bg: '', visible: false })
 const recent = reactive<number[]>([])
 const preview = shallowRef<Extract<PreviewMessage, { kind: 'markdown' }>>()
+const app = shallowRef<Extract<AppMessage, { kind: 'open' }>>()
 let keyAt = 0
 
 const median = (values: readonly number[]) => {
@@ -60,12 +62,25 @@ const placeCursor = () => {
   cursor.text = shape === 'block' ? (model.rows[row]?.text[col] ?? '') : ''
 }
 
+const onApp = (payload: unknown) => {
+  const message = readAppMessage(payload)
+  if (!message) return trace(`ignored app message ${JSON.stringify(payload).slice(0, 200)}`)
+  if (message.kind === 'close') {
+    app.value = undefined
+    return
+  }
+  preview.value = undefined
+  app.value = message
+}
+
 const onNotice = (notice: Notice) => {
+  if (notice.name === 'app') return onApp(notice.payload)
   if (notice.name !== 'preview') return
   const message = readPreviewMessage(notice.payload)
   if (!message) return trace(`ignored preview message ${JSON.stringify(notice.payload).slice(0, 200)}`)
   switch (message.kind) {
     case 'markdown':
+      app.value = undefined
       preview.value = message
       return
     case 'scroll':
@@ -194,6 +209,7 @@ onMounted(async () => {
     :line="preview.line"
     :theme="preview.theme"
   />
+  <AppPreview v-else-if="app" class="side" :url="app.url" :root="app.root" @failed="(message) => (error = message)" />
   </div>
 </template>
 
