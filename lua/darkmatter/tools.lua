@@ -1,5 +1,7 @@
 local M = {}
 
+M.slow_to_start = { "ruby", "eruby", "kotlin", "cs", "fsharp" }
+
 function M.packages()
   local wanted = { ["tree-sitter-cli"] = true }
   local servers = require("mason-lspconfig.mappings").get_mason_map().lspconfig_to_package
@@ -17,7 +19,7 @@ function M.packages()
   return names
 end
 
-function M.install(timeout)
+function M.install(timeout, tell)
   require("lazy").load({ plugins = { "mason.nvim", "mason-lspconfig.nvim", "nvim-treesitter" } })
   local registry = require("mason-registry")
   local refreshed = false
@@ -38,10 +40,16 @@ function M.install(timeout)
       pending[#pending + 1] = package
     end
   end
+  local told
   vim.wait(timeout, function()
-    return vim.iter(pending):all(function(package)
-      return not package:is_installing()
+    local ready = vim.iter(pending):fold(0, function(count, package)
+      return count + (package:is_installing() and 0 or 1)
     end)
+    if tell and ready ~= told and #pending > 0 then
+      told = ready
+      tell(ready, #pending)
+    end
+    return ready == #pending
   end, 200)
 
   local parsers = LazyVim.opts("nvim-treesitter").ensure_installed or {}

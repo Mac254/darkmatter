@@ -19,12 +19,6 @@ end
 
 M.run = run
 
-local function failed(title, output)
-  vim.notify(title .. "\n" .. output, vim.log.levels.ERROR)
-end
-
-M.failed = failed
-
 function M.refresh()
   vim.cmd("silent! checktime")
   if package.loaded["neo-tree.events"] then
@@ -34,12 +28,13 @@ function M.refresh()
   require("darkmatter.commit").update()
 end
 
-local function act(arguments, success, problem)
+local function act(doing, arguments, success, problem)
+  local job = require("darkmatter.busy").start(doing)
   run(arguments, function(ok, output)
     if ok then
-      vim.notify(success)
+      job.done(success)
     else
-      failed(problem, output)
+      job.done(problem .. "\n" .. output, vim.log.levels.ERROR)
     end
     M.refresh()
   end)
@@ -64,26 +59,35 @@ function M.push()
 end
 
 function M.pull()
-  vim.notify("Pulling…")
-  act({ "pull", "--ff-only" }, "Up to date.", "The pull did not work.")
+  act("Pulling", { "pull", "--ff-only" }, "Up to date.", "The pull did not work.")
 end
 
 function M.new_branch()
   vim.ui.input({ prompt = "New branch name" }, function(name)
     if name and vim.trim(name) ~= "" then
       name = vim.trim(name):gsub("%s+", "-")
-      act({ "switch", "--create", name }, "Now on " .. name .. ".", "The branch was not created.")
+      act(
+        "Creating the branch",
+        { "switch", "--create", name },
+        "Now on " .. name .. ".",
+        "The branch was not created."
+      )
     end
   end)
 end
 
 function M.shelve()
   vim.cmd("silent! wall")
-  act({ "stash", "push", "--include-untracked" }, "Changes put aside.", "The changes were not put aside.")
+  act(
+    "Putting changes aside",
+    { "stash", "push", "--include-untracked" },
+    "Changes put aside.",
+    "The changes were not put aside."
+  )
 end
 
 function M.unshelve()
-  act({ "stash", "pop" }, "Changes brought back.", "The changes were not brought back.")
+  act("Bringing changes back", { "stash", "pop" }, "Changes brought back.", "The changes were not brought back.")
 end
 
 function M.open_diff(arguments)

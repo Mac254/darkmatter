@@ -181,14 +181,14 @@ function M.offer_rust_tools()
     if choice ~= "Add them" then
       return
     end
-    vim.notify("Adding Clippy and rustfmt…")
+    local job = require("darkmatter.busy").start("Adding Clippy and rustfmt")
     vim.system({ "rustup", "component", "add", "clippy", "rustfmt" }, { text = true }, function(result)
       vim.schedule(function()
         if result.code ~= 0 then
-          return vim.notify("They could not be added:\n" .. vim.trim(result.stderr or ""), vim.log.levels.ERROR)
+          return job.done("They could not be added:\n" .. vim.trim(result.stderr or ""), vim.log.levels.ERROR)
         end
         clippy = nil
-        vim.notify("Clippy and rustfmt are ready. Reload Darkmatter to use them.")
+        job.done("Clippy and rustfmt are ready. Reload Darkmatter to use them.")
       end)
     end)
   end)

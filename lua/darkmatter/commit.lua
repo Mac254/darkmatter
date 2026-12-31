@@ -176,12 +176,16 @@ function M.push()
       return vim.notify("Nothing to push. Every commit is already on the server.")
     end
     local arguments = status.upstream and { "push" } or { "push", "--set-upstream", "origin", "HEAD" }
-    vim.notify("Pushing " .. count_of(status.ahead, "commit") .. "…")
-    git().act(arguments, "Pushed " .. count_of(status.ahead, "commit") .. ".", "The push did not work.")
+    local commits = count_of(status.ahead, "commit")
+    git().act("Pushing " .. commits, arguments, "Pushed " .. commits .. ".", "The push did not work.")
   end)
 end
 
 local function save(choice, status, message)
+  local job = require("darkmatter.busy").start("Committing " .. count_of(choice.count, "file"))
+  local function stop(problem, output)
+    job.done(problem .. "\n" .. output, vim.log.levels.ERROR)
+  end
   local paths = {}
   for _, file in ipairs(choice.files or {}) do
     paths[#paths + 1] = file.path
@@ -196,11 +200,11 @@ local function save(choice, status, message)
     git().run(arguments, function(ok, output)
       if not ok then
         draft = message
-        git().failed("The commit did not work. Your message is kept.", output)
+        stop("The commit did not work. Your message is kept.", output)
         return finish()
       end
       draft = nil
-      vim.notify(("Committed %s: %s"):format(count_of(choice.count, "file"), message))
+      job.done(("Committed %s: %s"):format(count_of(choice.count, "file"), message))
       if choice.files and #choice.files == 1 then
         require("darkmatter.changes").close()
       end
@@ -229,7 +233,8 @@ local function save(choice, status, message)
     if ok then
       commit()
     else
-      git().failed("The files could not be prepared.", output)
+      draft = message
+      stop("The files could not be prepared. Your message is kept.", output)
       finish()
     end
   end, status.root)
@@ -309,11 +314,17 @@ function M.start(path)
 end
 
 function M.stage(path)
-  git().act({ "--literal-pathspecs", "add", "--all", "--", path }, "Added to the next commit.", "It was not added.")
+  git().act(
+    "Adding to the next commit",
+    { "--literal-pathspecs", "add", "--all", "--", path },
+    "Added to the next commit.",
+    "It was not added."
+  )
 end
 
 function M.unstage(path)
   git().act(
+    "Leaving out of the next commit",
     { "--literal-pathspecs", "reset", "--quiet", "--", path },
     "Left out of the next commit.",
     "It was not left out."

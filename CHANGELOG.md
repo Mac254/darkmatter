@@ -4,6 +4,18 @@ Versions are numbered `major.minor.patch`. A new **patch** fixes problems, a new
 
 ## Unreleased
 
+### Added
+
+- **Loading states**: a spinner and the time taken for pushing, pulling, committing, updates and scans, which turns into the result
+- The status bar says when the language tools are starting, working and ready
+- The Claude panel and the Code Map show that they are starting instead of staying blank
+- Installing extensions shows how many tools are ready
+
+### Fixed
+
+- The Code Map says so when its window does not open
+- A commit message is kept when the files cannot be prepared
+
 ## 0.2.0 - 2026-12-29
 
 ### Added

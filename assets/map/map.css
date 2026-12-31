@@ -338,6 +338,44 @@ button {
   top: 16px;
   translate: -50% 0;
 }
+#loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  color: var(--quiet);
+  pointer-events: none;
+  animation: arrive 1ms 200ms both;
+}
+#loading p {
+  margin: 0;
+}
+.spinner {
+  width: 30px;
+  height: 30px;
+  border: 3px solid var(--line);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+}
+:root[data-motion="full"] .spinner,
+:root[data-motion="subtle"] .spinner {
+  animation: turn 900ms linear infinite;
+}
+:root[data-motion="off"] .spinner {
+  display: none;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes turn {
+  to {
+    rotate: 360deg;
+  }
+}
 #panel {
   width: 330px;
   overflow-y: auto;

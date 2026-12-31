@@ -1,18 +1,28 @@
 local M = {}
 
+local function warn_if_early()
+  if require("darkmatter.busy").is_learning(vim.api.nvim_get_current_buf()) then
+    vim.notify("The language tools are still reading the project, so some results may be missing.")
+  end
+end
+
 function M.definition()
+  warn_if_early()
   Snacks.picker.lsp_definitions()
 end
 
 function M.peek()
+  warn_if_early()
   Snacks.picker.lsp_definitions({ title = "Peek Definition", auto_confirm = false, layout = { preset = "ivy" } })
 end
 
 function M.usages()
+  warn_if_early()
   Snacks.picker.lsp_references({ title = "Usages", include_declaration = false })
 end
 
 function M.usages_panel()
+  warn_if_early()
   vim.cmd("Trouble lsp_references toggle focus=true win.position=bottom")
 end
 

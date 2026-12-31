@@ -737,6 +737,98 @@ test("motion can be turned down", function()
   equal(vim.g.snacks_animate, true)
 end)
 
+test("loading states follow the work and always end", function()
+  local busy = require("darkmatter.busy")
+  equal(busy.elapsed(4900), "")
+  equal(busy.elapsed(12000), "  12 s")
+  equal(busy.elapsed(70000), "  1 min 10 s")
+  equal(busy.describe({}, {}), nil)
+  equal(busy.describe({ "Vue" }, {}), "Starting Vue")
+  equal(busy.describe({ "Vue", "Go" }, {}), "Starting 2 language tools")
+  equal(busy.describe({}, { { name = "Rust", percentage = 40 } }), "Rust is working 40%")
+  equal(busy.describe({}, { { name = "Rust", percentage = -1 } }), "Rust is working")
+
+  local notify, said = vim.notify, {}
+  vim.notify = function(message)
+    said[#said + 1] = message
+  end
+  local job = busy.start("Pushing")
+  job.done("Pushed.")
+  job.done("Pushed twice.")
+  busy.start("Listing").done()
+  require("darkmatter.changes").open(vim.fn.tempname())
+  vim.notify = notify
+  equal(said, { "Pushed.", "This file is not in a Git repository." })
+
+  state.set("motion", "off")
+  equal(busy.icon(), "…")
+  state.set("motion", nil)
+  assert(busy.icon() ~= "…")
+end)
+
+test("results are called incomplete only while a language tool starts", function()
+  local busy = require("darkmatter.busy")
+  local answer
+  local buffer = vim.api.nvim_create_buf(false, true)
+  local id = vim.lsp.start({
+    name = "pretend",
+    root_dir = vim.fn.getcwd(),
+    cmd = function()
+      return {
+        request = function(method, _, reply)
+          if method == "initialize" then
+            answer = reply
+          end
+          return true, 1
+        end,
+        notify = function()
+          return true
+        end,
+        is_closing = function()
+          return false
+        end,
+        terminate = function() end,
+      }
+    end,
+  }, { bufnr = buffer })
+  assert(id and answer, "the pretend server did not start")
+  equal(busy.is_learning(buffer), true)
+  answer(nil, { capabilities = {} })
+  vim.wait(500, function()
+    return not busy.is_learning(buffer)
+  end)
+  equal(busy.is_learning(buffer), false)
+  busy.on_progress(id, "a", { kind = "begin", percentage = 5 })
+  equal(busy.is_learning(buffer), true)
+  busy.on_progress(id, "a", { kind = "end" })
+  equal(busy.is_learning(buffer), false)
+  busy.on_progress(id, "b", { kind = "begin" })
+  equal(busy.is_learning(buffer), false)
+  busy.on_progress(id, "b", { kind = "end" })
+  vim.lsp.get_client_by_id(id):stop(true)
+  vim.api.nvim_buf_delete(buffer, { force = true })
+end)
+
+test("installing says how far it is", function()
+  local step = require("darkmatter.maintenance").step
+  equal(
+    step("Installing tools, 1 of 4 ready\nother\nInstalling tools, 3 of 4 ready\n"),
+    "Installing tools, 3 of 4 ready"
+  )
+  equal(step("nothing to say"), nil)
+end)
+
+test("a new claude panel is blank until claude draws", function()
+  local is_blank = require("darkmatter.panel_buttons").is_blank
+  local buffer = vim.api.nvim_create_buf(false, true)
+  vim.api.nvim_buf_set_lines(buffer, 0, -1, false, { "", "   " })
+  equal(is_blank(buffer), true)
+  vim.api.nvim_buf_set_lines(buffer, 0, -1, false, { "", "Welcome" })
+  equal(is_blank(buffer), false)
+  vim.api.nvim_buf_delete(buffer, { force = true })
+  equal(is_blank(buffer), false)
+end)
+
 test("every extension has an icon", function()
   for _, item in ipairs(catalog.items) do
     local icon, color = extensions.icon(item)

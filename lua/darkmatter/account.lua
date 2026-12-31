@@ -50,6 +50,9 @@ function M.label(account, room)
 end
 
 function M.header(room)
+  if checking and not current and room >= 19 then
+    return "Checking account…"
+  end
   return (M.label(current, room):gsub("%%", "%%%%"))
 end
 

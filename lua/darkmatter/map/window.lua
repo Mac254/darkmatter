@@ -3,6 +3,8 @@ local graph_of = require("darkmatter.map.graph")
 local M = {}
 
 local current
+local opening
+local answer_within = 20000
 local browsers = {
   { "brave", { "brave-browser", "brave" } },
   { "chrome", { "google-chrome", "google-chrome-stable" } },
@@ -50,9 +52,21 @@ local function file_of(query)
   return index and current.graph.files[index] and index or nil
 end
 
+local function opened(message, level)
+  if opening then
+    opening.done(message, level)
+    opening = nil
+  end
+end
+
 local handlers = {}
 
+handlers["/theme"] = function()
+  return 200, theme()
+end
+
 handlers["/data"] = function()
+  opened()
   local graph = current.graph
   local links, tests, area_of, legend = {}, {}, {}, {}
   for from, targets in ipairs(graph.uses) do
@@ -208,7 +222,15 @@ function M.stop()
   end
 end
 
+local function expect_answer()
+  opened()
+  local job = require("darkmatter.busy").start("Opening the Code Map")
+  opening = job
+  return job
+end
+
 function M.open(root, relative)
+  local job = expect_answer()
   if current and current.root ~= root then
     M.stop()
     current = nil
@@ -228,7 +250,13 @@ function M.open(root, relative)
       update(graph)
     end
     current.start = relative and graph.position[relative] or nil
+    job.say("Opening the Code Map")
     show(current.server:new_ticket())
+    vim.defer_fn(function()
+      if opening == job then
+        opened("The Code Map did not open. Check your browser, then try again.", vim.log.levels.WARN)
+      end
+    end, answer_within)
   end
   local map = require("darkmatter.map")
   local known = map.remembered(root)
@@ -236,8 +264,12 @@ function M.open(root, relative)
     start(known)
     return map.load(root, update)
   end
-  vim.notify("Reading the project…")
-  map.load(root, start)
+  job.say("Reading the project")
+  map.load(root, start, function()
+    if opening == job then
+      opened()
+    end
+  end)
 end
 
 return M

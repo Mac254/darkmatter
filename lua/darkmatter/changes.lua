@@ -53,10 +53,13 @@ local function original_name(root, relative, done)
   end)
 end
 
-local function committed(path, done)
+local function committed(path, done, missing)
   local root = vim.fs.root(path, ".git")
   local relative = root and vim.fs.relpath(root, path)
   if not relative then
+    if missing then
+      missing()
+    end
     return vim.notify("This file is not in a Git repository.", vim.log.levels.WARN)
   end
   original_name(root, relative, function(name)
@@ -317,7 +320,9 @@ function M.open(path)
   end
   request = request + 1
   local mine = request
+  local job = require("darkmatter.busy").start("Reading the file's history")
   committed(path, function(old)
+    job.done()
     if mine ~= request then
       return
     end
@@ -325,7 +330,7 @@ function M.open(path)
       return vim.notify("This is not a text file, so its changes cannot be shown.")
     end
     show(path, old)
-  end)
+  end, job.done)
 end
 
 local function popup(lines, title)

@@ -135,6 +135,9 @@ return {
           return require("darkmatter.commit").sync_text()
         end,
       }
+      table.insert(opts.sections.lualine_x, 1, function()
+        return require("darkmatter.busy").status()
+      end)
     end,
   },
   {
@@ -157,7 +160,7 @@ return {
   },
   {
     "folke/noice.nvim",
-    opts = { presets = { lsp_doc_border = true } },
+    opts = { presets = { lsp_doc_border = true }, lsp = { progress = { enabled = false } } },
   },
   {
     "folke/which-key.nvim",

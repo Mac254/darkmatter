@@ -202,8 +202,10 @@ function M.browse()
   local fd = vim.fn.executable("fd") == 1 and "fd" or vim.fn.executable("fdfind") == 1 and "fdfind"
   local command = fd and { fd, "--type", "d", "--max-depth", "4", "--exclude", "node_modules", ".", home }
     or { "find", home, "-maxdepth", "4", "-type", "d", "-not", "-path", "*/.*", "-not", "-path", "*/node_modules*" }
+  local job = require("darkmatter.busy").start("Listing your folders")
   vim.system(command, { text = true }, function(result)
     vim.schedule(function()
+      job.done()
       local items = {}
       for line in vim.gsplit(result.stdout or "", "\n", { trimempty = true }) do
         local path = line:gsub("(.)/$", "%1")

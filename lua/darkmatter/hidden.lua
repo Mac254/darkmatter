@@ -276,10 +276,12 @@ function M.scan(root, done)
 end
 
 function M.show(root)
+  local job = require("darkmatter.busy").start("Looking for suspicious text")
   M.scan(root, function(found)
     if #found == 0 then
-      return vim.notify("No hidden or misleading text was found in this project.")
+      return job.done("No hidden or misleading text was found in this project.")
     end
+    job.done()
     vim.ui.select(found, {
       prompt = #found == 1 and "1 file has text to check" or #found .. " files have text to check",
       format_item = function(item)

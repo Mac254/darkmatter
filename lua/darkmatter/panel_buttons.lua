@@ -52,6 +52,13 @@ function M.is_claude(buffer)
   return vim.fs.basename(vim.api.nvim_buf_get_name(buffer):match("[^:]*$")):match("^claude") ~= nil
 end
 
+function M.is_blank(buffer)
+  return vim.api.nvim_buf_is_valid(buffer)
+    and not vim.iter(vim.api.nvim_buf_get_lines(buffer, 0, -1, false)):any(function(line)
+      return line:find("%S") ~= nil
+    end)
+end
+
 function M.is_busy(buffer)
   if M.is_claude(buffer) then
     return true
@@ -93,7 +100,9 @@ function M.render()
   local account = ""
   if M.is_claude(buffer) then
     local taken = vim.api.nvim_strwidth(" ⠿ " .. titles[kind] .. "  ") + 3 * button_width + 1
-    account = require("darkmatter.account").header(vim.api.nvim_win_get_width(window) - taken)
+    local busy = require("darkmatter.busy")
+    account = busy.is_waiting(buffer) and busy.icon() .. " Starting"
+      or require("darkmatter.account").header(vim.api.nvim_win_get_width(window) - taken)
   end
   return table.concat({
     zoomed and "%#DarkmatterTabActive# " or "%#DarkmatterTabActive# ⠿ ",
@@ -217,6 +226,16 @@ function M.setup()
     callback = vim.schedule_wrap(attach),
   })
   vim.schedule(attach)
+  vim.api.nvim_create_autocmd("TermOpen", {
+    group = group,
+    callback = function(event)
+      if M.is_claude(event.buf) then
+        require("darkmatter.busy").wait(event.buf, 30000, function()
+          return M.is_blank(event.buf)
+        end)
+      end
+    end,
+  })
   vim.api.nvim_create_autocmd("VimResized", { group = group, callback = resize_zoom })
 end
 

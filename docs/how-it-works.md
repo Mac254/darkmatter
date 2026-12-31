@@ -48,6 +48,7 @@ For anyone changing the code. It explains each part and why it is built that way
 | `instructions` | Files that tell AI tools what to do, and the question before Claude starts |
 | `release` | The version, What's New, and the note after an update |
 | `motion` | How much the editor and the Code Map move |
+| `busy` | Loading states. `start` returns a job with `say` and `done` for things the user starts, `wait` covers a panel that is still blank, and `status` is the status bar text for language tools. One timer drives them all and stops when nothing is loading |
 | `annotations` | Hints, usage counts and short messages beside the code |
 | `speed` | Keeps code reading to the part on screen, so large files stay fast |
 | `problems` | Error colours, jumping and finding the problem under the mouse |

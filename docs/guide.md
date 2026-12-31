@@ -246,6 +246,15 @@ The small words inside code, such as `name:` or `: void`, are hints about the co
 
 `Space` `i` `t` changes the theme and `Space` `i` `b` the background image. Background images need the Darkmatter window or Kitty.
 
+### When something takes time
+
+- **Things you start**, such as a push, an update or a search for suspicious text, show a message with a spinner. After 5 seconds it also counts the time. The same message then shows the result.
+- **Language tools** need a moment after you open a project. The status bar at the bottom says when they are starting, working and ready. Until they are ready, definitions and usages may be incomplete, and Darkmatter tells you so.
+- **Claude and the Code Map** show that they are starting until they have something to show.
+- **Saving Ruby, Kotlin, C# or F#** can pause the editor while the file is tidied. The status bar says so first.
+
+With **View › Motion** set to **Off**, a still `…` replaces the spinner.
+
 ### Motion
 
 Lines light up where you land, buttons react when you press them, and a tab shows `✓` when its file is saved. **View › Motion** offers **Full**, **Subtle** and **Off**, for the editor and the Code Map. The map also follows your computer's own setting for less movement.

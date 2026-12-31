@@ -10,6 +10,7 @@ const pen = canvas.getContext("2d");
 const panel = find("panel");
 const tip = find("tip");
 const notice = find("notice");
+const loading = find("loading");
 const search = find("search");
 const results = find("results");
 const root = document.documentElement;
@@ -61,6 +62,7 @@ const say = (text, stay = false) => {
   notice.textContent = text;
   notice.hidden = false;
   clearTimeout(say.timer);
+  if (stay) loading.hidden = true;
   if (!stay) say.timer = setTimeout(() => (notice.hidden = true), 2600);
 };
 
@@ -876,6 +878,7 @@ const load = async () => {
   hovered = null;
   if (data.files.length === 1) return say("No code here that Darkmatter can map", true);
   await show();
+  loading.hidden = true;
 };
 
 const listen = async () => {
@@ -912,6 +915,7 @@ const begin = async () => {
   key ??= sessionStorage.getItem("key");
   if (!key) return say("Open the Code Map from Darkmatter", true);
   try {
+    wear(await ask("/theme"));
     await load();
     await listen();
   } catch {
