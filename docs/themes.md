@@ -2,7 +2,7 @@
 
 Open the list with `Space` `i` `t` or `:Darkmatter themes`. Move through it to preview each theme, press `Enter` to keep one, or `Esc` to go back.
 
-Darkmatter Dark and Darkmatter Light are made for this editor. Also included:
+Darkmatter Dark, Darkmatter Black and Darkmatter Light are made for this editor. Darkmatter Black is Darkmatter Dark on a near-black background. Also included:
 
 - **Dark:** Tokyo Night (Storm, Night, Moon), Catppuccin (Mocha, Macchiato, Frappé), VS Code Dark+, GitHub (Dark, Dimmed, High Contrast), Kanagawa (Wave, Dragon), Rosé Pine (Main, Moon), Gruvbox Dark, Nightfox, Carbonfox, Duskfox, Nordfox, Terafox, Dracula, One Dark, Nord, Nordic, Everforest Dark, Ayu (Dark, Mirage), Monokai Pro, Night Owl, Solarized Osaka, Cyberdream and Moonfly.
 - **Light:** Tokyo Night Day, Catppuccin Latte, VS Code Light+, GitHub Light, Rosé Pine Dawn and Gruvbox Light.
