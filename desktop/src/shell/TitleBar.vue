@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Tip from './Tip.vue'
 import { LvIcon } from '@lovince/icons/vue'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { onMounted, onUnmounted, ref } from 'vue'
@@ -25,46 +26,59 @@ onUnmounted(() => stop?.())
     <div class="titlebar-start" data-tauri-drag-region>
       <span class="brand" aria-hidden="true">D</span>
       <span class="project" data-tauri-drag-region>{{ shell.state?.project ?? 'Darkmatter' }}</span>
-      <span v-if="shell.state?.branch" class="branch" title="Branch" data-tauri-drag-region>
+      <span v-if="shell.state?.branch" class="branch" data-tauri-drag-region>
         <span class="glyph" aria-hidden="true">&#xe725;</span>{{ shell.state.branch }}
       </span>
     </div>
 
+    <Tip label="Search files and commands" keys="Ctrl Shift P">
     <button type="button" class="search" @click="shell.palette = true">
       <LvIcon name="search" :size="14" />
       <span>Search files and commands</span>
       <kbd>Ctrl Shift P</kbd>
     </button>
+    </Tip>
 
     <div class="titlebar-end">
-      <button
-        type="button"
-        class="action claude"
-        :class="{ on: shell.state?.claude.open }"
-        title="Open or close Claude (Alt+C)"
-        :aria-pressed="shell.state?.claude.open ?? false"
-        @click="claude('toggle')"
-      >
-        <LvIcon name="spark" :size="15" />
-        <span>Claude</span>
-      </button>
-      <button type="button" class="action" title="Run the app beside the code" @click="run('View', 'App Preview')">
-        <LvIcon name="start" :size="15" />
-        <span>Preview</span>
-      </button>
-      <button type="button" class="action icon-only" title="Run a task" aria-label="Run a task" @click="run('Run', 'Run Task')">
-        <LvIcon name="bolt" :size="15" />
-      </button>
+      <Tip :label="shell.state?.claude.open ? 'Close Claude' : 'Open Claude'" keys="Alt C">
+        <button
+          type="button"
+          class="action claude"
+          :class="{ on: shell.state?.claude.open }"
+          :aria-pressed="shell.state?.claude.open ?? false"
+          @click="claude('toggle')"
+        >
+          <LvIcon name="spark" :size="15" />
+          <span>Claude</span>
+        </button>
+      </Tip>
+      <Tip label="Run the app beside the code" keys="Space c w">
+        <button type="button" class="action" @click="run('View', 'App Preview')">
+          <LvIcon name="start" :size="15" />
+          <span>Preview</span>
+        </button>
+      </Tip>
+      <Tip label="Run a task">
+        <button type="button" class="action icon-only" aria-label="Run a task" @click="run('Run', 'Run Task')">
+          <LvIcon name="bolt" :size="15" />
+        </button>
+      </Tip>
       <div class="controls">
-        <button type="button" class="control" aria-label="Minimise" @click="appWindow.minimize()">
-          <LvIcon name="minus" :size="14" />
-        </button>
-        <button type="button" class="control" :aria-label="maximized ? 'Restore' : 'Maximise'" @click="appWindow.toggleMaximize()">
-          <span class="square" :class="{ restore: maximized }" aria-hidden="true" />
-        </button>
-        <button type="button" class="control close" aria-label="Close" @click="appWindow.close()">
-          <LvIcon name="close" :size="14" />
-        </button>
+        <Tip label="Minimise">
+          <button type="button" class="control" aria-label="Minimise" @click="appWindow.minimize()">
+            <LvIcon name="minus" :size="14" />
+          </button>
+        </Tip>
+        <Tip :label="maximized ? 'Restore' : 'Maximise'">
+          <button type="button" class="control" :aria-label="maximized ? 'Restore' : 'Maximise'" @click="appWindow.toggleMaximize()">
+            <span class="square" :class="{ restore: maximized }" aria-hidden="true" />
+          </button>
+        </Tip>
+        <Tip label="Close">
+          <button type="button" class="control close" aria-label="Close" @click="appWindow.close()">
+            <LvIcon name="close" :size="14" />
+          </button>
+        </Tip>
       </div>
     </div>
   </header>

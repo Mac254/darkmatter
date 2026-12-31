@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Tip from './Tip.vue'
 import { LvIcon } from '@lovince/icons/vue'
 import { fileGlyph } from './glyphs'
 import { act, focusEditor, shell, type Tab } from './state'
@@ -9,6 +10,12 @@ const open = (tab: Tab) => {
 }
 
 const close = (tab: Tab) => void act('close', { id: tab.id })
+
+const shortPath = (tab: Tab) => {
+  const root = shell.state?.root ?? ''
+  if (root && tab.path.startsWith(`${root}/`)) return tab.path.slice(root.length + 1)
+  return tab.path.replace(/^\/home\/[^/]+/, '~') || tab.label
+}
 
 const onAux = (event: MouseEvent, tab: Tab) => {
   if (event.button === 1) close(tab)
@@ -25,7 +32,6 @@ const onAux = (event: MouseEvent, tab: Tab) => {
       role="tab"
       :aria-selected="tab.current"
       tabindex="0"
-      :title="tab.path || tab.label"
       @click="open(tab)"
       @auxclick="onAux($event, tab)"
       @keydown.enter="open(tab)"
@@ -33,11 +39,15 @@ const onAux = (event: MouseEvent, tab: Tab) => {
       <span class="glyph" :style="{ color: fileGlyph({ name: tab.label, path: tab.path, folder: false }).color }" aria-hidden="true">
         {{ fileGlyph({ name: tab.label, path: tab.path, folder: false }).icon }}
       </span>
-      <span class="label" :class="{ error: tab.errors > 0 }">{{ tab.label }}</span>
-      <button type="button" class="close" :class="{ modified: tab.modified }" :aria-label="`Close ${tab.label}`" @click.stop="close(tab)">
-        <span class="dot" aria-hidden="true" />
-        <LvIcon name="close" :size="12" />
-      </button>
+      <Tip :label="shortPath(tab)">
+        <span class="label" :class="{ error: tab.errors > 0 }">{{ tab.label }}</span>
+      </Tip>
+      <Tip :label="tab.modified ? 'Unsaved changes. Close.' : 'Close'">
+        <button type="button" class="close" :class="{ modified: tab.modified }" :aria-label="`Close ${tab.label}`" @click.stop="close(tab)">
+          <span class="dot" aria-hidden="true" />
+          <LvIcon name="close" :size="12" />
+        </button>
+      </Tip>
     </div>
   </div>
 </template>
