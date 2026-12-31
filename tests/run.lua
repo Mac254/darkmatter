@@ -1565,6 +1565,7 @@ test("the app window picks a swap file answer without asking", function()
   equal(ui.swap_choice({ pid = vim.fn.getpid(), dirty = 0 }, alive), "d")
   equal(ui.swap_choice({ pid = 4242, dirty = 1 }, gone), "r")
   equal(ui.swap_choice({ pid = 4242, dirty = 0 }, gone), "d")
+  equal(ui.swap_choice({ pid = 0, dirty = 1 }, alive), "r")
 end)
 
 test("the app window opens only files inside the project", function()
@@ -1595,6 +1596,11 @@ test("the app window runs only the actions it knows", function()
     "command",
     "claude",
     "review",
+    "show_changes",
+    "back",
+    "forward",
+    "moved",
+    "removed",
     "ready",
   }) do
     equal(type(ui.actions[name]), "function")
@@ -1628,6 +1634,39 @@ test("the app window lists every menu command for its palette", function()
     assert(command.menu ~= "" and command.name ~= "", vim.inspect(command))
     assert(require("darkmatter.menus").action(command.menu, command.name), vim.inspect(command))
   end
+end)
+
+test("open tabs follow a renamed file or folder", function()
+  local ui = require("darkmatter.app_ui")
+  local root = vim.uv.fs_realpath(project({ ["src/cart/Cart.vue"] = "cart", ["src/cart/List.vue"] = "list" }))
+  vim.cmd.edit(root .. "/src/cart/List.vue")
+  local list = vim.api.nvim_get_current_buf()
+  vim.api.nvim_buf_set_lines(list, 0, -1, false, { "edited" })
+  vim.cmd.edit(root .. "/src/cart/Cart.vue")
+  local window = vim.api.nvim_get_current_win()
+  vim.uv.fs_rename(root .. "/src/cart", root .. "/src/basket")
+  ui.follow(root .. "/src/cart", root .. "/src/basket")
+  equal(vim.api.nvim_buf_get_name(vim.api.nvim_win_get_buf(window)), root .. "/src/basket/Cart.vue")
+  equal(vim.api.nvim_buf_get_lines(vim.api.nvim_win_get_buf(window), 0, -1, false), { "cart" })
+  equal(vim.api.nvim_buf_get_name(list), root .. "/src/basket/List.vue")
+  equal(vim.api.nvim_buf_get_lines(list, 0, -1, false), { "edited" })
+  vim.cmd("silent! %bwipeout!")
+end)
+
+test("open tabs close when their file goes to the bin, unless edited", function()
+  local ui = require("darkmatter.app_ui")
+  local root = vim.uv.fs_realpath(project({ ["old/a.ts"] = "a", ["old/b.ts"] = "b", ["keep.ts"] = "k" }))
+  vim.cmd.edit(root .. "/keep.ts")
+  vim.cmd.edit(root .. "/old/a.ts")
+  local a = vim.api.nvim_get_current_buf()
+  vim.cmd.edit(root .. "/old/b.ts")
+  local b = vim.api.nvim_get_current_buf()
+  vim.api.nvim_buf_set_lines(b, 0, -1, false, { "unsaved" })
+  ui.forget(root .. "/old")
+  equal(vim.api.nvim_buf_is_valid(a) and vim.bo[a].buflisted, false)
+  equal(vim.api.nvim_buf_is_valid(b), true)
+  equal(vim.fn.buflisted(root .. "/keep.ts"), 1)
+  vim.cmd("silent! %bwipeout!")
 end)
 
 test("typing like VS Code is on by default only in the app window", function()
