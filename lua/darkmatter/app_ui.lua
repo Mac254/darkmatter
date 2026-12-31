@@ -1,0 +1,449 @@
+local M = {}
+
+M.delay = 30
+
+local timer
+local cursor_timer
+local last_state
+local branches = {}
+local reviews = {}
+
+function M.enabled()
+  return vim.g.darkmatter_app == 1
+end
+
+local function channel()
+  return require("darkmatter.preview").window_channel()
+end
+
+local function send(kind, payload)
+  local target = channel()
+  if target then
+    payload.kind = kind
+    vim.rpcnotify(target, "darkmatter_ui", payload)
+  end
+end
+
+local function branch(root)
+  if branches[root] ~= nil then
+    return branches[root] or nil
+  end
+  branches[root] = false
+  vim.system({ "git", "-C", root, "branch", "--show-current" }, { text = true }, function(result)
+    local name = result.code == 0 and vim.trim(result.stdout or "") or ""
+    branches[root] = name ~= "" and name or false
+    vim.schedule(M.queue)
+  end)
+end
+
+local function counts(buffer)
+  local severity = vim.diagnostic.severity
+  local total = { errors = 0, warnings = 0 }
+  for _, item in ipairs(vim.diagnostic.get(buffer)) do
+    if item.severity == severity.ERROR then
+      total.errors = total.errors + 1
+    elseif item.severity == severity.WARN then
+      total.warnings = total.warnings + 1
+    end
+  end
+  return total
+end
+
+local mode_names = {
+  n = "Ready",
+  i = "Typing",
+  v = "Selecting",
+  V = "Selecting lines",
+  ["\22"] = "Selecting a block",
+  s = "Selecting",
+  R = "Replacing",
+  c = "Command",
+  t = "Terminal",
+}
+
+function M.tabs()
+  local tabs = require("darkmatter.tabs")
+  local current = vim.api.nvim_get_current_buf()
+  local buffers = tabs.buffers(current)
+  local labels = tabs.labels(buffers)
+  local list = {}
+  for _, buffer in ipairs(buffers) do
+    local path = vim.api.nvim_buf_get_name(buffer)
+    list[#list + 1] = {
+      id = buffer,
+      label = labels[buffer],
+      path = path,
+      modified = vim.bo[buffer].modified,
+      current = buffer == current,
+      errors = counts(buffer).errors,
+    }
+  end
+  return list
+end
+
+local function review_window()
+  for _, window in ipairs(vim.api.nvim_list_wins()) do
+    local buffer = vim.api.nvim_win_get_buf(window)
+    if vim.b[buffer].claudecode_diff_tab_name then
+      return window, buffer
+    end
+  end
+end
+
+local function claude_window()
+  for _, window in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+    local buffer = vim.api.nvim_win_get_buf(window)
+    if vim.bo[buffer].buftype == "terminal" and vim.api.nvim_buf_get_name(buffer):lower():find("claude", 1, true) then
+      return window
+    end
+  end
+end
+
+function M.claude()
+  local loaded = package.loaded.claudecode
+  local connected = loaded ~= nil and pcall(loaded.is_claude_connected) and loaded.is_claude_connected() == true
+  local review
+  local window, buffer = review_window()
+  if window then
+    local name = vim.b[buffer].claudecode_diff_tab_name
+    local path = reviews[name]
+    review = { file = path and vim.fs.basename(path) or "a file" }
+  end
+  return { connected = connected, open = claude_window() ~= nil, review = review }
+end
+
+function M.welcome()
+  local buffer = vim.api.nvim_get_current_buf()
+  if vim.bo[buffer].filetype == "snacks_dashboard" then
+    return true
+  end
+  if vim.api.nvim_buf_get_name(buffer) ~= "" or vim.bo[buffer].buftype ~= "" or vim.bo[buffer].modified then
+    return false
+  end
+  return vim.api.nvim_buf_line_count(buffer) == 1
+    and vim.api.nvim_buf_get_lines(buffer, 0, 1, false)[1] == ""
+    and #M.tabs() <= 1
+end
+
+function M.state()
+  local buffer = vim.api.nvim_get_current_buf()
+  local root = vim.fn.getcwd()
+  local clients = vim.tbl_map(function(client)
+    return client.name
+  end, vim.lsp.get_clients({ bufnr = buffer }))
+  local workspace = counts(nil)
+  local recent = {}
+  for _, project in ipairs(vim.list_slice(require("darkmatter.projects").list(), 1, 8)) do
+    recent[#recent + 1] = { name = vim.fs.basename(project.path), path = project.path }
+  end
+  return {
+    root = root,
+    project = vim.fs.basename(root),
+    branch = branch(root),
+    tabs = M.tabs(),
+    welcome = M.welcome(),
+    file = {
+      path = vim.api.nvim_buf_get_name(buffer),
+      filetype = vim.bo[buffer].filetype,
+      modified = vim.bo[buffer].modified,
+      editing = vim.bo[buffer].buftype == "",
+    },
+    mode = mode_names[vim.api.nvim_get_mode().mode:sub(1, 1)] or "Ready",
+    problems = workspace,
+    tools = clients,
+    recent = recent,
+    claude = M.claude(),
+    dark = vim.o.background == "dark",
+  }
+end
+
+function M.cursor()
+  local cursor = vim.api.nvim_win_get_cursor(0)
+  return { line = cursor[1], column = cursor[2] + 1 }
+end
+
+function M.push()
+  if not M.enabled() then
+    return
+  end
+  local state = M.state()
+  local encoded = vim.json.encode(state)
+  if encoded ~= last_state then
+    last_state = encoded
+    send("state", state)
+  end
+  send("cursor", M.cursor())
+end
+
+function M.queue_cursor()
+  if cursor_timer then
+    cursor_timer:stop()
+  else
+    cursor_timer = vim.uv.new_timer()
+  end
+  cursor_timer:start(
+    M.delay,
+    0,
+    vim.schedule_wrap(function()
+      if M.enabled() then
+        send("cursor", M.cursor())
+      end
+    end)
+  )
+end
+
+function M.queue()
+  if timer then
+    timer:stop()
+  else
+    timer = vim.uv.new_timer()
+  end
+  timer:start(M.delay, 0, vim.schedule_wrap(M.push))
+end
+
+function M.commands()
+  local list = {}
+  for _, menu in ipairs(require("darkmatter.menus").items) do
+    for _, item in ipairs(menu.items) do
+      list[#list + 1] = { menu = menu.label, name = item[1], about = item.about or "", shortcut = item[3] or "" }
+    end
+  end
+  return list
+end
+
+function M.theme()
+  local theme = require("darkmatter.preview").theme()
+  local readable = require("darkmatter.readable")
+  local page = tonumber(theme.page:sub(2), 16)
+  local function role(name, fallback)
+    local color = vim.api.nvim_get_hl(0, { name = name, link = false }).fg or fallback
+    return ("#%06x"):format(readable.lift(color, page, 4.5))
+  end
+  theme.error = role("DiagnosticError", 0xe06c75)
+  theme.warning = role("DiagnosticWarn", 0xe5c07b)
+  theme.success = role("DiagnosticOk", 0x98c379)
+  send("theme", theme)
+end
+
+function M.inside(root, path)
+  if type(path) ~= "string" or path == "" then
+    return nil
+  end
+  local real = vim.uv.fs_realpath(path)
+  local real_root = vim.uv.fs_realpath(root)
+  if not real or not real_root then
+    return nil
+  end
+  if real ~= real_root and real:sub(1, #real_root + 1) ~= real_root .. "/" then
+    return nil
+  end
+  return real
+end
+
+local function editor_window()
+  local current = vim.api.nvim_get_current_win()
+  if
+    vim.api.nvim_win_get_config(current).relative == "" and vim.bo[vim.api.nvim_win_get_buf(current)].buftype == ""
+  then
+    return current
+  end
+  for _, window in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+    if
+      vim.api.nvim_win_get_config(window).relative == "" and vim.bo[vim.api.nvim_win_get_buf(window)].buftype == ""
+    then
+      return window
+    end
+  end
+  return current
+end
+
+M.actions = {
+  open_file = function(args)
+    local path = M.inside(vim.fn.getcwd(), args.path)
+    if not path or vim.fn.isdirectory(path) == 1 then
+      return vim.notify("That file is not in this project.", vim.log.levels.WARN)
+    end
+    vim.api.nvim_set_current_win(editor_window())
+    vim.cmd.edit(vim.fn.fnameescape(path))
+  end,
+  open_project = function(args)
+    if type(args.path) == "string" and vim.fn.isdirectory(args.path) == 1 then
+      require("darkmatter.projects").open(args.path)
+    end
+  end,
+  switch = function(args)
+    local buffer = tonumber(args.id)
+    if buffer and vim.api.nvim_buf_is_valid(buffer) then
+      local window = editor_window()
+      vim.api.nvim_set_current_win(window)
+      vim.api.nvim_win_set_buf(window, buffer)
+    end
+  end,
+  close = function(args)
+    local buffer = tonumber(args.id)
+    if buffer and vim.api.nvim_buf_is_valid(buffer) then
+      require("darkmatter.tabs").close(buffer, editor_window())
+    end
+  end,
+  new_file = function()
+    vim.api.nvim_set_current_win(editor_window())
+    vim.cmd.enew()
+  end,
+  save = function()
+    vim.cmd("silent! write")
+  end,
+  command = function(args)
+    local action = require("darkmatter.menus").action(args.menu, args.name)
+    if action then
+      action()
+    end
+  end,
+  claude = function(args)
+    local names = {
+      toggle = "Open or Close Claude",
+      continue = "Continue Last Chat",
+      share = "Share This File",
+    }
+    local name = names[args.what]
+    if name then
+      if args.what == "share" then
+        vim.api.nvim_set_current_win(editor_window())
+      end
+      require("darkmatter.menus").action("Claude", name)()
+    end
+  end,
+  review = function(args)
+    local window = review_window()
+    if not window or (args.answer ~= "accept" and args.answer ~= "reject") then
+      return
+    end
+    vim.api.nvim_set_current_win(window)
+    vim.cmd(args.answer == "accept" and "ClaudeCodeDiffAccept" or "ClaudeCodeDiffDeny")
+  end,
+  ready = function()
+    last_state = nil
+    send("commands", { items = M.commands() })
+    M.theme()
+    M.push()
+  end,
+}
+
+function M.action(name, args)
+  local action = M.actions[name]
+  if not action then
+    return
+  end
+  vim.schedule(function()
+    local ok, message = pcall(action, type(args) == "table" and args or {})
+    if not ok then
+      vim.notify(tostring(message), vim.log.levels.ERROR)
+    end
+    M.queue()
+  end)
+end
+
+function M.swap_choice(info, alive)
+  if info.pid and info.pid ~= vim.fn.getpid() and alive(info.pid) then
+    return "o"
+  end
+  if info.dirty == 1 then
+    return "r"
+  end
+  return "d"
+end
+
+local function alive(pid)
+  return vim.uv.kill(pid, 0) == 0
+end
+
+local function on_swap(event)
+  local swap = vim.v.swapname
+  local choice = M.swap_choice(vim.fn.swapinfo(swap), alive)
+  vim.v.swapchoice = choice
+  local name = vim.fs.basename(event.file)
+  vim.schedule(function()
+    if choice == "o" then
+      vim.notify(name .. " is open in another window, so it opened read-only.", vim.log.levels.WARN)
+    elseif choice == "r" then
+      vim.fn.delete(swap)
+      vim.notify("Recovered unsaved changes to " .. name .. ". Save to keep them.")
+    end
+  end)
+end
+
+function M.hide_chrome()
+  vim.o.showtabline = 0
+  vim.o.tabline = ""
+  vim.o.laststatus = 0
+  vim.o.ruler = false
+  vim.o.showmode = false
+  vim.o.cmdheight = 1
+  vim.o.fillchars = "eob: ,vert:│"
+  for _, window in ipairs(vim.api.nvim_list_wins()) do
+    vim.wo[window].winbar = ""
+  end
+end
+
+function M.setup()
+  if not M.enabled() then
+    return
+  end
+  M.hide_chrome()
+  local group = vim.api.nvim_create_augroup("darkmatter_app_ui", { clear = true })
+  vim.api.nvim_create_autocmd({
+    "BufEnter",
+    "BufAdd",
+    "BufDelete",
+    "BufWipeout",
+    "BufModifiedSet",
+    "BufWritePost",
+    "ModeChanged",
+    "DiagnosticChanged",
+    "LspAttach",
+    "LspDetach",
+    "WinEnter",
+    "WinClosed",
+    "TermOpen",
+    "TermClose",
+  }, { group = group, callback = M.queue })
+  vim.api.nvim_create_autocmd("User", {
+    group = group,
+    pattern = { "ClaudeCodeDiffOpened", "ClaudeCodeDiffClosed", "ClaudeCodeSendComplete" },
+    callback = function(event)
+      local data = type(event.data) == "table" and event.data or {}
+      if data.tab_name then
+        reviews[data.tab_name] = event.match == "ClaudeCodeDiffOpened" and data.file_path or nil
+      end
+      M.queue()
+    end,
+  })
+  vim.api.nvim_create_autocmd({ "CursorMoved", "CursorMovedI" }, { group = group, callback = M.queue_cursor })
+  vim.api.nvim_create_autocmd("SwapExists", { group = group, callback = on_swap })
+  vim.api.nvim_create_autocmd("DirChanged", {
+    group = group,
+    callback = function()
+      branches = {}
+      M.queue()
+    end,
+  })
+  vim.api.nvim_create_autocmd({ "ColorScheme", "OptionSet" }, {
+    group = group,
+    pattern = { "*", "background" },
+    callback = vim.schedule_wrap(M.theme),
+  })
+  vim.api.nvim_create_autocmd({ "VimEnter", "UIEnter" }, {
+    group = group,
+    callback = vim.schedule_wrap(function()
+      M.hide_chrome()
+      M.actions.ready()
+    end),
+  })
+  vim.api.nvim_create_autocmd({ "BufWinEnter", "WinNew" }, {
+    group = group,
+    callback = function()
+      vim.wo.winbar = ""
+    end,
+  })
+end
+
+return M

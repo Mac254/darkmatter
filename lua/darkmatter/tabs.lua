@@ -221,6 +221,9 @@ local function close(buffer)
 end
 
 local function attach(window)
+  if vim.g.darkmatter_app == 1 then
+    return
+  end
   local current = vim.wo[window].winbar
   local wanted = is_editor(window) and expression or ""
   if current ~= wanted and (wanted ~= "" or current == expression) then
