@@ -197,7 +197,29 @@ Changed words are marked inside each line. `Space` `g` `Shift+V` closes the comp
 | `Ctrl` `B` | Show or hide the file list |
 | `Alt` `C` | Open or close Claude |
 
-The file list hides what `.gitignore` hides. Click a folder to open it and a file to edit it, or use the arrow keys and `Enter`. A dot on a tab means unsaved changes. A red name means errors. Middle-click a tab to close it.
+| `Ctrl` `Shift` `G` | Show Source Control |
+| `Ctrl` `Shift` `E` | Show the open file in the file list |
+| `Alt` `←` / `Alt` `→` | Go back or forward |
+
+### Files and folders
+
+The file list hides what `.gitignore` hides. Click a file to open it, or double-click to start typing in it. Click a folder to open it.
+
+- **New:** the buttons above the list, or right-click › **New File** or **New Folder**. A name box opens inside the selected folder. Type a path such as `components/cart/Cart.vue` to create the folders too.
+- **Rename:** `F2`, or right-click › **Rename**. Open tabs follow the new name.
+- **Delete:** `Delete`, or right-click › **Move to Bin**. Darkmatter asks first, and you can restore it from the bin.
+- **Copy Path** and **Copy Relative Path** are on the right-click menu.
+
+The bar above the file shows where it is, such as `storefront › src › components › Cart.vue`. Click any part to show it in the file list. ‹ and › go back and forward. A dot on a tab means unsaved changes. A red name means errors. Middle-click a tab to close it.
+
+### Source Control
+
+The branch icon on the side rail shows how many files changed. It opens Source Control:
+
+- **Changes** lists what changed since the last commit, and **Staged** lists what the next commit will include. Hover a file and press **+** to stage it or **−** to unstage it, or use the buttons on each heading for all files.
+- Click a file to compare it with the last commit.
+- Write a message and press **Commit**, or `Ctrl` `Enter`. With nothing staged, **Commit All** includes every change.
+- **Pull** and **Push** are at the top. The counts beside the branch show commits waiting each way.
 
 When Claude suggests a change, a bar above the file names it with **Accept** and **Reject** buttons. The dot beside **Claude** in the status bar turns green once Claude can see your editor.
 

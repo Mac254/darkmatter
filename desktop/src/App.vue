@@ -11,11 +11,14 @@ import { readAppMessage, readPreviewMessage, type AppMessage, type Notice, type 
 import ActivityRail from './shell/ActivityRail.vue'
 import CommandPalette from './shell/CommandPalette.vue'
 import Explorer from './shell/Explorer.vue'
+import GitPanel from './shell/GitPanel.vue'
+import PathBar from './shell/PathBar.vue'
 import ReviewBar from './shell/ReviewBar.vue'
 import StatusBar from './shell/StatusBar.vue'
 import TabBar from './shell/TabBar.vue'
 import TitleBar from './shell/TitleBar.vue'
 import Welcome from './shell/Welcome.vue'
+import { reveal } from './shell/files'
 import { act, applyTheme, focusEditor, readCommands, readCursor, readState, readTheme, shell } from './shell/state'
 import { enableTrace, trace } from './trace'
 
@@ -174,6 +177,23 @@ const onKeydown = (event: KeyboardEvent) => {
     shell.palette = true
     return
   }
+  if (event.ctrlKey && event.shiftKey && lower === 'g') {
+    event.preventDefault()
+    shell.view = 'git'
+    shell.sidebar = true
+    return
+  }
+  if (event.ctrlKey && event.shiftKey && lower === 'e') {
+    event.preventDefault()
+    const path = shell.state?.file.path
+    if (path) void reveal(path)
+    return
+  }
+  if (event.altKey && !event.ctrlKey && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+    event.preventDefault()
+    void act(event.key === 'ArrowLeft' ? 'back' : 'forward')
+    return
+  }
   if (event.ctrlKey && !event.shiftKey && !event.altKey && lower === 'b') {
     event.preventDefault()
     shell.sidebar = !shell.sidebar
@@ -257,11 +277,13 @@ onMounted(async () => {
     <TitleBar />
     <div class="body">
       <ActivityRail />
-      <template v-if="shell.sidebar">
-        <aside class="sidebar" :style="{ width: `${sidebarWidth}px` }">
-          <Explorer />
+      <template v-if="shell.state">
+        <aside v-show="shell.sidebar" class="sidebar" :style="{ width: `${sidebarWidth}px` }">
+          <Explorer v-show="shell.view === 'files'" />
+          <GitPanel v-if="shell.view === 'git'" />
         </aside>
         <div
+          v-show="shell.sidebar"
           class="sidebar-handle"
           role="separator"
           aria-orientation="vertical"
@@ -272,6 +294,7 @@ onMounted(async () => {
       </template>
       <main class="center">
         <TabBar v-if="shell.state && !shell.state.welcome" />
+        <PathBar />
         <ReviewBar />
         <div class="workspace">
           <div ref="container" class="stage" @mousedown="onMouseDown" @mousemove="onMouseMove" @wheel="onWheel" @contextmenu.prevent>

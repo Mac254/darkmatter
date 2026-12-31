@@ -1,4 +1,6 @@
 mod app;
+mod files;
+mod git;
 mod shell;
 
 use nvim_host::{Batch, Host, Launch, Mouse, Notice, Sink};
@@ -172,6 +174,13 @@ pub fn run() {
             app::app_reload,
             app::app_close,
             shell::list_folder,
+            files::create_entry,
+            files::rename_entry,
+            files::trash_entry,
+            git::git_status,
+            git::git_stage,
+            git::git_unstage,
+            git::git_commit,
             shell::ui_action
         ])
         .run(tauri::generate_context!())

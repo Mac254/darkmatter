@@ -2,6 +2,8 @@
 import Tip from './Tip.vue'
 import { LvIcon } from '@lovince/icons/vue'
 import type { IconName } from '@lovince/icons'
+import { onMounted, onUnmounted, watch } from 'vue'
+import { git, refreshGit } from './git'
 import { claude, run, shell } from './state'
 
 interface Item {
@@ -10,13 +12,43 @@ interface Item {
   readonly icon: IconName
   readonly action: () => void
   readonly active?: () => boolean
+  readonly badge?: () => number
+}
+
+let timer: ReturnType<typeof setTimeout> | undefined
+
+watch(
+  () => shell.state,
+  () => {
+    clearTimeout(timer)
+    timer = setTimeout(() => void refreshGit(), 400)
+  },
+)
+
+onMounted(() => window.addEventListener('focus', refreshGit))
+onUnmounted(() => window.removeEventListener('focus', refreshGit))
+
+const show = (view: 'files' | 'git') => {
+  if (shell.sidebar && shell.view === view) {
+    shell.sidebar = false
+    return
+  }
+  shell.view = view
+  shell.sidebar = true
 }
 
 const top: readonly Item[] = [
-  { label: 'Files', keys: 'Ctrl B', icon: 'folder', action: () => (shell.sidebar = !shell.sidebar), active: () => shell.sidebar },
+  { label: 'Files', keys: 'Ctrl B', icon: 'folder', action: () => show('files'), active: () => shell.sidebar && shell.view === 'files' },
   { label: 'Find in workspace', keys: 'Ctrl Shift F', icon: 'search', action: () => void run('Search', 'Find in Workspace') },
   { label: 'Claude', keys: 'Alt C', icon: 'spark', action: () => void claude('toggle'), active: () => shell.state?.claude.open === true },
-  { label: 'Changes', icon: 'share', action: () => void run('Git', 'Changes') },
+  {
+    label: 'Source control',
+    keys: 'Ctrl Shift G',
+    icon: 'share',
+    action: () => show('git'),
+    active: () => shell.sidebar && shell.view === 'git',
+    badge: () => git.status?.changes.length ?? 0,
+  },
   { label: 'Problems', icon: 'warning', action: () => void run('View', 'Problems') },
   { label: 'Extensions', icon: 'install', action: () => void run('View', 'Extensions') },
 ]
@@ -39,6 +71,7 @@ const bottom: readonly Item[] = [
         @click="item.action"
       >
         <LvIcon :name="item.icon" :size="20" />
+        <span v-if="item.badge && item.badge() > 0" class="badge" aria-hidden="true">{{ item.badge() > 99 ? '99+' : item.badge() }}</span>
       </button>
     </Tip>
     <span class="spacer" />
@@ -87,6 +120,23 @@ const bottom: readonly Item[] = [
 
 .rail-button.active {
   color: var(--lovince-color-fg);
+}
+
+.badge {
+  position: absolute;
+  right: 1px;
+  bottom: 2px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: var(--lovince-color-accent);
+  color: var(--lovince-color-fg-on-accent);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 15px;
+  text-align: center;
+  box-sizing: border-box;
 }
 
 .rail-button.active::before {

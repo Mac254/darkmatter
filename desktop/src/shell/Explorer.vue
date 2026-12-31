@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import Tip from './Tip.vue'
 import { LvIcon } from '@lovince/icons/vue'
-import { ref } from 'vue'
+import { onMounted, onUnmounted } from 'vue'
+import BinDialog from './BinDialog.vue'
 import FileTree from './FileTree.vue'
-import { act, run, shell } from './state'
+import { collapseAll, files, refresh, startCreate } from './files'
+import { run, shell } from './state'
 
-const tree = ref<InstanceType<typeof FileTree>>()
+onMounted(() => window.addEventListener('focus', refresh))
+onUnmounted(() => window.removeEventListener('focus', refresh))
 </script>
 
 <template>
@@ -13,22 +16,34 @@ const tree = ref<InstanceType<typeof FileTree>>()
     <header class="explorer-head">
       <span class="title">{{ shell.state?.project ?? 'Files' }}</span>
       <Tip label="New file">
-        <button type="button" class="head-button" aria-label="New file" @click="act('new_file')">
+        <button type="button" class="head-button" aria-label="New file" @click="startCreate('file')">
           <LvIcon name="plus" :size="15" />
         </button>
       </Tip>
+      <Tip label="New folder">
+        <button type="button" class="head-button" aria-label="New folder" @click="startCreate('folder')">
+          <LvIcon name="folder" :size="14" />
+        </button>
+      </Tip>
       <Tip label="Refresh the file list">
-        <button type="button" class="head-button" aria-label="Refresh the file list" @click="tree?.refresh()">
+        <button type="button" class="head-button" aria-label="Refresh the file list" @click="refresh()">
           <LvIcon name="restart" :size="14" />
+        </button>
+      </Tip>
+      <Tip label="Collapse all folders">
+        <button type="button" class="head-button" aria-label="Collapse all folders" @click="collapseAll()">
+          <LvIcon name="minus" :size="14" />
         </button>
       </Tip>
     </header>
     <div class="explorer-body">
-      <FileTree v-if="shell.state" ref="tree" :root="shell.state.root" />
+      <FileTree v-if="shell.state" :root="shell.state.root" />
     </div>
+    <p v-if="files.notice" class="notice" role="status">{{ files.notice }}</p>
     <footer class="explorer-foot">
       <button type="button" class="foot-button" @click="run('File', 'Open Project')">Open another project…</button>
     </footer>
+    <BinDialog />
   </section>
 </template>
 
@@ -81,6 +96,15 @@ const tree = ref<InstanceType<typeof FileTree>>()
 .explorer-body {
   flex: 1;
   overflow: auto;
+}
+
+.notice {
+  margin: 0;
+  padding: 6px 14px;
+  border-top: 1px solid var(--lovince-color-line);
+  color: var(--lovince-color-fg-muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
 }
 
 .explorer-foot {

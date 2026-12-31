@@ -129,10 +129,11 @@ export const shell = reactive({
   cursor: { line: 1, column: 1 } as Cursor,
   commands: [] as readonly Command[],
   sidebar: true,
+  view: 'files' as 'files' | 'git',
   palette: false,
 })
 
-export type Action = 'open_file' | 'open_project' | 'switch' | 'close' | 'new_file' | 'save' | 'command' | 'claude' | 'review' | 'ready'
+export type Action = 'open_file' | 'open_project' | 'switch' | 'close' | 'new_file' | 'save' | 'command' | 'claude' | 'review' | 'moved' | 'removed' | 'show_changes' | 'back' | 'forward' | 'ready'
 
 export const act = (name: Action, args: Readonly<Record<string, unknown>> = {}) =>
   invoke('ui_action', { name, args }).catch((reason: unknown) => {

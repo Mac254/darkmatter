@@ -22,6 +22,7 @@ thiserror.workspace = true
 tauri-plugin-opener = "2"
 url = "2"
 ignore = "0.4"
+trash = "5"
 
 [lints]
 workspace = true

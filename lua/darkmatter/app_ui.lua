@@ -257,14 +257,23 @@ local function editor_window()
   return current
 end
 
+local function show(path)
+  vim.api.nvim_set_current_win(editor_window())
+  local buffer = vim.fn.bufnr(path)
+  if buffer > 0 and vim.api.nvim_buf_is_loaded(buffer) then
+    vim.api.nvim_win_set_buf(0, buffer)
+  else
+    vim.cmd.edit(vim.fn.fnameescape(path))
+  end
+end
+
 M.actions = {
   open_file = function(args)
     local path = M.inside(vim.fn.getcwd(), args.path)
     if not path or vim.fn.isdirectory(path) == 1 then
       return vim.notify("That file is not in this project.", vim.log.levels.WARN)
     end
-    vim.api.nvim_set_current_win(editor_window())
-    vim.cmd.edit(vim.fn.fnameescape(path))
+    show(path)
   end,
   open_project = function(args)
     if type(args.path) == "string" and vim.fn.isdirectory(args.path) == 1 then
@@ -320,6 +329,32 @@ M.actions = {
     vim.api.nvim_set_current_win(window)
     vim.cmd(args.answer == "accept" and "ClaudeCodeDiffAccept" or "ClaudeCodeDiffDeny")
   end,
+  show_changes = function(args)
+    local path = M.inside(vim.fn.getcwd(), args.path)
+    if not path then
+      return
+    end
+    show(path)
+    require("darkmatter.changes").open(path)
+  end,
+  back = function()
+    vim.api.nvim_set_current_win(editor_window())
+    vim.cmd([[execute "normal! \<C-o>"]])
+  end,
+  forward = function()
+    vim.api.nvim_set_current_win(editor_window())
+    vim.cmd([[execute "normal! \<C-i>"]])
+  end,
+  moved = function(args)
+    if type(args.from) == "string" and type(args.to) == "string" then
+      M.follow(args.from, args.to)
+    end
+  end,
+  removed = function(args)
+    if type(args.path) == "string" then
+      M.forget(args.path)
+    end
+  end,
   ready = function()
     last_state = nil
     send("commands", { items = M.commands() })
@@ -327,6 +362,44 @@ M.actions = {
     M.push()
   end,
 }
+
+local function under(path, folder)
+  return path == folder or path:sub(1, #folder + 1) == folder .. "/"
+end
+
+function M.follow(from, to)
+  for _, buffer in ipairs(vim.api.nvim_list_bufs()) do
+    local name = vim.api.nvim_buf_get_name(buffer)
+    if vim.bo[buffer].buftype == "" and name ~= "" and under(name, from) then
+      local target = to .. name:sub(#from + 1)
+      if vim.bo[buffer].modified then
+        vim.api.nvim_buf_set_name(buffer, target)
+      else
+        local windows = vim.fn.win_findbuf(buffer)
+        if #windows == 0 then
+          vim.bo[vim.fn.bufadd(target)].buflisted = true
+        end
+        for _, window in ipairs(windows) do
+          vim.api.nvim_win_call(window, function()
+            vim.cmd.edit(vim.fn.fnameescape(target))
+          end)
+        end
+        if vim.api.nvim_buf_is_valid(buffer) then
+          vim.api.nvim_buf_delete(buffer, { force = true })
+        end
+      end
+    end
+  end
+end
+
+function M.forget(path)
+  for _, buffer in ipairs(vim.api.nvim_list_bufs()) do
+    local name = vim.api.nvim_buf_get_name(buffer)
+    if vim.bo[buffer].buftype == "" and name ~= "" and under(name, path) and not vim.bo[buffer].modified then
+      require("darkmatter.tabs").close(buffer, editor_window())
+    end
+  end
+end
 
 function M.action(name, args)
   local action = M.actions[name]
@@ -343,7 +416,8 @@ function M.action(name, args)
 end
 
 function M.swap_choice(info, alive)
-  if info.pid and info.pid ~= vim.fn.getpid() and alive(info.pid) then
+  local pid = tonumber(info.pid) or 0
+  if pid > 0 and pid ~= vim.fn.getpid() and alive(pid) then
     return "o"
   end
   if info.dirty == 1 then
@@ -366,6 +440,12 @@ local function on_swap(event)
       vim.notify(name .. " is open in another window, so it opened read-only.", vim.log.levels.WARN)
     elseif choice == "r" then
       vim.fn.delete(swap)
+      if vim.api.nvim_buf_is_valid(event.buf) then
+        vim.api.nvim_buf_call(event.buf, function()
+          vim.cmd("setlocal noswapfile")
+          vim.cmd("setlocal swapfile")
+        end)
+      end
       vim.notify("Recovered unsaved changes to " .. name .. ". Save to keep them.")
     end
   end)
