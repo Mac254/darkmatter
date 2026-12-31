@@ -8,12 +8,38 @@ import { mouseModifier, toNvimKey } from './grid/keys'
 import { hex, resolve } from './grid/renderer'
 import { createSession, type FrameTiming, type Session } from './grid/session'
 import { readAppMessage, readPreviewMessage, type AppMessage, type Notice, type PreviewMessage } from './preview/messages'
+import ActivityRail from './shell/ActivityRail.vue'
+import CommandPalette from './shell/CommandPalette.vue'
+import Explorer from './shell/Explorer.vue'
+import ReviewBar from './shell/ReviewBar.vue'
+import StatusBar from './shell/StatusBar.vue'
+import TabBar from './shell/TabBar.vue'
+import TitleBar from './shell/TitleBar.vue'
+import Welcome from './shell/Welcome.vue'
+import { act, applyTheme, focusEditor, readCommands, readCursor, readState, readTheme, shell } from './shell/state'
 import { enableTrace, trace } from './trace'
 
 const MarkdownPreview = defineAsyncComponent(() => import('./preview/MarkdownPreview.vue'))
 const AppPreview = defineAsyncComponent(() => import('./preview/AppPreview.vue'))
 
 const container = ref<HTMLDivElement>()
+const sidebarWidth = ref(260)
+
+const resizeSidebar = (start: PointerEvent) => {
+  const handle = start.currentTarget
+  if (!(handle instanceof HTMLElement)) return
+  handle.setPointerCapture(start.pointerId)
+  const origin = start.clientX - sidebarWidth.value
+  const move = (event: PointerEvent) => {
+    sidebarWidth.value = Math.min(Math.max(event.clientX - origin, 180), Math.min(560, window.innerWidth * 0.5))
+  }
+  const stop = () => {
+    handle.removeEventListener('pointermove', move)
+    handle.removeEventListener('pointerup', stop)
+  }
+  handle.addEventListener('pointermove', move)
+  handle.addEventListener('pointerup', stop)
+}
 const canvas = ref<HTMLCanvasElement>()
 const session = shallowRef<Session>()
 const error = ref('')
@@ -73,7 +99,24 @@ const onApp = (payload: unknown) => {
   app.value = message
 }
 
+const onUi = (payload: unknown) => {
+  const kind = typeof payload === 'object' && payload !== null && 'kind' in payload ? payload.kind : null
+  if (kind === 'state') {
+    const state = readState(payload)
+    if (state) shell.state = state
+  } else if (kind === 'theme') {
+    const theme = readTheme(payload)
+    if (theme) applyTheme(theme)
+  } else if (kind === 'cursor') {
+    const cursor = readCursor(payload)
+    if (cursor) shell.cursor = cursor
+  } else if (kind === 'commands') {
+    shell.commands = readCommands(payload)
+  }
+}
+
 const onNotice = (notice: Notice) => {
+  if (notice.name === 'ui') return onUi(notice.payload)
   if (notice.name === 'app') return onApp(notice.payload)
   if (notice.name !== 'preview') return
   const message = readPreviewMessage(notice.payload)
@@ -103,12 +146,40 @@ const onFrame = (timing: FrameTiming) => {
   }
 }
 
+const ownsKeys = (event: KeyboardEvent) => {
+  const target = event.target
+  if (!(target instanceof Element)) return false
+  if (target.closest('input, textarea, select, [contenteditable], [data-ui-keys]')) return true
+  if (target.closest('[role="tree"]')) {
+    if (event.key !== 'Escape') return true
+    focusEditor()
+    return true
+  }
+  if (target.closest('button, [role="tab"]')) {
+    if (['Enter', ' ', 'Tab'].includes(event.key)) return true
+    focusEditor()
+  }
+  return false
+}
+
 const onKeydown = (event: KeyboardEvent) => {
   if (event.ctrlKey && event.altKey && event.key === 'F12') {
     showStats.value = !showStats.value
     event.preventDefault()
     return
   }
+  const lower = event.key.toLowerCase()
+  if (event.key === 'F1' || (event.ctrlKey && event.shiftKey && lower === 'p')) {
+    event.preventDefault()
+    shell.palette = true
+    return
+  }
+  if (event.ctrlKey && !event.shiftKey && !event.altKey && lower === 'b') {
+    event.preventDefault()
+    shell.sidebar = !shell.sidebar
+    return
+  }
+  if (shell.palette || ownsKeys(event)) return
   trace(`keydown key=${JSON.stringify(event.key)} composing=${event.isComposing}`)
   if (event.isComposing) return
   const keys = toNvimKey(event)
@@ -132,6 +203,7 @@ const sendMouse = (event: MouseEvent, button: string, action: string) => {
 const onMouseDown = (event: MouseEvent) => {
   const button = buttons[event.button]
   if (!button) return
+  focusEditor()
   dragging = button
   sendMouse(event, button, 'press')
 }
@@ -172,6 +244,7 @@ onMounted(async () => {
     const options = await invoke<{ bench: boolean; trace: boolean }>('launch_options')
     enableTrace(options.trace)
     await current.start()
+    void act('ready')
     if (options.bench) void bench.run()
   } catch (reason) {
     error.value = String(reason)
@@ -180,52 +253,109 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="window">
-  <div ref="container" class="stage" @mousedown="onMouseDown" @mousemove="onMouseMove" @wheel="onWheel" @contextmenu.prevent>
-    <canvas ref="canvas" />
-    <div
-      v-show="cursor.visible"
-      class="cursor"
-      :style="{
-        transform: `translate(${cursor.left}px, ${cursor.top}px)`,
-        width: `${cursor.width}px`,
-        height: `${cursor.height}px`,
-        lineHeight: `${cursor.height}px`,
-        background: cursor.bg,
-        color: cursor.fg,
-        font: cursorFont,
-      }"
-    >{{ cursor.text }}</div>
-    <p v-if="error" class="error">{{ error }}</p>
-    <div v-if="showStats" class="stats">
-      key to drawn · median {{ stats.median }} ms · 95% {{ stats.slow }} ms · {{ stats.count }} keys
+  <div class="app">
+    <TitleBar />
+    <div class="body">
+      <ActivityRail />
+      <template v-if="shell.sidebar">
+        <aside class="sidebar" :style="{ width: `${sidebarWidth}px` }">
+          <Explorer />
+        </aside>
+        <div
+          class="sidebar-handle"
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Resize the file list"
+          @pointerdown.prevent="resizeSidebar"
+          @dblclick="sidebarWidth = 260"
+        />
+      </template>
+      <main class="center">
+        <TabBar v-if="shell.state && !shell.state.welcome" />
+        <ReviewBar />
+        <div class="workspace">
+          <div ref="container" class="stage" @mousedown="onMouseDown" @mousemove="onMouseMove" @wheel="onWheel" @contextmenu.prevent>
+            <canvas ref="canvas" />
+            <div
+              v-show="cursor.visible"
+              class="cursor"
+              :style="{
+                transform: `translate(${cursor.left}px, ${cursor.top}px)`,
+                width: `${cursor.width}px`,
+                height: `${cursor.height}px`,
+                lineHeight: `${cursor.height}px`,
+                background: cursor.bg,
+                color: cursor.fg,
+                font: cursorFont,
+              }"
+            >{{ cursor.text }}</div>
+            <Welcome v-if="shell.state?.welcome" />
+            <p v-if="error" class="window-error">{{ error }}</p>
+            <div v-if="showStats" class="stats">
+              key to drawn · median {{ stats.median }} ms · 95% {{ stats.slow }} ms · {{ stats.count }} keys
+            </div>
+          </div>
+          <MarkdownPreview
+            v-if="preview"
+            class="side"
+            :text="preview.text"
+            :path="preview.path"
+            :line="preview.line"
+            :theme="preview.theme"
+          />
+          <AppPreview v-else-if="app" class="side" :url="app.url" :root="app.root" @failed="(message) => (error = message)" />
+        </div>
+      </main>
     </div>
-  </div>
-  <MarkdownPreview
-    v-if="preview"
-    class="side"
-    :text="preview.text"
-    :path="preview.path"
-    :line="preview.line"
-    :theme="preview.theme"
-  />
-  <AppPreview v-else-if="app" class="side" :url="app.url" :root="app.root" @failed="(message) => (error = message)" />
+    <StatusBar />
+    <CommandPalette />
   </div>
 </template>
 
 <style>
-html,
-body,
-#app {
-  margin: 0;
+.app {
+  display: flex;
+  flex-direction: column;
   height: 100%;
-  overflow: hidden;
-  background: #1a1b26;
 }
 
-.window {
+.body {
   display: flex;
-  height: 100%;
+  flex: 1;
+  min-height: 0;
+}
+
+.sidebar {
+  flex: none;
+  min-width: 0;
+  border-right: 1px solid var(--lovince-color-line);
+}
+
+.sidebar-handle {
+  flex: none;
+  width: 5px;
+  margin-left: -3px;
+  margin-right: -2px;
+  z-index: 3;
+  cursor: col-resize;
+}
+
+.sidebar-handle:hover,
+.sidebar-handle:active {
+  background: color-mix(in oklch, var(--lovince-color-accent) 60%, transparent);
+}
+
+.center {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.workspace {
+  display: flex;
+  flex: 1;
+  min-height: 0;
 }
 
 .side {
@@ -255,7 +385,7 @@ canvas {
   white-space: pre;
 }
 
-.error {
+.window-error {
   position: absolute;
   inset: auto 16px 16px;
   margin: 0;

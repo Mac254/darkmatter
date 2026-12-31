@@ -53,10 +53,34 @@ pub fn to_json(value: &Value) -> Json {
     }
 }
 
+pub fn from_json(value: &Json) -> Value {
+    match value {
+        Json::Null => Value::Nil,
+        Json::Bool(flag) => Value::Boolean(*flag),
+        Json::Number(number) => number
+            .as_i64()
+            .map(Value::from)
+            .or_else(|| number.as_u64().map(Value::from))
+            .unwrap_or_else(|| Value::F64(number.as_f64().unwrap_or_default())),
+        Json::String(text) => Value::from(text.as_str()),
+        Json::Array(items) => Value::Array(items.iter().map(from_json).collect()),
+        Json::Object(entries) => {
+            Value::Map(entries.iter().map(|(key, item)| (Value::from(key.as_str()), from_json(item))).collect())
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn round_trips_json_values() {
+        let value =
+            json!({ "path": "/tmp/a.ts", "id": 4, "big": u64::MAX, "ratio": 0.5, "on": false, "list": [null, "x"] });
+        assert_eq!(to_json(&from_json(&value)), value);
+    }
 
     #[test]
     fn converts_nested_values() {

@@ -1,0 +1,119 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { claude, run, shell } from './state'
+
+const language = computed(() => {
+  const type = shell.state?.file.filetype ?? ''
+  const names: Readonly<Record<string, string>> = {
+    typescript: 'TypeScript',
+    typescriptreact: 'TypeScript React',
+    javascript: 'JavaScript',
+    javascriptreact: 'JavaScript React',
+    vue: 'Vue',
+    svelte: 'Svelte',
+    css: 'CSS',
+    scss: 'SCSS',
+    html: 'HTML',
+    json: 'JSON',
+    markdown: 'Markdown',
+    lua: 'Lua',
+    rust: 'Rust',
+    python: 'Python',
+  }
+  return names[type] ?? (type ? type[0]?.toUpperCase() + type.slice(1) : '')
+})
+</script>
+
+<template>
+  <footer v-if="shell.state" class="status" aria-label="Status">
+    <button type="button" class="item" title="Switch branch" @click="run('Git', 'Switch Branch')">
+      <span class="glyph" aria-hidden="true">&#xe725;</span>{{ shell.state.branch ?? 'No branch' }}
+    </button>
+    <button type="button" class="item" title="Problems" @click="run('View', 'Problems')">
+      <span class="count error">✕ {{ shell.state.problems.errors }}</span>
+      <span class="count warning">⚠ {{ shell.state.problems.warnings }}</span>
+    </button>
+    <span class="spacer" />
+    <span v-if="!shell.state.welcome && shell.state.file.editing" class="item plain">Ln {{ shell.cursor.line }}, Col {{ shell.cursor.column }}</span>
+    <span v-if="language && !shell.state.welcome && shell.state.file.editing" class="item plain">{{ language }}</span>
+    <span v-if="shell.state.tools.length" class="item plain" :title="shell.state.tools.join(', ')">
+      <span class="ready" aria-hidden="true" />{{ shell.state.tools.length === 1 ? shell.state.tools[0] : `${shell.state.tools.length} language tools` }}
+    </span>
+    <button
+      type="button"
+      class="item"
+      :title="shell.state.claude.connected ? 'Claude can see your editor' : 'Open Claude'"
+      @click="claude('toggle')"
+    >
+      <span class="ready" :class="{ off: !shell.state.claude.connected }" aria-hidden="true" />Claude
+    </button>
+    <span class="item plain mode">{{ shell.state.mode }}</span>
+  </footer>
+</template>
+
+<style scoped>
+.status {
+  display: flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 6px;
+  background: var(--lovince-color-surface-raised);
+  border-top: 1px solid var(--lovince-color-line);
+  color: var(--lovince-color-fg-muted);
+  font-size: 12px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+}
+
+button.item {
+  cursor: pointer;
+}
+
+button.item:hover {
+  background: var(--lovince-color-hover);
+  color: var(--lovince-color-fg);
+}
+
+.glyph {
+  font-family: 'JetBrainsMono Nerd Font', 'Symbols Nerd Font', monospace;
+}
+
+.count.error {
+  color: var(--lovince-color-danger-ink);
+}
+
+.count.warning {
+  color: var(--lovince-color-warning-ink);
+}
+
+.ready {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--lovince-color-success-ink);
+}
+
+.ready.off {
+  background: var(--lovince-color-fg-subtle);
+}
+
+.mode {
+  font-variant-numeric: tabular-nums;
+}
+</style>

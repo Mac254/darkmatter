@@ -1,4 +1,5 @@
 mod app;
+mod shell;
 
 use nvim_host::{Batch, Host, Launch, Mouse, Notice, Sink};
 use serde::{Serialize, Serializer};
@@ -125,6 +126,7 @@ fn attach(
     let sink = WindowSink { channel: on_redraw, notices: on_notice, app, retired: Arc::clone(&retired) };
     let host = Host::spawn(&launch(), sink)?;
     host.set_var("darkmatter_window", 1)?;
+    host.set_var("darkmatter_app", 1)?;
     host.attach(width, height)?;
     *slot = Some(Attached { host, retired });
     Ok(())
@@ -168,7 +170,9 @@ pub fn run() {
             app::app_open,
             app::app_bounds,
             app::app_reload,
-            app::app_close
+            app::app_close,
+            shell::list_folder,
+            shell::ui_action
         ])
         .run(tauri::generate_context!())
         .expect("the Darkmatter window failed to start");
