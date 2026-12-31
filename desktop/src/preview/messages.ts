@@ -59,3 +59,25 @@ export const readPreviewMessage = (payload: unknown): PreviewMessage | null => {
       return null
   }
 }
+
+export type AppMessage = { readonly kind: 'open'; readonly url: string; readonly root: string } | { readonly kind: 'close' }
+
+const isLocalUrl = (value: unknown): value is string => {
+  if (typeof value !== 'string') return false
+  try {
+    const url = new URL(value)
+    const host = url.hostname
+    return /^https?:$/.test(url.protocol) && (host === 'localhost' || host.endsWith('.localhost') || host === '127.0.0.1' || host === '[::1]')
+  } catch {
+    return false
+  }
+}
+
+export const readAppMessage = (payload: unknown): AppMessage | null => {
+  if (!isFields(payload)) return null
+  if (payload.kind === 'close') return { kind: 'close' }
+  if (payload.kind === 'open' && isLocalUrl(payload.url) && typeof payload.root === 'string') {
+    return { kind: 'open', url: payload.url, root: payload.root }
+  }
+  return null
+}

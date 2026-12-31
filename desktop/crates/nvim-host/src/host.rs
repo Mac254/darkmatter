@@ -212,6 +212,10 @@ impl Host {
     pub fn command(&self, command: &str) -> Result<()> {
         self.client.notify("nvim_command", vec![command.into()])
     }
+
+    pub fn exec_lua(&self, code: &str, args: Vec<Value>) -> Result<()> {
+        self.client.notify("nvim_exec_lua", vec![code.into(), Value::Array(args)])
+    }
 }
 
 impl Drop for Host {

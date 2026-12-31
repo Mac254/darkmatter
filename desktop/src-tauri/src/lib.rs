@@ -1,3 +1,5 @@
+mod app;
+
 use nvim_host::{Batch, Host, Launch, Mouse, Notice, Sink};
 use serde::{Serialize, Serializer};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -17,6 +19,12 @@ enum Error {
     NoBenchOutput,
     #[error("could not write the benchmark result: {0}")]
     Write(#[from] std::io::Error),
+    #[error("the preview only shows local addresses, not {0}")]
+    Address(String),
+    #[error("the main window is missing")]
+    NoWindow,
+    #[error(transparent)]
+    Tauri(#[from] tauri::Error),
 }
 
 impl Serialize for Error {
@@ -149,7 +157,19 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .manage(Session::default())
-        .invoke_handler(tauri::generate_handler![launch_options, trace, attach, input, resize, mouse, save_bench])
+        .invoke_handler(tauri::generate_handler![
+            launch_options,
+            trace,
+            attach,
+            input,
+            resize,
+            mouse,
+            save_bench,
+            app::app_open,
+            app::app_bounds,
+            app::app_reload,
+            app::app_close
+        ])
         .run(tauri::generate_context!())
         .expect("the Darkmatter window failed to start");
 }
