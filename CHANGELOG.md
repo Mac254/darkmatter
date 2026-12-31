@@ -19,6 +19,10 @@ Versions are numbered `major.minor.patch`. A new **patch** fixes problems, a new
 - **The Darkmatter window is an app**: title bar, file list, tabs, status bar, welcome screen and a command palette (`Ctrl+Shift+P`), with no modes to learn
 - **Claude in the window**: a Claude button, a status dot that shows when Claude can see your editor, and Accept and Reject buttons for the changes it suggests
 - The window recovers unsaved text after a crash instead of asking about swap files
+- **Files in the window**: new file and folder buttons, a right-click menu, rename with `F2`, move to the bin with `Delete`, and paths like `components/cart/Cart.vue` that create their folders
+- **Source Control in the window**: changed and staged files, stage and unstage, commit with a message, pull and push, and a count on the side rail
+- **Path bar**: shows where the open file is, with back and forward; click any part to find it in the file list
+- Every icon in the window shows a tooltip with its shortcut
 - **Markdown preview** beside the file in the Darkmatter window, following the cursor, with Mermaid diagrams, maths and coloured code
 - Mermaid diagrams and maths draw inside Markdown files in Kitty, Ghostty and WezTerm
 
