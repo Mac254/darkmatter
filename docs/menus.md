@@ -50,17 +50,21 @@ Panels, problems, themes and reading.
 | Next Problem | Jumps to the next error and explains it. | `F8` |
 | Previous Problem | Jumps to the error before and explains it. | `Shift+F8` |
 | Markdown Reading View | Switches between formatted and plain Markdown. | `Space` `u` `m` |
-| Markdown in Browser | Shows this Markdown file as a web page. | `Space` `c` `p` |
+| Markdown Preview | Shows the formatted page, with diagrams and maths. | `Space` `c` `p` |
 | Fold Long Lines | Fits long lines to the panel, or stops doing so. | `Alt+Z` |
 | Rules for This File | Shows which code rules and formatter this file follows. |  |
 | Default Code Rules | Checks projects that have no rules of their own. |  |
 | Hints and Usage Counts | Shows or hides the grey notes beside your code. |  |
 | Notifications | Shows earlier messages. | `Space` `n` |
-| Motion | Chooses full, subtle or no movement. |  |
+| Motion | Sets each animation, or picks a preset. |  |
 | Menu Names | Shows or hides File, Edit and the rest in the top bar. |  |
 | Reset Layout | Puts every panel back in its first place. |  |
 | Type Like VS Code | Keeps files ready to type in, or goes back to Vim. | `Space` `i` `v` |
 | Themes | Changes the colours, with a live preview. | `Space` `i` `t` |
+| Fonts | Chooses or downloads a font, with a live preview. | `Space` `i` `f` |
+| Bigger Font | Makes the text in the window bigger. | `Ctrl+=` |
+| Smaller Font | Makes the text in the window smaller. | `Ctrl+-` |
+| Default Font Size | Puts the text size back to normal. | `Ctrl+0` |
 | Background Image | Chooses a wallpaper for the window. | `Space` `i` `b` |
 | Extensions | Adds or removes languages and tools. | `Ctrl+Shift+X` |
 

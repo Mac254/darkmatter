@@ -2,7 +2,7 @@
 
 Open the list with `Space` `i` `x` or `:Darkmatter extensions`. Type to search, press `Enter` to install or remove, then press `Esc`. You can reload straight away or keep working.
 
-When you open a file type that has no support yet, Darkmatter asks once whether to add it.
+When you open a file type that has no support yet, Darkmatter asks once whether to add it. A project that uses Tailwind CSS is offered the Tailwind extension the same way.
 
 These are Neovim extensions. VS Code extensions do not work here.
 
