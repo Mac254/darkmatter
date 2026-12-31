@@ -5,8 +5,23 @@ use std::path::{Path, PathBuf};
 use tauri::State;
 
 const LIMIT: usize = 2000;
-const ACTIONS: &[&str] =
-    &["open_file", "open_project", "switch", "close", "new_file", "save", "command", "claude", "review", "ready"];
+const ACTIONS: &[&str] = &[
+    "open_file",
+    "open_project",
+    "switch",
+    "close",
+    "new_file",
+    "save",
+    "command",
+    "claude",
+    "review",
+    "show_changes",
+    "back",
+    "forward",
+    "moved",
+    "removed",
+    "ready",
+];
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Entry {
