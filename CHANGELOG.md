@@ -16,6 +16,9 @@ Versions are numbered `major.minor.patch`. A new **patch** fixes problems, a new
 - **Creative coding** extension: GLSL and WGSL support, shader colours inside JavaScript strings, GSAP, three.js, React Three Fiber and TresJS snippets, and an offer to add `@types/three`
 - **App preview**: `Space c w` runs your dev server and shows the app beside the code in the Darkmatter window; `Alt`+click any part to open the component that draws it
 - **Desktop window**: `darkmatter --desktop` opens Darkmatter in its own window, built with `scripts/build-desktop.sh`
+- **The Darkmatter window is an app**: title bar, file list, tabs, status bar, welcome screen and a command palette (`Ctrl+Shift+P`), with no modes to learn
+- **Claude in the window**: a Claude button, a status dot that shows when Claude can see your editor, and Accept and Reject buttons for the changes it suggests
+- The window recovers unsaved text after a crash instead of asking about swap files
 - **Markdown preview** beside the file in the Darkmatter window, following the cursor, with Mermaid diagrams, maths and coloured code
 - Mermaid diagrams and maths draw inside Markdown files in Kitty, Ghostty and WezTerm
 

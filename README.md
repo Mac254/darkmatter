@@ -30,7 +30,7 @@ darkmatter --last
 
 `--gui` needs [Neovide](https://neovide.dev). A [Nerd Font](https://www.nerdfonts.com) is needed for icons.
 
-`--desktop` opens the new Darkmatter window, which shows a Markdown preview beside the file. Build it once with `scripts/build-desktop.sh`, which needs Rust and Bun.
+`--desktop` opens Darkmatter as an app, with a file list, tabs, a command palette, Claude buttons and previews beside the file. Build it once with `scripts/build-desktop.sh`, which needs Rust and Bun.
 
 ## What is included
 
