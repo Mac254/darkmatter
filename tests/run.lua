@@ -737,6 +737,64 @@ test("motion can be turned down", function()
   equal(vim.g.snacks_animate, true)
 end)
 
+test("each animation can be set on its own and presets come back", function()
+  local motion = require("darkmatter.motion")
+  local notify = vim.notify
+  motion.set("trail", 0.6)
+  equal(motion.saved().preset, "custom")
+  equal({ motion.level().trail, motion.level().cursor }, { 0.6, 0.05 })
+  equal(vim.g.neovide_cursor_trail_size, 0.6)
+  motion.set("trail", 0.3)
+  equal(motion.saved(), { preset = "full", custom = {}, system = true })
+  motion.set("indent", false)
+  equal({ vim.g.snacks_animate_indent, vim.g.snacks_animate_scroll }, { false, true })
+  motion.set_preset("subtle")
+  equal(motion.level().map, "subtle")
+  local ok = pcall(motion.set, "trail", 99)
+  equal(ok, false)
+  vim.notify = notify
+  state.set("motion", nil)
+  motion.apply()
+end)
+
+test("saved motion is read safely, including the old format", function()
+  local motion = require("darkmatter.motion")
+  state.set("motion", "subtle")
+  equal(motion.level().id, "subtle")
+  state.set("motion", { preset = "nonsense", custom = { trail = 99, cursor = 0.08 } })
+  equal(motion.saved(), { preset = "full", custom = { cursor = 0.08 }, system = true })
+  state.set("motion", nil)
+end)
+
+test("the system's reduce motion turns everything off unless you opt out", function()
+  local motion = require("darkmatter.motion")
+  motion.system_reduced = true
+  motion.apply()
+  equal({ motion.level().id, motion.level().spinners, vim.g.snacks_animate }, { "off", false, false })
+  local rows = motion.rows()
+  assert(rows[2].note:find("less motion", 1, true), rows[2].note)
+  motion.follow_system(false)
+  equal(motion.level().id, "full")
+  motion.system_reduced = false
+  state.set("motion", nil)
+  motion.apply()
+end)
+
+test("every motion preset sets every control to an allowed value", function()
+  local motion = require("darkmatter.motion")
+  for _, level in ipairs(motion.levels) do
+    for _, control in ipairs(motion.controls) do
+      local value = level.values[control.id]
+      assert(
+        vim.iter(control.choices):any(function(choice)
+          return choice[2] == value
+        end),
+        level.id .. " " .. control.id
+      )
+    end
+  end
+end)
+
 test("loading states follow the work and always end", function()
   local busy = require("darkmatter.busy")
   equal(busy.elapsed(4900), "")
@@ -1221,6 +1279,236 @@ test("user templates are valid Lua", function()
     local path = vim.fn.stdpath("config") .. "/templates/" .. file.path:gsub("^lua/", "")
     assert(loadfile(path))
   end
+end)
+
+test("fonts list each family once, with icon fonts first", function()
+  local fonts = require("darkmatter.fonts")
+  local output = table.concat({
+    "Fira Code,Fira Code Light",
+    "JetBrainsMono Nerd Font,JetBrainsMono NF,JetBrainsMono NF Medium",
+    "JetBrainsMono Nerd Font,JetBrainsMono NF",
+    "DejaVu Sans Mono",
+    ".Hidden Mono",
+    "",
+  }, "\n")
+  equal(fonts.parse(output), { "JetBrainsMono Nerd Font", "DejaVu Sans Mono", "Fira Code" })
+end)
+
+test("a downloaded font picks its main Nerd Font family", function()
+  local fonts = require("darkmatter.fonts")
+  local before = { "DejaVu Sans Mono" }
+  local after = {
+    "DejaVu Sans Mono",
+    "FiraCode Nerd Font Propo",
+    "FiraCode Nerd Font Mono",
+    "FiraCode Nerd Font",
+  }
+  equal(fonts.best_family(before, after), "FiraCode Nerd Font")
+  equal(fonts.best_family(after, after), nil)
+end)
+
+test("font settings are read safely and sizes stay in range", function()
+  local fonts = require("darkmatter.fonts")
+  equal(fonts.settings(), fonts.default)
+  state.set("font", { family = 42, size = "huge" })
+  equal(fonts.settings(), fonts.default)
+  state.set("font", { family = "Hack Nerd Font", size = 400 })
+  equal(fonts.settings(), { family = "Hack Nerd Font", size = fonts.limits.largest })
+  equal(fonts.save({ size = 1 }).size, fonts.limits.smallest)
+end)
+
+test("the window font adds the folder icons when they are available", function()
+  local fonts, folders = require("darkmatter.fonts"), require("darkmatter.folders")
+  local has_font = folders.has_font
+  folders.has_font = function()
+    return true
+  end
+  equal(fonts.guifont({ family = "Hack Nerd Font", size = 13 }), "Hack Nerd Font,Darkmatter Icons:h13")
+  folders.has_font = function()
+    return false
+  end
+  equal(fonts.guifont({ family = "Hack Nerd Font", size = 13 }), "Hack Nerd Font:h13")
+  folders.has_font = has_font
+end)
+
+test("every downloadable font has a unique id, a label and a working address", function()
+  local fonts, seen = require("darkmatter.fonts"), {}
+  for _, download in ipairs(fonts.downloads) do
+    assert(not seen[download.id], "duplicate font " .. download.id)
+    seen[download.id] = true
+    assert(type(download.label) == "string" and download.label ~= "", download.id)
+    assert(fonts.url(download):match("^https://github%.com/.+/releases/latest/download/.+%.[%w.]+$"), download.id)
+  end
+end)
+
+local function project(files)
+  local root = vim.fn.tempname()
+  vim.fn.mkdir(root, "p")
+  for name, content in pairs(files) do
+    vim.fn.mkdir(vim.fs.dirname(root .. "/" .. name), "p")
+    vim.fn.writefile(vim.split(content, "\n"), root .. "/" .. name)
+  end
+  return vim.uv.fs_realpath(root)
+end
+
+test("Tailwind is recognised from its config or its package", function()
+  local tailwind = require("darkmatter.tailwind")
+  tailwind.forget()
+  local configured = project({ ["tailwind.config.ts"] = "export default {}", ["src/app.tsx"] = "" })
+  local version_four = project({
+    ["package.json"] = vim.json.encode({ devDependencies = { ["@tailwindcss/vite"] = "^4.0.0" } }),
+    ["src/main.css"] = '@import "tailwindcss";',
+  })
+  local plain = project({ ["package.json"] = vim.json.encode({ dependencies = { vue = "^3.5.0" } }) })
+  equal(tailwind.uses(configured .. "/src/app.tsx"), true)
+  equal(tailwind.uses(version_four .. "/src/main.css"), true)
+  equal(tailwind.uses(plain .. "/index.ts"), false)
+  equal(tailwind.uses(""), false)
+  equal(tailwind.depends_on_tailwind({ peerDependencies = { tailwindcss = "*" } }), true)
+  equal(tailwind.depends_on_tailwind("nonsense"), false)
+end)
+
+test("Tailwind classes are completed inside cn(), cva() and ui props", function()
+  local settings = require("darkmatter.tailwind").settings().tailwindCSS
+  for _, name in ipairs({ "cn", "clsx", "cva", "tv", "twMerge" }) do
+    assert(vim.tbl_contains(settings.classFunctions, name), name)
+  end
+  for _, name in ipairs({ "class", "className", "ui" }) do
+    assert(vim.tbl_contains(settings.classAttributes, name), name)
+  end
+  if vim.fn.executable("node") == 0 then
+    return
+  end
+  local script = [[
+    const [patterns, sample] = JSON.parse(process.argv[1])
+    const found = []
+    for (const pattern of patterns) {
+      const [container, inner] = Array.isArray(pattern) ? pattern : [pattern]
+      for (const match of sample.matchAll(new RegExp(container, "g"))) {
+        if (!inner) found.push(match[1])
+        else for (const part of match[1].matchAll(new RegExp(inner, "g"))) found.push(part[1])
+      }
+    }
+    console.log(JSON.stringify(found))
+  ]]
+  local sample = "const a = tw`px-2 flex`; const b = { ui: { root: 'gap-4', title: \"text-sm font-bold\" } }"
+  local result = vim
+    .system({ "node", "-e", script, vim.json.encode({ settings.experimental.classRegex, sample }) }, { text = true })
+    :wait()
+  equal(result.code, 0)
+  equal(vim.json.decode(result.stdout), { "px-2 flex", "gap-4", "text-sm font-bold" })
+end)
+
+test("a Tailwind project is offered the Tailwind extension once", function()
+  local extensions, tailwind = require("darkmatter.extensions"), require("darkmatter.tailwind")
+  tailwind.forget()
+  local root = project({ ["tailwind.config.js"] = "module.exports = {}", ["index.html"] = "<div></div>" })
+  vim.cmd.edit(root .. "/index.html")
+  local buffer = vim.api.nvim_get_current_buf()
+  local select, asked = vim.ui.select, nil
+  vim.ui.select = function(_, options)
+    asked = options.prompt
+  end
+  local offered = extensions.suggest_for_project(buffer)
+  vim.wait(200, function()
+    return asked ~= nil
+  end)
+  equal(offered and offered.id, "tailwind")
+  assert(asked and asked:find("Tailwind CSS", 1, true), asked)
+  equal(extensions.suggest_for_project(buffer), nil)
+  vim.ui.select = select
+  vim.cmd("bwipeout!")
+end)
+
+test("creative coding finds imports and the right package manager", function()
+  local creative = require("darkmatter.creative")
+  local imports = creative.imports({
+    'import * as THREE from "three"',
+    "import { OrbitControls } from 'three/addons/controls/OrbitControls.js'",
+    'import { useGSAP } from "@gsap/react"',
+    'import "./style.css"',
+  })
+  equal(imports, { three = true, ["@gsap/react"] = true, ["."] = true })
+  local bun = project({ ["bun.lock"] = "", ["package.json"] = "{}" })
+  local plain = project({ ["package.json"] = "{}" })
+  equal(creative.package_manager(bun), { "bun", "add", "-d" })
+  equal(creative.package_manager(plain), { "npm", "install", "--save-dev" })
+  equal(creative.needs_types(plain, imports), { "@types/three" })
+  vim.fn.mkdir(plain .. "/node_modules/@types/three", "p")
+  equal(creative.needs_types(plain, imports), {})
+end)
+
+test("shaders inside JavaScript strings are highlighted", function()
+  local files = vim.api.nvim_get_runtime_file("after/queries/ecma/injections.scm", true)
+  assert(#files > 0, "missing shader injection queries")
+  local listed = vim.treesitter.query.get_files("javascript", "injections")
+  assert(vim.tbl_contains(listed, files[1]), "JavaScript does not load the shader queries")
+  if not vim.treesitter.language.add("javascript") then
+    return
+  end
+  local code = table.concat({
+    "const a = /* glsl */ `void main() {}`",
+    "const b = wgsl`fn main() {}`",
+    "const c = frag`void main() {}`",
+    "const d = `plain text`",
+  }, "\n")
+  local query = vim.treesitter.query.parse("javascript", table.concat(vim.fn.readfile(files[1]), "\n"))
+  local root = vim.treesitter.get_string_parser(code, "javascript"):parse()[1]:root()
+  local languages = {}
+  for _, match, metadata in query:iter_matches(root, code) do
+    for id, nodes in pairs(match) do
+      if query.captures[id] == "injection.content" then
+        local row = nodes[1]:range()
+        languages[row + 1] = metadata["injection.language"]
+      end
+    end
+  end
+  equal(languages, { "glsl", "wgsl", "glsl" })
+end)
+
+test("creative snippets are valid and each prefix is unique per language", function()
+  local folder = require("darkmatter.creative").snippets_folder()
+  local package = vim.json.decode(table.concat(vim.fn.readfile(folder .. "/package.json"), "\n"))
+  local prefixes = {}
+  for _, entry in ipairs(package.contributes.snippets) do
+    local snippets = vim.json.decode(table.concat(vim.fn.readfile(folder .. "/" .. entry.path), "\n"))
+    for name, snippet in pairs(snippets) do
+      assert(type(snippet.prefix) == "string" and type(snippet.description) == "string", name)
+      assert(type(snippet.body) == "table" and #snippet.body > 0, name)
+      for _, language in ipairs(entry.language) do
+        prefixes[language] = prefixes[language] or {}
+        assert(not prefixes[language][snippet.prefix], language .. " repeats " .. snippet.prefix)
+        prefixes[language][snippet.prefix] = true
+      end
+    end
+  end
+end)
+
+test("the Markdown preview sends the page, the cursor line and readable colours", function()
+  local preview = require("darkmatter.preview")
+  equal(preview.available(), false)
+  equal(preview.open(), false)
+  local buffer = vim.api.nvim_create_buf(true, false)
+  vim.api.nvim_buf_set_lines(buffer, 0, -1, false, { "# Title", "", "Some $x^2$ maths" })
+  local message = preview.message(buffer)
+  equal(message.kind, "markdown")
+  equal(message.text, "# Title\n\nSome $x^2$ maths")
+  equal(message.line, 1)
+  local readable = require("darkmatter.readable")
+  local function color(text)
+    assert(type(text) == "string" and text:match("^#%x%x%x%x%x%x$"), tostring(text))
+    return tonumber(text:sub(2), 16)
+  end
+  local theme = message.theme
+  local page = color(theme.page)
+  for _, role in ipairs({ "quiet", "accent", "string", "keyword", "number" }) do
+    assert(readable.contrast(color(theme[role]), page) >= 4.5, role)
+  end
+  assert(readable.contrast(color(theme.ink), page) >= 7, "ink")
+  color(theme.panel)
+  color(theme.line)
+  assert(vim.tbl_contains({ "full", "subtle", "off" }, theme.motion), theme.motion)
+  vim.api.nvim_buf_delete(buffer, { force = true })
 end)
 
 io.stdout:write(("\n%d passed, %d failed\n"):format(results.passed, #results.failed))
