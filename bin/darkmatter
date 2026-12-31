@@ -8,6 +8,7 @@ usage() {
     'Usage: darkmatter [options] [file or folder ...]' \
     '' \
     '  --gui       open in its own window' \
+    '  --desktop   open in the new desktop window, with a Markdown preview' \
     '  --last      reopen the last project' \
     '  --update    download the latest version and plugins' \
     '  --health    check the installation' \
@@ -109,6 +110,19 @@ case "${1:-}" in
     done
     exec "$window" --no-tabs --wayland_app_id darkmatter --x11-wm-class darkmatter \
       ${appearance[@]+"${appearance[@]}"} ${files[@]+"${files[@]}"} -- ${options[@]+"${options[@]}"}
+    ;;
+  --desktop)
+    shift
+    install_icons
+    desktop="$(command -v darkmatter-desktop || true)"
+    if [ -z "$desktop" ] && [ -x "$HOME/.local/bin/darkmatter-desktop" ]; then
+      desktop="$HOME/.local/bin/darkmatter-desktop"
+    fi
+    if [ -z "$desktop" ]; then
+      echo 'The desktop window is not built yet. Run scripts/build-desktop.sh in the Darkmatter folder.' >&2
+      exit 1
+    fi
+    exec "$desktop" "$@"
     ;;
   --last)
     exec nvim '+Darkmatter last'
