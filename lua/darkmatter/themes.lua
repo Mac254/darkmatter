@@ -4,6 +4,7 @@ local M = { default = "darkmatter-dark" }
 
 M.items = {
   { name = "darkmatter-dark", label = "Darkmatter Dark", background = "dark" },
+  { name = "darkmatter-black", label = "Darkmatter Black", background = "dark" },
   { name = "darkmatter-light", label = "Darkmatter Light", background = "light" },
   { name = "tokyonight-storm", label = "Tokyo Night Storm", background = "dark" },
   { name = "tokyonight-night", label = "Tokyo Night", background = "dark" },

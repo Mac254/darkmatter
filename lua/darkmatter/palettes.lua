@@ -30,6 +30,14 @@ M["darkmatter-dark"] = {
   },
 }
 
+M["darkmatter-black"] = vim.tbl_extend("force", M["darkmatter-dark"], {
+  bg = "#0a0a0b",
+  bg_dark = "#050506",
+  bg_highlight = "#161618",
+  selection = "#3b4558",
+  subtle = "#4d4d53",
+})
+
 M["darkmatter-light"] = {
   background = "light",
   bg = "#ffffff",
