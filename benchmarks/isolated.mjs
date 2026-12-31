@@ -1,4 +1,4 @@
-import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
@@ -28,7 +28,8 @@ export const createHome = () => {
     XDG_STATE_HOME: join(folder, 'state'),
     XDG_CACHE_HOME: join(folder, 'cache'),
   }
-  return { folder, env, remove: () => rmSync(folder, { recursive: true, force: true }) }
+  const trust = (project) => writeFileSync(join(data, 'trust.json'), JSON.stringify({ folders: [realpathSync(project)] }))
+  return { folder, env, trust, remove: () => rmSync(folder, { recursive: true, force: true }) }
 }
 
 export const median = (values) => {

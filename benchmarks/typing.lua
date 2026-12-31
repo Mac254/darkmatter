@@ -29,7 +29,7 @@ vim.fn.jobwait({ terminal }, 5000)
 vim.fn.jobstop(terminal)
 
 local shown = vim.fn.readfile(output .. ".shown")
-assert(#shown >= count, #shown .. " of " .. count .. " letters were drawn")
+assert(#shown == count, #shown .. " letters were drawn, not " .. count)
 local result = {}
 for index, began in ipairs(times) do
   result[index] = tonumber(tonumber(shown[index]) - began) / 1e6

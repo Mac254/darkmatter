@@ -22,6 +22,7 @@ const sample = (lines) => {
 export const measureTyping = (home, sizes) => {
   const project = join(home.folder, 'sample')
   mkdirSync(project)
+  home.trust(project)
   writeFileSync(join(project, 'package.json'), '{ "name": "sample" }')
   writeFileSync(join(project, 'tsconfig.json'), '{ "compilerOptions": { "strict": true, "target": "es2022" } }')
   return sizes.map((lines) => {

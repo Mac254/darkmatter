@@ -35,6 +35,7 @@ const parts = {
   typing: () => measureTyping(home, values.map(Number)),
   editors: async () => {
     const project = resolve(values[0])
+    home.trust(project)
     return { ...results.editors, ...(await measureEditors(home, project, resolve(project, values[1]), values[2])) }
   },
 }
