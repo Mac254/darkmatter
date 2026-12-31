@@ -1,0 +1,21 @@
+{
+  "GSAP in Vue": {
+    "prefix": "gvue",
+    "description": "GSAP in a Vue component, cleaned up on unmount",
+    "body": [
+      "import { gsap } from \"gsap\"",
+      "import { onMounted, onUnmounted, useTemplateRef } from \"vue\"",
+      "",
+      "const root = useTemplateRef<HTMLElement>(\"${1:root}\")",
+      "let context: gsap.Context | undefined",
+      "",
+      "onMounted(() => {",
+      "  context = gsap.context(() => {",
+      "    gsap.from(${2:\".box\"}, { y: 40, opacity: 0, stagger: 0.1 })",
+      "  }, root.value ?? undefined)",
+      "})",
+      "",
+      "onUnmounted(() => context?.revert())$0"
+    ]
+  }
+}

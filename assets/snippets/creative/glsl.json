@@ -1,0 +1,37 @@
+{
+  "fragment shader": {
+    "prefix": "frag",
+    "description": "GLSL: fragment shader",
+    "body": [
+      "precision highp float;",
+      "",
+      "uniform float uTime;",
+      "varying vec2 vUv;",
+      "",
+      "void main() {",
+      "  ${1:gl_FragColor = vec4(vUv, 0.5 + 0.5 * sin(uTime), 1.0);}",
+      "}$0"
+    ]
+  },
+  "vertex shader": {
+    "prefix": "vert",
+    "description": "GLSL: vertex shader",
+    "body": [
+      "varying vec2 vUv;",
+      "",
+      "void main() {",
+      "  vUv = uv;",
+      "  ${1:gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);}",
+      "}$0"
+    ]
+  },
+  "remap": {
+    "prefix": "remap",
+    "description": "GLSL: map a value from one range to another",
+    "body": [
+      "float remap(float value, float inMin, float inMax, float outMin, float outMax) {",
+      "  return outMin + (value - inMin) * (outMax - outMin) / (inMax - inMin);",
+      "}$0"
+    ]
+  }
+}

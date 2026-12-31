@@ -78,7 +78,15 @@ M.items = {
     category = "Languages",
     name = "Tailwind CSS",
     module = lazyvim("lang.tailwind"),
-    about = "Class completion, hover and colour previews",
+    about = "Class completion, colour swatches and conflicts, also inside cn() and cva()",
+  },
+  {
+    id = "creative",
+    category = "Languages",
+    name = "Creative coding",
+    module = own("creative"),
+    about = "GLSL and WGSL shaders, plus GSAP, three.js, React Three Fiber and TresJS snippets",
+    ft = { "glsl", "wgsl" },
   },
   {
     id = "python",

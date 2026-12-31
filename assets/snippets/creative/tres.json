@@ -1,0 +1,22 @@
+{
+  "TresJS scene": {
+    "prefix": "tres-scene",
+    "description": "TresJS: three.js scene in a Vue component",
+    "body": [
+      "<script setup lang=\"ts\">",
+      "import { TresCanvas } from \"@tresjs/core\"",
+      "</script>",
+      "",
+      "<template>",
+      "  <TresCanvas clear-color=\"${1:#1a1b26}\" window-size>",
+      "    <TresPerspectiveCamera :position=\"[0, 0, 5]\" />",
+      "    <TresMesh>",
+      "      <TresBoxGeometry />",
+      "      <TresMeshNormalMaterial />",
+      "    </TresMesh>",
+      "    <TresAmbientLight :intensity=\"0.5\" />",
+      "  </TresCanvas>",
+      "</template>$0"
+    ]
+  }
+}
