@@ -1553,6 +1553,95 @@ test("clicking in the app only opens files inside the project", function()
   equal(app.resolve(root, ""), nil)
 end)
 
+test("the app window picks a swap file answer without asking", function()
+  local ui = require("darkmatter.app_ui")
+  local function alive()
+    return true
+  end
+  local function gone()
+    return false
+  end
+  equal(ui.swap_choice({ pid = vim.fn.getpid() + 1, dirty = 1 }, alive), "o")
+  equal(ui.swap_choice({ pid = vim.fn.getpid(), dirty = 0 }, alive), "d")
+  equal(ui.swap_choice({ pid = 4242, dirty = 1 }, gone), "r")
+  equal(ui.swap_choice({ pid = 4242, dirty = 0 }, gone), "d")
+end)
+
+test("the app window opens only files inside the project", function()
+  local ui = require("darkmatter.app_ui")
+  local root = project({ ["src/App.vue"] = "<template />" })
+  local outside = project({ ["secret.txt"] = "key" })
+  vim.uv.fs_symlink(outside, root .. "/link")
+  local real = vim.uv.fs_realpath(root)
+  equal(ui.inside(root, root .. "/src/App.vue"), real .. "/src/App.vue")
+  equal(ui.inside(root, outside .. "/secret.txt"), nil)
+  equal(ui.inside(root, root .. "/link/secret.txt"), nil)
+  equal(ui.inside(root, root .. "/../" .. vim.fs.basename(outside) .. "/secret.txt"), nil)
+  equal(ui.inside(root, ""), nil)
+  equal(ui.inside(root, 42), nil)
+end)
+
+test("the app window runs only the actions it knows", function()
+  local ui = require("darkmatter.app_ui")
+  equal(ui.actions.shell, nil)
+  equal(ui.action("shell", { command = "rm -rf ~" }), nil)
+  for _, name in ipairs({
+    "open_file",
+    "open_project",
+    "switch",
+    "close",
+    "new_file",
+    "save",
+    "command",
+    "claude",
+    "review",
+    "ready",
+  }) do
+    equal(type(ui.actions[name]), "function")
+  end
+end)
+
+test("the app window state lists tabs, cursor and claude", function()
+  local ui = require("darkmatter.app_ui")
+  local root = project({ ["a.ts"] = "const a = 1", ["b.ts"] = "const b = 2" })
+  vim.cmd.cd(root)
+  vim.cmd.edit(root .. "/a.ts")
+  vim.cmd.edit(root .. "/b.ts")
+  local state = ui.state()
+  equal(state.root, vim.fn.getcwd())
+  equal(state.welcome, false)
+  equal(state.file.editing, true)
+  equal(state.claude, { connected = false, open = false })
+  local labels = vim.tbl_map(function(tab)
+    return tab.label
+  end, state.tabs)
+  assert(vim.tbl_contains(labels, "a.ts") and vim.tbl_contains(labels, "b.ts"), vim.inspect(labels))
+  equal(ui.cursor(), { line = 1, column = 1 })
+  vim.cmd("silent! %bwipeout!")
+end)
+
+test("the app window lists every menu command for its palette", function()
+  local ui = require("darkmatter.app_ui")
+  local commands = ui.commands()
+  assert(#commands > 50, "expected the full menu, got " .. #commands)
+  for _, command in ipairs(commands) do
+    assert(command.menu ~= "" and command.name ~= "", vim.inspect(command))
+    assert(require("darkmatter.menus").action(command.menu, command.name), vim.inspect(command))
+  end
+end)
+
+test("typing like VS Code is on by default only in the app window", function()
+  local direct = require("darkmatter.direct")
+  local before = vim.g.darkmatter_app
+  vim.g.darkmatter_app = nil
+  equal(direct.enabled(), false)
+  vim.g.darkmatter_app = 1
+  equal(direct.enabled(), true)
+  state.set("type_directly", false)
+  equal(direct.enabled(), false)
+  vim.g.darkmatter_app = before
+end)
+
 io.stdout:write(("\n%d passed, %d failed\n"):format(results.passed, #results.failed))
 for _, failure in ipairs(results.failed) do
   io.stdout:write("FAIL " .. failure .. "\n")

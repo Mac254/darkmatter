@@ -51,6 +51,9 @@ function M.remember(path)
 end
 
 local function show_start()
+  if vim.g.darkmatter_app == 1 then
+    return
+  end
   if vim.bo.filetype ~= "snacks_dashboard" then
     Snacks.dashboard.open({ buf = vim.api.nvim_get_current_buf(), win = vim.api.nvim_get_current_win() })
   end
@@ -68,7 +71,9 @@ local function restore()
   else
     show_start()
   end
-  vim.cmd("Neotree show dir=" .. vim.fn.fnameescape(vim.fn.getcwd()))
+  if vim.g.darkmatter_app ~= 1 then
+    vim.cmd("Neotree show dir=" .. vim.fn.fnameescape(vim.fn.getcwd()))
+  end
 end
 
 local function close_everything()
@@ -111,7 +116,9 @@ function M.resume(path, files)
     return restore()
   end
   show_start()
-  vim.cmd("Neotree show dir=" .. vim.fn.fnameescape(path))
+  if vim.g.darkmatter_app ~= 1 then
+    vim.cmd("Neotree show dir=" .. vim.fn.fnameescape(path))
+  end
 end
 
 function M.open(path)

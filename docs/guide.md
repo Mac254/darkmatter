@@ -187,6 +187,22 @@ Changed words are marked inside each line. `Space` `g` `Shift+V` closes the comp
 
 **Undo This Change** cannot be taken back once the file is closed.
 
+## The Darkmatter window
+
+`darkmatter --desktop` opens Darkmatter as an app. It has a title bar with a search box, a side rail, a file list, tabs, a status bar and a welcome screen with your recent projects. Typing works like any other editor: **Type like VS Code** is on by default here, so there are no modes. To turn it off, choose **Type Like VS Code** in the command palette.
+
+| Key | Action |
+| --- | --- |
+| `Ctrl` `Shift` `P` or `F1` | Search every command |
+| `Ctrl` `B` | Show or hide the file list |
+| `Alt` `C` | Open or close Claude |
+
+The file list hides what `.gitignore` hides. Click a folder to open it and a file to edit it, or use the arrow keys and `Enter`. A dot on a tab means unsaved changes. A red name means errors. Middle-click a tab to close it.
+
+When Claude suggests a change, a bar above the file names it with **Accept** and **Reject** buttons. The dot beside **Claude** in the status bar turns green once Claude can see your editor.
+
+If Darkmatter closed without saving, the window recovers your unsaved text when you open the file again. If the file is open in another window, it opens read-only instead.
+
 ## Read Markdown
 
 Markdown files open formatted, with headings, tables, checkboxes and code blocks. Start typing to edit the plain text. `Space` `u` `m` switches formatting off and on.

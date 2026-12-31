@@ -46,7 +46,11 @@ local shortcuts = {
 local selection_shortcuts = { "<C-/>", "<C-_>", "<C-.>", "<A-Up>", "<A-Down>", "<A-c>" }
 
 function M.enabled()
-  return require("darkmatter.state").get(setting) == true
+  local chosen = require("darkmatter.state").get(setting)
+  if vim.g.darkmatter_app == 1 then
+    return chosen ~= false
+  end
+  return chosen == true
 end
 
 function M.editable(window)

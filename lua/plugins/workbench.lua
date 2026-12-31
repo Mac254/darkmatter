@@ -8,6 +8,7 @@ return {
     opts = {
       notifier = { margin = { top = 1, right = 1, bottom = 0 } },
       dashboard = {
+        enabled = vim.g.darkmatter_app ~= 1,
         preset = {
           header = "D A R K M A T T E R",
           keys = {
@@ -128,6 +129,7 @@ return {
   },
   {
     "nvim-lualine/lualine.nvim",
+    cond = vim.g.darkmatter_app ~= 1,
     opts = function(_, opts)
       opts.sections.lualine_b = {
         "branch",

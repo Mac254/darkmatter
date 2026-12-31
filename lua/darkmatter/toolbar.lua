@@ -312,6 +312,9 @@ local function run(action)
 end
 
 function M.setup()
+  if vim.g.darkmatter_app == 1 then
+    return
+  end
   _G.DarkmatterMenuClick = function(index)
     run(function()
       menus.popup(index)
