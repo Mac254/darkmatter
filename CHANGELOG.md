@@ -7,7 +7,7 @@ Versions are numbered `major.minor.patch`. A new **patch** fixes problems, a new
 ### Added
 
 - **Darkmatter Black**: Darkmatter Dark's colours on a near-black background
-- 27 more dark themes, including Dracula, One Dark, Nord, Monokai Pro, Night Owl, Ayu, Everforest, Carbonfox and Cyberdream; the window takes its colours from each
+- 22 more dark themes, including Dracula, One Dark, Nord, Monokai Pro, Night Owl, Ayu, Everforest, Carbonfox and Cyberdream; the window takes its colours from each
 - **Loading states**: a spinner and the time taken for pushing, pulling, committing, updates and scans, which turns into the result
 - The status bar says when the language tools are starting, working and ready
 - The Claude panel and the Code Map show that they are starting instead of staying blank
