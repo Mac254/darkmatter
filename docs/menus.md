@@ -51,6 +51,8 @@ Panels, problems, themes and reading.
 | Previous Problem | Jumps to the error before and explains it. | `Shift+F8` |
 | Markdown Reading View | Switches between formatted and plain Markdown. | `Space` `u` `m` |
 | Markdown Preview | Shows the formatted page, with diagrams and maths. | `Space` `c` `p` |
+| App Preview | Runs your app and shows it beside the code. | `Space` `c` `w` |
+| App Preview at an Address | Shows an app you already started. |  |
 | Fold Long Lines | Fits long lines to the panel, or stops doing so. | `Alt+Z` |
 | Rules for This File | Shows which code rules and formatter this file follows. |  |
 | Default Code Rules | Checks projects that have no rules of their own. |  |

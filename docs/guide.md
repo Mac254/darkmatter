@@ -203,6 +203,17 @@ return {
 }
 ```
 
+## Preview your app
+
+In the Darkmatter window (`darkmatter --desktop`), `Space` `c` `w` runs your app and shows it beside the code. Darkmatter starts the project's `dev` script, or `start`, `serve` or `preview` if there is no `dev`, with the project's own package manager. When the script prints its address, the app opens. Saving a file updates it the way your dev server normally does, and ↻ reloads it.
+
+Hold `Alt` over the app to see which component draws each part and where it is written. `Alt`+click opens that file at that line. This works with:
+
+- **React** and **Svelte** in development, at the exact line, with nothing to set up
+- **Vue**, at the component's file. For the exact line, add `vite-plugin-vue-inspector` or `code-inspector-plugin` to the project
+
+Press `Space` `c` `w` again to close the preview and stop the dev script. If your app is already running, choose **View › App Preview at an Address** instead.
+
 ## Tailwind CSS
 
 Open a project that uses Tailwind, and Darkmatter offers the Tailwind extension once. It finds Tailwind 3 by its `tailwind.config` file and Tailwind 4 by the `tailwindcss` or `@tailwindcss/vite` package.

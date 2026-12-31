@@ -25,6 +25,13 @@ A folder counts as trusted only by its real location, so a link inside a trusted
 - It can do one thing to the editor: open a file that is on the map. It never sends a path, only a number.
 - It stops 45 seconds after you close the window.
 
+## The app preview
+
+- It runs your project's dev script only after you trust the project.
+- It shows only addresses on your own computer, such as `localhost` or `127.0.0.1`. Links to other sites open in your browser instead.
+- The page can do one thing to the editor: ask to open a file at a line. Files outside the project, including through links, are refused.
+- The dev script stops when you close the preview or Darkmatter.
+
 ## What is left to you
 
 - **Trusting a project lets it run code**, just as in other editors.
