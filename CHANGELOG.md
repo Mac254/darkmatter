@@ -14,6 +14,7 @@ Versions are numbered `major.minor.patch`. A new **patch** fixes problems, a new
 - **Motion settings**: each kind of movement has its own setting under View › Motion, with Full, Subtle and Off presets and the system's Reduce motion respected
 - **Tailwind CSS**: offered for projects that use it, with completion inside `cn()`, `clsx()`, `cva()`, `tv()`, `twMerge()` and `ui` props, colour swatches and conflict warnings
 - **Creative coding** extension: GLSL and WGSL support, shader colours inside JavaScript strings, GSAP, three.js, React Three Fiber and TresJS snippets, and an offer to add `@types/three`
+- **Desktop window**: `darkmatter --desktop` opens Darkmatter in its own window, built with `scripts/build-desktop.sh`
 - **Markdown preview** beside the file in the Darkmatter window, following the cursor, with Mermaid diagrams, maths and coloured code
 - Mermaid diagrams and maths draw inside Markdown files in Kitty, Ghostty and WezTerm
 
