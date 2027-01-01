@@ -126,5 +126,14 @@ onMounted(() => {
   --journey-text: var(--lovince-color-fg);
   --journey-radius: 10px;
   --journey-overlay-blur: 2px;
+  --journey-tooltip-width: 24rem;
+}
+
+.journey-tooltip__foot {
+  flex-wrap: wrap;
+}
+
+.journey-tooltip__actions {
+  margin-left: auto;
 }
 </style>
