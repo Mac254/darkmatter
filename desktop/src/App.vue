@@ -26,11 +26,13 @@ import DropZones from './shell/DropZones.vue'
 import ToolBar from './shell/ToolBar.vue'
 import { startTour, tour } from './shell/tour'
 import { startDrag } from './shell/dock'
+import { onGallery, onGalleryFont, onGalleryFonts, onGalleryTheme } from './shell/gallery'
 import { act, applyTheme, focusEditor, readCommands, readCursor, readState, readTheme, shell } from './shell/state'
 import { enableTrace, trace } from './trace'
 
 const MarkdownPreview = defineAsyncComponent(() => import('./preview/MarkdownPreview.vue'))
 const AppPreview = defineAsyncComponent(() => import('./preview/AppPreview.vue'))
+const Gallery = defineAsyncComponent(() => import('./shell/Gallery.vue'))
 const WindowTour = defineAsyncComponent(() => import('./shell/WindowTour.vue'))
 
 const container = ref<HTMLDivElement>()
@@ -150,6 +152,14 @@ const onUi = (payload: unknown) => {
     if (cursor) shell.cursor = cursor
   } else if (kind === 'commands') {
     shell.commands = readCommands(payload)
+  } else if (kind === 'gallery') {
+    onGallery(payload)
+  } else if (kind === 'gallery_fonts') {
+    onGalleryFonts(payload)
+  } else if (kind === 'gallery_font') {
+    onGalleryFont(payload)
+  } else if (kind === 'gallery_theme') {
+    onGalleryTheme(payload)
   } else if (kind === 'relaunch') {
     const root = typeof payload === 'object' && payload !== null && 'root' in payload && typeof payload.root === 'string' ? payload.root : ''
     void invoke('relaunch', { root })
@@ -430,6 +440,7 @@ const handlePlace: Readonly<Record<string, string>> = {
     </div>
     <StatusBar />
     <CommandPalette />
+    <Gallery />
     <DropZones />
     <WindowTour v-if="tour.wanted" />
   </div>

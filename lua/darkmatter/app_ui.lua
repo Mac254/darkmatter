@@ -225,6 +225,33 @@ function M.theme()
   send("theme", theme)
 end
 
+function M.gallery_fonts(downloading)
+  local fonts = require("darkmatter.fonts")
+  fonts.installed(function(families)
+    local installed, downloads = fonts.choices(families)
+    send("gallery_fonts", { installed = installed, downloads = downloads, downloading = downloading or "" })
+  end)
+end
+
+function M.gallery(tab)
+  if not channel() then
+    return false
+  end
+  local gallery = require("darkmatter.gallery")
+  local function themes()
+    send("gallery", { tab = tab, themes = gallery.themes(), theme = require("darkmatter.themes").current() })
+  end
+  if #gallery.missing() > 0 then
+    send("gallery", { tab = tab, loading = true, theme = require("darkmatter.themes").current() })
+    vim.defer_fn(themes, 80)
+  else
+    themes()
+  end
+  send("gallery_font", require("darkmatter.fonts").settings())
+  M.gallery_fonts()
+  return true
+end
+
 function M.inside(root, path)
   if type(path) ~= "string" or path == "" then
     return nil
@@ -508,8 +535,46 @@ M.actions = {
   open_guide = function(args)
     M.open_guide(type(args) == "table" and args.name or "window")
   end,
+  gallery_theme = function(args)
+    local themes = require("darkmatter.themes")
+    if type(args.id) == "string" and themes.find(args.id) then
+      themes.save(args.id)
+      send("gallery_theme", { id = themes.current() })
+    end
+  end,
+  gallery_font = function(args)
+    local fonts = require("darkmatter.fonts")
+    local changes = {}
+    if type(args.family) == "string" and args.family ~= "" then
+      changes.family = args.family
+    end
+    if tonumber(args.size) then
+      changes.size = tonumber(args.size)
+    end
+    if next(changes) then
+      send("gallery_font", vim.tbl_extend("force", fonts.save(changes), { change = tonumber(args.change) }))
+    end
+  end,
+  gallery_download = function(args)
+    local fonts = require("darkmatter.fonts")
+    local download = type(args.id) == "string" and fonts.find_download(args.id)
+    if not download then
+      return
+    end
+    M.gallery_fonts(download.id)
+    fonts.install(download, function(family, problem)
+      if family then
+        send("gallery_font", fonts.save({ family = family }))
+        vim.notify("Font: " .. family)
+      else
+        vim.notify(problem, vim.log.levels.ERROR)
+      end
+      M.gallery_fonts()
+    end)
+  end,
   close_map = function()
     require("darkmatter.map.window").stop()
+    require("darkmatter.html_preview").stop()
   end,
   apply_extensions = function()
     require("darkmatter.maintenance").sync()

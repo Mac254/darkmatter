@@ -56,6 +56,7 @@ Panels, problems, themes and reading.
 | Markdown Preview | Shows the formatted page, with diagrams and maths. | `Space` `c` `p` |
 | App Preview | Runs your app and shows it beside the code. | `Space` `c` `w` |
 | App Preview at an Address | Shows an app you already started. |  |
+| Live HTML Preview | Shows this HTML file, updating as you type. |  |
 | Fold Long Lines | Fits long lines to the panel, or stops doing so. | `Alt+Z` |
 | Rules for This File | Shows which code rules and formatter this file follows. |  |
 | Default Code Rules | Checks projects that have no rules of their own. |  |

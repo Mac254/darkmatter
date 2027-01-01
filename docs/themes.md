@@ -1,6 +1,8 @@
 # Themes
 
-Open the list with `Space` `i` `t` or `:Darkmatter themes`. Move through it to preview each theme, press `Enter` to keep one, or `Esc` to go back.
+In the Darkmatter window, **Themes** on the side rail, **View › Themes** or `Space` `i` `t` opens the gallery. Every theme is drawn as a small editor in its own colours, so you can compare them side by side. Search by name, show only **Dark** or **Light** ones, and click a theme to use it at once. The first time, Darkmatter reads the colours of every theme, which takes a moment; after that the gallery opens straight away.
+
+In a terminal, the same shortcut opens a list instead. Move through it to preview each theme, press `Enter` to keep one, or `Esc` to go back.
 
 Darkmatter Dark, Darkmatter Black and Darkmatter Light are made for this editor. Darkmatter Black is Darkmatter Dark on a near-black background. Also included:
 
@@ -9,7 +11,9 @@ Darkmatter Dark, Darkmatter Black and Darkmatter Light are made for this editor.
 
 ## Fonts
 
-Open the list with `Space` `i` `f` or **View › Fonts**. Installed monospace fonts come first, and each one shows as you move to it. Below them are about 70 free coding fonts, such as JetBrains Mono, Fira Code, Cascadia Code, Iosevka, Monaspace and Maple Mono. Choose one and Darkmatter downloads and installs it.
+In the Darkmatter window, `Space` `i` `f` or **View › Fonts** opens the **Fonts** tab of the same gallery. Each installed coding font shows a line of code in its own letters, so you can see joined symbols like `=>` and tell `0`, `O`, `1`, `l` and `I` apart. Type your own sample text, change the size with − and + or the slider, and click a font to use it. Below them are about 70 free coding fonts, such as JetBrains Mono, Fira Code, Cascadia Code, Iosevka, Monaspace and Maple Mono. Click **Download** and Darkmatter downloads, installs and switches to it.
+
+In a terminal, the same shortcut opens a list: installed fonts first, each showing as you move to it, then the fonts you can download.
 
 | Action | Shortcut |
 | --- | --- |

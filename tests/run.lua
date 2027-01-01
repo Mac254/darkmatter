@@ -1765,6 +1765,60 @@ test("grouped closing picks the right files", function()
   end
 end)
 
+test("the live html preview serves only project files and adds live reload", function()
+  local html = require("darkmatter.html_preview")
+  local root = vim.fn.tempname()
+  vim.fn.mkdir(root .. "/pages", "p")
+  vim.fn.mkdir(root .. "/.git", "p")
+  vim.fn.writefile({ "<html><body><p>Hi</p></body></html>" }, root .. "/index.html")
+  vim.fn.writefile({ "<p>About</p>" }, root .. "/pages/about.html")
+  vim.fn.writefile({ "body{}" }, root .. "/style.css")
+  vim.fn.writefile({ "secret" }, root .. "/.env")
+  vim.fn.writefile({ "[core]" }, root .. "/.git/config")
+  local real = vim.uv.fs_realpath(root)
+  equal(html.resolve(root, "/"), real .. "/index.html")
+  equal(html.resolve(root, "/style.css"), real .. "/style.css")
+  equal(html.resolve(root, "/pages/"), nil)
+  equal(html.resolve(root, "/pages/about.html"), real .. "/pages/about.html")
+  equal(html.resolve(root, "/.env"), nil)
+  equal(html.resolve(root, "/.git/config"), nil)
+  equal(html.resolve(root, "/../" .. vim.fs.basename(root) .. "/style.css"), nil)
+  equal(html.resolve(root, "/%2e%2e/etc/passwd"), nil)
+  local page = html.content(real .. "/index.html")
+  assert(page:find("data%-darkmatter%-live") < page:find("</body>"), "the reload script goes before </body>")
+  assert(html.content(real .. "/pages/about.html"):find("data%-darkmatter%-live"), "pages without a body still reload")
+  equal(html.content(real .. "/style.css"), "body{}\n")
+  local buffer = vim.fn.bufadd(real .. "/style.css")
+  vim.fn.bufload(buffer)
+  vim.api.nvim_buf_set_lines(buffer, 0, -1, false, { "body{color:red}" })
+  equal(html.content(real .. "/style.css"), "body{color:red}\n")
+  vim.api.nvim_buf_delete(buffer, { force = true })
+  equal(html.is_html("a/b.htm"), true)
+  equal(html.is_html("a/b.vue"), false)
+end)
+
+test("the gallery reads a palette and lists fonts to choose", function()
+  local palette = require("darkmatter.gallery").palette()
+  for _, name in ipairs({ "page", "panel", "ink", "quiet", "line", "accent", "string", "keyword", "number", "type" }) do
+    assert(type(palette[name]) == "string" and palette[name]:match("^#%x%x%x%x%x%x$"), name .. " is a colour")
+  end
+  equal(type(palette.dark), "boolean")
+  local fonts = require("darkmatter.fonts")
+  local installed, downloads = fonts.choices({ "JetBrainsMono Nerd Font", "Adobe Blank", "Fira Code" })
+  equal(installed, {
+    { family = "JetBrainsMono Nerd Font", icons = true },
+    { family = "Fira Code", icons = false },
+  })
+  equal(
+    vim.iter(downloads):any(function(download)
+      return download.id == "JetBrainsMono"
+    end),
+    false
+  )
+  equal(fonts.find_download("FiraCode").label, "Fira Code")
+  equal(fonts.find_download("Nothing"), nil)
+end)
+
 io.stdout:write(("\n%d passed, %d failed\n"):format(results.passed, #results.failed))
 for _, failure in ipairs(results.failed) do
   io.stdout:write("FAIL " .. failure .. "\n")

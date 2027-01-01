@@ -5,7 +5,9 @@ function M.extensions()
 end
 
 function M.themes()
-  require("darkmatter.themes").pick()
+  if not require("darkmatter.app_ui").gallery("themes") then
+    require("darkmatter.themes").pick()
+  end
 end
 
 function M.settings()
@@ -57,7 +59,9 @@ function M.folder()
 end
 
 function M.fonts()
-  require("darkmatter.fonts").pick()
+  if not require("darkmatter.app_ui").gallery("fonts") then
+    require("darkmatter.fonts").pick()
+  end
 end
 
 function M.app()
@@ -151,6 +155,7 @@ function M.setup()
   require("darkmatter.terminal").setup()
   require("darkmatter.reading").setup()
   require("darkmatter.app_preview").setup()
+  require("darkmatter.html_preview").setup()
   require("darkmatter.extensions").setup()
   require("darkmatter.release").setup()
 end

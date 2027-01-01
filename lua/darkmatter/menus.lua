@@ -217,6 +217,13 @@ M.items = {
         about = "Shows an app you already started.",
       },
       {
+        "Live HTML Preview",
+        function()
+          require("darkmatter.html_preview").open()
+        end,
+        about = "Shows this HTML file, updating as you type.",
+      },
+      {
         "Fold Long Lines",
         function()
           require("darkmatter.scroll").toggle_fold()
