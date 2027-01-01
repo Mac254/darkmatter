@@ -76,8 +76,7 @@ const onClick = (event: MouseEvent) => {
   <aside class="preview" :style="style" aria-label="Markdown preview">
     <header class="preview-bar">
       <span class="preview-name" :title="path">{{ name }}</span>
-      <span class="preview-hint">Space c p closes</span>
-      <button type="button" class="preview-close" title="Close the preview (Space c p)" aria-label="Close the preview" @click="run('View', 'Markdown Preview')">×</button>
+      <button type="button" class="preview-close" title="Close the preview" aria-label="Close the preview" @click="run('View', 'Markdown Preview')">×</button>
     </header>
     <div ref="page" class="preview-page">
       <article ref="article" class="markdown" v-html="html" @click="onClick" />
@@ -111,11 +110,6 @@ const onClick = (event: MouseEvent) => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.preview-hint {
-  flex: none;
-  color: var(--preview-quiet);
 }
 
 .preview-page {
@@ -283,7 +277,7 @@ const onClick = (event: MouseEvent) => {
   place-items: center;
   width: 24px;
   height: 24px;
-  margin-left: 6px;
+  flex: none;
   border: 0;
   border-radius: 6px;
   background: transparent;
