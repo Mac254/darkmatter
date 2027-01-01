@@ -372,7 +372,7 @@ M.items = {
       {
         "Toggle Terminal",
         function()
-          Snacks.terminal.toggle(nil, { win = { position = "bottom", height = 0.3 } })
+          require("darkmatter.terminal").toggle()
         end,
         "Ctrl+`",
         about = "Shows or hides the terminal. It keeps running.",
@@ -380,14 +380,15 @@ M.items = {
       {
         "New Terminal",
         function()
-          Snacks.terminal.open()
+          require("darkmatter.terminal").new()
         end,
+        "Ctrl+Shift+`",
         about = "Opens one more terminal.",
       },
       {
         "Terminal on the Right",
         function()
-          Snacks.terminal.open(nil, { win = { position = "right", width = 0.4 } })
+          require("darkmatter.terminal").right()
         end,
         about = "Opens a terminal beside the code.",
       },
