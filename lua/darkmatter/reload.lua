@@ -120,6 +120,9 @@ end
 
 local function restart(found)
   close_comparisons()
+  if vim.g.darkmatter_app == 1 and require("darkmatter.app_ui").relaunch() then
+    return
+  end
   local resume = vim.json.encode({
     path = vim.fn.getcwd(),
     files = has_files(),

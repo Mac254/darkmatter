@@ -150,6 +150,9 @@ const onUi = (payload: unknown) => {
     if (cursor) shell.cursor = cursor
   } else if (kind === 'commands') {
     shell.commands = readCommands(payload)
+  } else if (kind === 'relaunch') {
+    const root = typeof payload === 'object' && payload !== null && 'root' in payload && typeof payload.root === 'string' ? payload.root : ''
+    void invoke('relaunch', { root })
   } else if (kind === 'tour') {
     startTour()
   } else if (kind === 'extensions') {
