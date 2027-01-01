@@ -10,6 +10,9 @@ return {
       "ClaudeCodeFocus",
       "ClaudeCodeSend",
     },
-    opts = { terminal = { split_side = "right", split_width_percentage = 0.35 } },
+    opts = {
+      terminal_cmd = "claude --permission-mode auto",
+      terminal = { split_side = "right", split_width_percentage = 0.35 },
+    },
   },
 }

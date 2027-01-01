@@ -119,7 +119,7 @@ Open and hide terminals.
 | Action | What it does | Shortcut |
 | --- | --- | --- |
 | Toggle Terminal | Shows or hides the terminal. It keeps running. | `` Ctrl+` `` |
-| New Terminal | Opens one more terminal. |  |
+| New Terminal | Opens one more terminal. | `` Ctrl+Shift+` `` |
 | Terminal on the Right | Opens a terminal beside the code. |  |
 
 ## Claude

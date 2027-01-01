@@ -32,6 +32,8 @@ Some terminals do not send `Ctrl+Shift` combinations. Use the `Space` version th
 | --- | --- | --- |
 | Explorer | `Ctrl+B` | `Space` `e` |
 | Terminal | `` Ctrl+` `` | `Space` `f` `t` |
+| New terminal | `` Ctrl+Shift+` `` |  |
+| Paste in the terminal | `Ctrl` `Shift` `V` |  |
 | Source control | `Ctrl+Shift+G` | `Space` `g` `e` |
 | Problems | `Ctrl+Shift+M` | `Space` `x` `x` |
 | Extensions | `Ctrl+Shift+X` | `Space` `i` `x` |

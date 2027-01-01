@@ -6,6 +6,18 @@ local usages = {
 return {
   {
     "neovim/nvim-lspconfig",
+    opts = function(_, opts)
+      local eslint = opts.servers and opts.servers.eslint
+      if type(eslint) == "table" then
+        eslint.settings = vim.tbl_deep_extend("force", eslint.settings or {}, {
+          workingDirectory = { mode = "location" },
+          workingDirectories = { mode = "location" },
+        })
+      end
+    end,
+  },
+  {
+    "neovim/nvim-lspconfig",
     opts = {
       diagnostics = require("darkmatter.problems").config,
       inlay_hints = { enabled = false },
