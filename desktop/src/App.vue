@@ -406,6 +406,7 @@ const handlePlace: Readonly<Record<string, string>> = {
               :line="preview.line"
               :theme="preview.theme"
               :guide="preview.buffer === 0"
+              :library="preview.library"
             />
             <AppPreview
               v-else-if="app"

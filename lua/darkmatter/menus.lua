@@ -443,6 +443,13 @@ M.items = {
         end,
         about = "Opens the guide to the Darkmatter window.",
       },
+      {
+        "Documentation",
+        function()
+          require("darkmatter.app_ui").open_guide("guide")
+        end,
+        about = "Opens every Darkmatter guide, with search.",
+      },
       { "Keyboard Shortcuts", pick("keymaps"), "Space s k", about = "Searches every shortcut." },
       { "Help Pages", pick("help"), "Space s h", about = "Searches the Neovim manual." },
       { "Health Check", darkmatter("health"), "Space i h", about = "Checks that every tool is installed." },

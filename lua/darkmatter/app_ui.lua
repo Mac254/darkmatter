@@ -292,15 +292,56 @@ function M.extensions()
   return { items = items, changed = not vim.deep_equal(loaded_extensions or installed, installed) }
 end
 
-local guides = { window = true, guide = true, shortcuts = true, extensions = true }
+M.guide_groups = {
+  { name = "Getting started", guides = { "install", "window", "guide" } },
+  { name = "Using Darkmatter", guides = { "shortcuts", "menus", "extensions", "themes", "settings" } },
+  { name = "How it works", guides = { "how-it-works", "security", "development", "benchmarks" } },
+}
+
+local function guide_path(name)
+  return vim.fs.joinpath(vim.fn.resolve(vim.fn.stdpath("config")), "docs", name .. ".md")
+end
+
+local function read_guide(name)
+  local file = io.open(guide_path(name), "r")
+  if not file then
+    return nil
+  end
+  local text = file:read("*a")
+  file:close()
+  return text
+end
+
+function M.library(current)
+  local guides = {}
+  for _, group in ipairs(M.guide_groups) do
+    for _, name in ipairs(group.guides) do
+      local text = read_guide(name)
+      if text then
+        local title = text:match("^#%s+([^\n]+)") or name
+        guides[#guides + 1] = { name = name, title = title, group = group.name, text = text }
+      end
+    end
+  end
+  return { current = current, guides = guides }
+end
+
+local function is_guide(name)
+  for _, group in ipairs(M.guide_groups) do
+    if vim.tbl_contains(group.guides, name) then
+      return true
+    end
+  end
+  return false
+end
 
 function M.open_guide(name)
-  name = guides[name] and name or "window"
-  local path = vim.fs.joinpath(vim.fn.resolve(vim.fn.stdpath("config")), "docs", name .. ".md")
+  name = is_guide(name) and name or "window"
+  local path = guide_path(name)
   if vim.fn.filereadable(path) == 0 then
     return vim.notify("The guide is missing. Update Darkmatter to get it back.", vim.log.levels.WARN)
   end
-  if require("darkmatter.preview").document(path) then
+  if require("darkmatter.preview").document(path, M.library(name)) then
     return
   end
   vim.api.nvim_set_current_win(require("darkmatter.changes").editor_window())
