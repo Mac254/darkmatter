@@ -162,9 +162,20 @@ function M.available()
   return vim.fn.has("mac") == 1 or vim.env.WAYLAND_DISPLAY ~= nil or vim.env.DISPLAY ~= nil
 end
 
+local shown = nil
+
+local function hide()
+  local channel = shown and vim.g.darkmatter_app == 1 and require("darkmatter.preview").window_channel()
+  if channel then
+    vim.rpcnotify(channel, "darkmatter_app", { kind = "close", url = shown })
+  end
+  shown = nil
+end
+
 local function show(address)
   local channel = vim.g.darkmatter_app == 1 and require("darkmatter.preview").window_channel()
   if channel then
+    shown = address
     return vim.rpcnotify(
       channel,
       "darkmatter_app",
@@ -250,6 +261,7 @@ function M.open(root, relative)
         if current == opened then
           current = nil
           pcall(vim.api.nvim_del_augroup_by_name, "darkmatter_map_window")
+          vim.schedule(hide)
         end
       end)
       current = opened

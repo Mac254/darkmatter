@@ -130,7 +130,7 @@ const onApp = (payload: unknown) => {
   const message = readAppMessage(payload)
   if (!message) return trace(`ignored app message ${JSON.stringify(payload).slice(0, 200)}`)
   if (message.kind === 'close') {
-    app.value = undefined
+    if (!message.url || app.value?.url === message.url) app.value = undefined
     return
   }
   preview.value = undefined
