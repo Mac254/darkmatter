@@ -138,7 +138,7 @@ export const shell = reactive({
   palette: false,
 })
 
-export type Action = 'open_file' | 'open_project' | 'switch' | 'close' | 'new_file' | 'save' | 'command' | 'claude' | 'review' | 'moved' | 'removed' | 'show_changes' | 'back' | 'forward' | 'split' | 'extensions' | 'extension' | 'apply_extensions' | 'ready'
+export type Action = 'open_file' | 'open_project' | 'switch' | 'close' | 'new_file' | 'save' | 'command' | 'claude' | 'review' | 'moved' | 'removed' | 'show_changes' | 'back' | 'forward' | 'split' | 'extensions' | 'extension' | 'apply_extensions' | 'close_map' | 'show_commit' | 'open_guide' | 'ready'
 
 export const act = (name: Action, args: Readonly<Record<string, unknown>> = {}) =>
   invoke('ui_action', { name, args }).catch((reason: unknown) => {

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { LvButton } from '@lovince/ui-vue/button'
 import { computed, onMounted } from 'vue'
 import AppIcon from './AppIcon.vue'
 import Tip from './Tip.vue'
@@ -20,6 +21,12 @@ const groups = computed(() => {
   return [...found.entries()]
 })
 
+const selected = computed(() => extensions.items.find((item) => item.id === extensions.selected) ?? null)
+
+const choose = (item: Extension) => {
+  extensions.selected = item.id
+}
+
 onMounted(() => void loadExtensions())
 </script>
 
@@ -28,9 +35,9 @@ onMounted(() => void loadExtensions())
     <header class="head">
       <span class="title">Extensions</span>
       <Tip label="Refresh">
-        <button type="button" class="head-button" aria-label="Refresh" @click="loadExtensions()">
+        <LvButton class="head-button" aria-label="Refresh" @click="loadExtensions()">
           <AppIcon name="refresh" :size="14" />
-        </button>
+        </LvButton>
       </Tip>
     </header>
 
@@ -41,33 +48,63 @@ onMounted(() => void loadExtensions())
 
     <div v-if="extensions.changed" class="apply" role="status">
       <span>Changes take effect after they are applied.</span>
-      <button type="button" class="apply-button" @click="applyExtensions()">Apply now</button>
+      <LvButton class="apply-button" @click="applyExtensions()">Apply now</LvButton>
     </div>
 
-    <div class="list">
+    <div v-if="selected" class="details" aria-live="polite">
+      <LvButton class="back" @click="extensions.selected = null">‹ All extensions</LvButton>
+      <div class="details-head">
+        <span class="big-glyph" :style="{ color: selected.color ?? undefined }" aria-hidden="true">{{ selected.icon }}</span>
+        <div class="text">
+          <h2 class="details-name">{{ selected.name }}</h2>
+          <span class="about">{{ selected.category }} · {{ selected.installed ? 'Installed' : 'Not installed' }}</span>
+        </div>
+      </div>
+      <LvButton v-if="selected.installed" class="action remove wide" @click="setExtension(selected.id, false)">Remove</LvButton>
+      <LvButton v-else class="action wide" @click="setExtension(selected.id, true)">Install</LvButton>
+      <p class="details-about">{{ selected.about }}.</p>
+      <dl class="facts">
+        <template v-if="selected.types.length">
+          <dt>Turns on for</dt>
+          <dd>{{ selected.types.map((type) => `.${type}`).join(', ') }} files, and asks to install when you open one</dd>
+        </template>
+        <template v-if="selected.needs">
+          <dt>Needs</dt>
+          <dd>{{ selected.needs }}</dd>
+        </template>
+        <template v-if="selected.included">
+          <dt>Comes with Darkmatter</dt>
+          <dd>Installed from the start. You can remove it.</dd>
+        </template>
+        <dt>After changes</dt>
+        <dd>Press Apply now to download and set it up. It works in Neovim, not VS Code.</dd>
+      </dl>
+    </div>
+
+    <div v-else class="list">
       <p v-if="extensions.loaded && shown.length === 0" class="empty">No extension matches “{{ extensions.query }}”.</p>
 
       <template v-if="installed.length">
         <h3 class="section">Installed <span class="count">{{ installed.length }}</span></h3>
-        <div v-for="item in installed" :key="item.id" class="item">
+        <div v-for="item in installed" :key="item.id" class="item" role="button" tabindex="0" :aria-label="`${item.name} details`" @click="choose(item)" @keydown.enter.self="choose(item)">
           <span class="glyph" :style="{ color: item.color ?? undefined }" aria-hidden="true">{{ item.icon }}</span>
           <div class="text">
             <span class="name">{{ item.name }}</span>
             <span class="about">{{ item.about }}</span>
           </div>
-          <button type="button" class="action remove" :aria-label="`Remove ${item.name}`" @click="setExtension(item.id, false)">Remove</button>
+          <LvButton class="action remove" :aria-label="`Remove ${item.name}`" @click.stop="setExtension(item.id, false)">Remove</LvButton>
         </div>
       </template>
 
       <template v-for="[category, items] in groups" :key="category">
         <h3 class="section">{{ category }} <span class="count">{{ items.length }}</span></h3>
-        <div v-for="item in items" :key="item.id" class="item">
+        <div v-for="item in items" :key="item.id" class="item" role="button" tabindex="0" :aria-label="`${item.name} details`" @click="choose(item)" @keydown.enter.self="choose(item)">
           <span class="glyph" :style="{ color: item.color ?? undefined }" aria-hidden="true">{{ item.icon }}</span>
           <div class="text">
             <span class="name">{{ item.name }}</span>
             <span class="about">{{ item.about }}</span>
           </div>
-          <button type="button" class="action" :aria-label="`Install ${item.name}`" @click="setExtension(item.id, true)">Install</button>
+          <LvButton class="action" :aria-label="`Install ${item.name}`" @click.stop="setExtension(item.id, true)">Install</LvButton>
         </div>
       </template>
     </div>
@@ -255,5 +292,95 @@ onMounted(() => void loadExtensions())
 .empty {
   padding: 8px 14px;
   color: var(--lovince-color-fg-muted);
+}
+.item {
+  cursor: pointer;
+}
+
+.item:hover,
+.item:focus-visible {
+  background: var(--lovince-color-hover);
+  outline: none;
+}
+
+.details {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 14px 16px;
+  overflow: auto;
+}
+
+.back {
+  align-self: flex-start;
+  padding: 3px 6px;
+  margin-left: -6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--lovince-color-fg-muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.back:hover {
+  background: var(--lovince-color-hover);
+  color: var(--lovince-color-fg);
+}
+
+.details-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.big-glyph {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--lovince-color-surface-sunken);
+  font-family: 'JetBrainsMono Nerd Font', 'Symbols Nerd Font', monospace;
+  font-size: 24px;
+}
+
+.details-name {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.wide {
+  width: 100%;
+  height: 30px;
+}
+
+.details-about {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.facts {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+
+.facts dt {
+  margin-top: 8px;
+  color: var(--lovince-color-fg-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.facts dd {
+  margin: 0;
+  line-height: 1.45;
 }
 </style>

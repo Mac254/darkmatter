@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { LvButton } from '@lovince/ui-vue/button'
 import { invoke } from '@tauri-apps/api/core'
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { run } from '../shell/state'
@@ -6,9 +7,10 @@ import { run } from '../shell/state'
 const props = defineProps<{
   readonly url: string
   readonly root: string
+  readonly title?: string
 }>()
 
-const emit = defineEmits<{ failed: [message: string] }>()
+const emit = defineEmits<{ failed: [message: string]; close: [] }>()
 
 const body = ref<HTMLElement>()
 const opened = ref(false)
@@ -67,13 +69,16 @@ onBeforeUnmount(() => {
   <aside class="app-preview" aria-label="App preview">
     <header class="app-bar">
       <span class="app-dot" aria-hidden="true" />
-      <span class="app-address" :title="url">{{ address() }}</span>
-      <span class="app-hint">Alt+click opens the code</span>
-      <button type="button" class="app-button" title="Reload" aria-label="Reload the app" @click="reload">↻</button>
-      <button type="button" class="app-button" title="Close the preview" aria-label="Close the preview" @click="run('View', 'App Preview')">×</button>
+      <span v-if="title" class="app-address app-title">{{ title }}</span>
+      <span v-else class="app-address" :title="url">{{ address() }}</span>
+      <span v-if="title" class="app-hint">Click a file to open it</span>
+      <span v-else class="app-hint">Alt+click opens the code</span>
+      <LvButton class="app-button" title="Reload" :aria-label="`Reload the ${title ?? 'app'}`" @click="reload">↻</LvButton>
+      <LvButton v-if="title" class="app-button" :title="`Close the ${title}`" :aria-label="`Close the ${title}`" @click="emit('close')">×</LvButton>
+      <LvButton v-else class="app-button" title="Close the preview" aria-label="Close the preview" @click="run('View', 'App Preview')">×</LvButton>
     </header>
     <div ref="body" class="app-body">
-      <p v-if="!opened" class="app-wait">Opening {{ address() }}…</p>
+      <p v-if="!opened" class="app-wait">Opening {{ title ?? address() }}…</p>
     </div>
   </aside>
 </template>
@@ -105,6 +110,10 @@ onBeforeUnmount(() => {
   height: 7px;
   border-radius: 50%;
   background: #9ece6a;
+}
+
+.app-title {
+  font-family: inherit;
 }
 
 .app-address {

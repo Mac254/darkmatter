@@ -7,6 +7,9 @@ export interface Extension {
   readonly category: string
   readonly about: string
   readonly installed: boolean
+  readonly included: boolean
+  readonly needs: string | null
+  readonly types: readonly string[]
   readonly icon: string
   readonly color: string | null
 }
@@ -16,13 +19,14 @@ export const extensions = reactive({
   changed: false,
   query: '',
   loaded: false,
+  selected: null as string | null,
 })
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null
 
 const readExtension = (value: unknown): Extension | null => {
   if (!isRecord(value)) return null
-  const { id, name, category, about, installed, icon, color } = value
+  const { id, name, category, about, installed, included, needs, types, icon, color } = value
   if (typeof id !== 'string' || typeof name !== 'string' || typeof category !== 'string') return null
   return {
     id,
@@ -30,6 +34,9 @@ const readExtension = (value: unknown): Extension | null => {
     category,
     about: typeof about === 'string' ? about : '',
     installed: installed === true,
+    included: included === true,
+    needs: typeof needs === 'string' ? needs : null,
+    types: Array.isArray(types) ? types.filter((type): type is string => typeof type === 'string') : [],
     icon: typeof icon === 'string' ? icon : '',
     color: typeof color === 'string' ? color : null,
   }

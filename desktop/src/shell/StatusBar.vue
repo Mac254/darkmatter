@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { LvButton } from '@lovince/ui-vue/button'
 import Tip from './Tip.vue'
 import { computed } from 'vue'
 import { claude, run, shell } from './state'
@@ -26,17 +27,17 @@ const language = computed(() => {
 </script>
 
 <template>
-  <footer v-if="shell.state" class="status" aria-label="Status">
+  <footer v-if="shell.state" class="status" data-tour="status" aria-label="Status">
     <Tip label="Switch branch" side="top">
-      <button type="button" class="item" @click="run('Git', 'Switch Branch')">
+      <LvButton class="item" @click="run('Git', 'Switch Branch')">
         <span class="glyph" aria-hidden="true">&#xe725;</span>{{ shell.state.branch ?? 'No branch' }}
-      </button>
+      </LvButton>
     </Tip>
     <Tip :label="`${shell.state.problems.errors} errors and ${shell.state.problems.warnings} warnings. Show the list.`" side="top">
-      <button type="button" class="item" @click="run('View', 'Problems')">
+      <LvButton class="item" @click="run('View', 'Problems')">
         <span class="count error">✕ {{ shell.state.problems.errors }}</span>
         <span class="count warning">⚠ {{ shell.state.problems.warnings }}</span>
-      </button>
+      </LvButton>
     </Tip>
     <span class="spacer" />
     <span v-if="!shell.state.welcome && shell.state.file.editing" class="item plain">Ln {{ shell.cursor.line }}, Col {{ shell.cursor.column }}</span>
@@ -47,9 +48,9 @@ const language = computed(() => {
     </span>
     </Tip>
     <Tip :label="shell.state.claude.connected ? 'Claude can see your editor' : 'Claude is not connected. Open it.'" keys="Alt C" side="top">
-      <button type="button" class="item" @click="claude('toggle')">
+      <LvButton class="item" @click="claude('toggle')">
         <span class="ready" :class="{ off: !shell.state.claude.connected }" aria-hidden="true" />Claude
-      </button>
+      </LvButton>
     </Tip>
     <span class="item plain mode">{{ shell.state.mode }}</span>
   </footer>

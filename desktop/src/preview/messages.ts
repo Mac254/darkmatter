@@ -60,7 +60,9 @@ export const readPreviewMessage = (payload: unknown): PreviewMessage | null => {
   }
 }
 
-export type AppMessage = { readonly kind: 'open'; readonly url: string; readonly root: string } | { readonly kind: 'close' }
+export type AppMessage =
+  | { readonly kind: 'open'; readonly url: string; readonly root: string; readonly title?: string }
+  | { readonly kind: 'close' }
 
 const isLocalUrl = (value: unknown): value is string => {
   if (typeof value !== 'string') return false
@@ -77,7 +79,8 @@ export const readAppMessage = (payload: unknown): AppMessage | null => {
   if (!isFields(payload)) return null
   if (payload.kind === 'close') return { kind: 'close' }
   if (payload.kind === 'open' && isLocalUrl(payload.url) && typeof payload.root === 'string') {
-    return { kind: 'open', url: payload.url, root: payload.root }
+    const title = typeof payload.title === 'string' && payload.title.length <= 40 ? payload.title : undefined
+    return { kind: 'open', url: payload.url, root: payload.root, title }
   }
   return null
 }

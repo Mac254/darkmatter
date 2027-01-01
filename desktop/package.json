@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@lovince/icons": "^1.8.0",
+    "@lovince/product-journey": "^1.0.5",
     "@lovince/themes": "^2.0.0",
     "@lovince/tokens": "^2.0.0",
     "@lovince/ui-vue": "^1.4.0",

@@ -7,6 +7,8 @@ The Darkmatter window is Darkmatter as a desktop app: a title bar, a side rail, 
 - Choose **Darkmatter Desktop** in your application menu, or
 - run `darkmatter --desktop` in a terminal, in the folder you want to open.
 
+The first time, a short tour shows where everything is. Take it again from **Help** at the bottom of the side rail.
+
 The window opens the project in that folder. With no project, it shows the welcome screen, which has your recent projects, New file, Open folder, Open project, Preview this app and Ask Claude.
 
 ## Around the window
@@ -14,7 +16,8 @@ The window opens the project in that folder. With no project, it shows the welco
 | Part | What it does |
 | --- | --- |
 | Title bar | Project name and branch. The search box opens the command palette. **Claude** opens Claude beside the code. **Preview** runs your app beside the code. `>_` runs a task from your project. Drag the title bar to move the window, and double-click it to maximise. |
-| Side rail | Files, Find in workspace, Claude, Source Control, Problems and Extensions at the top; Themes and Settings at the bottom. Hover any icon to see its name and shortcut. |
+| Toolbar | The menus (File, Search, View, Git, Run, Terminal, Claude, Help) on the left, and buttons for Save, Save All, Find and Replace, Outline, Code Map, Run a Task, Debug, Breakpoint, Terminal and Claude on the right. |
+| Side rail | Files, Find in workspace, Claude, Source Control, Problems, Code Map and Extensions at the top; Help, Themes and Settings at the bottom. Hover any icon to see its name and shortcut. |
 | Sidebar | Shows Files, Source Control or Extensions. Drag its right edge to resize it. Double-click that edge to reset the width. `Ctrl` `B` hides and shows it. |
 | Tabs | One per open file. A dot means unsaved changes, and a red name means errors. Click × or middle-click to close a tab. |
 | Path bar | Where the open file is, such as `storefront › src › App.vue`. Click any part to find it in the file list. ‹ and › go back and forward. |
@@ -53,10 +56,11 @@ The branch icon on the side rail, or `Ctrl` `Shift` `G`. The number on the icon 
 3. Click a file to compare it with the last commit.
 4. Write what changed in the message box and press **Commit**, or `Ctrl` `Enter`. If nothing is staged, the button says **Commit All** and includes every change.
 5. **Pull** and **Push** are at the top. The ↑ and ↓ counts beside the branch show commits waiting to go up or come down.
+6. **History** lists the commits, newest first, with a graph of branches and merges and the branch names beside them. Hover a commit for its author and date, and click it to see what it changed. Click the **History** heading to fold it away.
 
 ## Extensions
 
-The extensions icon on the side rail, or `Ctrl` `Shift` `X`. Installed extensions come first, then the rest by group. Type in the search box to filter them. Press **Install** or **Remove**. When anything changed, a bar appears: **Apply now** downloads and sets them up. These are Neovim extensions, not VS Code ones.
+The extensions icon on the side rail, or `Ctrl` `Shift` `X`. Installed extensions come first, then the rest by group. Type in the search box to filter them. Press **Install** or **Remove**. Click an extension to see its details: what it adds, which files it turns on for and what it needs. When anything changed, a bar appears: **Apply now** downloads and sets them up. These are Neovim extensions, not VS Code ones.
 
 ## Claude
 
@@ -91,6 +95,10 @@ Claude, the terminal and the preview are panels you can move and resize.
 | Stop a command | `Ctrl` `C` |
 | Close a terminal | × on its title bar, or type `exit` |
 
+## Code Map
+
+The map icon on the side rail, the toolbar button, or `Alt` `M` shows how the files in the project use each other, beside the code. Click a file on the map to open it. Close it with its ×.
+
 ## Preview
 
 - **Preview** in the title bar runs your app beside the code. Darkmatter starts the project's `dev` script, or `start`, `serve` or `preview`, and opens the app when it prints its address. ↻ reloads it. Alt+click on the page opens the code behind it.
@@ -115,6 +123,10 @@ If the window closed without saving, your unsaved text comes back when the file 
 
 The palette icon on the side rail opens the theme list. Each theme shows as you move through the list. Press `Enter` to keep one, or `Esc` to go back to the one you had. There are 41 themes, including Darkmatter Black, a near-black version of Darkmatter Dark. The whole window follows the theme.
 
+## Help
+
+**Help** at the bottom of the side rail has the tour, this guide, the keyboard shortcuts and all the guides. The guides open as formatted pages beside the code. **Take the Tour** and **Window Guide** are also in the Help menu and the palette.
+
 ## Keys
 
 In a file, `Space` types a space, so the `Space` shortcuts in the rest of the Darkmatter guides do not work there. Use the buttons, the palette or these keys instead.
@@ -127,6 +139,7 @@ In a file, `Space` types a space, so the `Space` shortcuts in the rest of the Da
 | `Ctrl` `Shift` `E` | Show the open file in the file list |
 | `Ctrl` `Shift` `G` | Source Control |
 | `Ctrl` `Shift` `X` | Extensions |
+| `Alt` `M` | Code Map |
 | `Alt` `C` | Open or close Claude |
 | `` Ctrl+` `` | Show or hide the terminal |
 | `` Ctrl+Shift+` `` | New terminal |

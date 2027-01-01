@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { LvButton } from '@lovince/ui-vue/button'
 import { openUrl } from '@tauri-apps/plugin-opener'
 import 'katex/dist/katex.min.css'
 import { computed, nextTick, ref, watch } from 'vue'
@@ -76,7 +77,7 @@ const onClick = (event: MouseEvent) => {
   <aside class="preview" :style="style" aria-label="Markdown preview">
     <header class="preview-bar">
       <span class="preview-name" :title="path">{{ name }}</span>
-      <button type="button" class="preview-close" title="Close the preview" aria-label="Close the preview" @click="run('View', 'Markdown Preview')">×</button>
+      <LvButton class="preview-close" title="Close the preview" aria-label="Close the preview" @click="run('View', 'Markdown Preview')">×</LvButton>
     </header>
     <div ref="page" class="preview-page">
       <article ref="article" class="markdown" v-html="html" @click="onClick" />

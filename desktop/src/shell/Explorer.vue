@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { LvButton } from '@lovince/ui-vue/button'
 import AppIcon from './AppIcon.vue'
 import Tip from './Tip.vue'
 import { onMounted, onUnmounted } from 'vue'
@@ -16,24 +17,24 @@ onUnmounted(() => window.removeEventListener('focus', refresh))
     <header class="explorer-head">
       <span class="title">{{ shell.state?.project ?? 'Files' }}</span>
       <Tip label="New file">
-        <button type="button" class="head-button" aria-label="New file" @click="startCreate('file')">
+        <LvButton class="head-button" aria-label="New file" @click="startCreate('file')">
           <AppIcon name="newFile" :size="15" />
-        </button>
+        </LvButton>
       </Tip>
       <Tip label="New folder">
-        <button type="button" class="head-button" aria-label="New folder" @click="startCreate('folder')">
+        <LvButton class="head-button" aria-label="New folder" @click="startCreate('folder')">
           <AppIcon name="newFolder" :size="15" />
-        </button>
+        </LvButton>
       </Tip>
       <Tip label="Refresh the file list">
-        <button type="button" class="head-button" aria-label="Refresh the file list" @click="refresh()">
+        <LvButton class="head-button" aria-label="Refresh the file list" @click="refresh()">
           <AppIcon name="refresh" :size="14" />
-        </button>
+        </LvButton>
       </Tip>
       <Tip label="Collapse all folders">
-        <button type="button" class="head-button" aria-label="Collapse all folders" @click="collapseAll()">
+        <LvButton class="head-button" aria-label="Collapse all folders" @click="collapseAll()">
           <AppIcon name="collapse" :size="14" />
-        </button>
+        </LvButton>
       </Tip>
     </header>
     <div class="explorer-body">
@@ -41,7 +42,7 @@ onUnmounted(() => window.removeEventListener('focus', refresh))
     </div>
     <p v-if="files.notice" class="notice" role="status">{{ files.notice }}</p>
     <footer class="explorer-foot">
-      <button type="button" class="foot-button" @click="run('File', 'Open Project')">Open another project…</button>
+      <LvButton class="foot-button" @click="run('File', 'Open Project')">Open another project…</LvButton>
     </footer>
     <BinDialog />
   </section>

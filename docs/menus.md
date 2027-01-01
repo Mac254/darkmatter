@@ -143,6 +143,8 @@ Shortcuts, manual and health.
 
 | Action | What it does | Shortcut |
 | --- | --- | --- |
+| Take the Tour | Walks you round the Darkmatter window. |  |
+| Window Guide | Opens the guide to the Darkmatter window. |  |
 | Keyboard Shortcuts | Searches every shortcut. | `Space` `s` `k` |
 | Help Pages | Searches the Neovim manual. | `Space` `s` `h` |
 | Health Check | Checks that every tool is installed. | `Space` `i` `h` |

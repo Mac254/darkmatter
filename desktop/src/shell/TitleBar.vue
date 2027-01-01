@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { LvButton } from '@lovince/ui-vue/button'
 import AppIcon from './AppIcon.vue'
 import Tip from './Tip.vue'
 import { LvIcon } from '@lovince/icons/vue'
@@ -33,52 +34,52 @@ onUnmounted(() => stop?.())
     </div>
 
     <Tip label="Search files and commands" keys="Ctrl Shift P">
-    <button type="button" class="search" @click="shell.palette = true">
+    <LvButton class="search" data-tour="search" @click="shell.palette = true">
       <LvIcon name="search" :size="14" />
       <span>Search files and commands</span>
       <kbd>Ctrl Shift P</kbd>
-    </button>
+    </LvButton>
     </Tip>
 
     <div class="titlebar-end">
       <Tip :label="shell.state?.claude.open ? 'Close Claude' : 'Open Claude'" keys="Alt C">
-        <button
-          type="button"
+        <LvButton
           class="action claude"
+          data-tour="claude"
           :class="{ on: shell.state?.claude.open }"
           :aria-pressed="shell.state?.claude.open ?? false"
           @click="claude('toggle')"
         >
           <LvIcon name="spark" :size="15" />
           <span>Claude</span>
-        </button>
+        </LvButton>
       </Tip>
       <Tip label="Run the app beside the code">
-        <button type="button" class="action" @click="run('View', 'App Preview')">
+        <LvButton class="action" data-tour="preview" @click="run('View', 'App Preview')">
           <AppIcon name="play" :size="14" />
           <span>Preview</span>
-        </button>
+        </LvButton>
       </Tip>
       <Tip label="Run a task">
-        <button type="button" class="action icon-only" aria-label="Run a task" @click="run('Run', 'Run Task')">
+        <LvButton class="action icon-only" aria-label="Run a task" @click="run('Run', 'Run Task')">
           <AppIcon name="terminal" :size="15" />
-        </button>
+        </LvButton>
       </Tip>
       <div class="controls">
         <Tip label="Minimise">
-          <button type="button" class="control" aria-label="Minimise" @click="appWindow.minimize()">
+          <LvButton class="control" aria-label="Minimise" @click="appWindow.minimize()">
             <LvIcon name="minus" :size="14" />
-          </button>
+          </LvButton>
         </Tip>
         <Tip :label="maximized ? 'Restore' : 'Maximise'">
-          <button type="button" class="control" :aria-label="maximized ? 'Restore' : 'Maximise'" @click="appWindow.toggleMaximize()">
+          <LvButton class="control" :aria-label="maximized ? 'Restore' : 'Maximise'" @click="appWindow.toggleMaximize()">
             <span class="square" :class="{ restore: maximized }" aria-hidden="true" />
-          </button>
+          </LvButton>
         </Tip>
         <Tip label="Close">
-          <button type="button" class="control close" aria-label="Close" @click="appWindow.close()">
+          <LvButton class="control close" aria-label="Close" @click="appWindow.close()">
             <LvIcon name="close" :size="14" />
-          </button>
+          </LvButton>
         </Tip>
       </div>
     </div>

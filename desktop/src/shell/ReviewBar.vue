@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { LvButton } from '@lovince/ui-vue/button'
 import { LvIcon } from '@lovince/icons/vue'
 import { focusEditor, review, shell } from './state'
 
@@ -12,10 +13,10 @@ const answer = (choice: 'accept' | 'reject') => {
   <div v-if="shell.state?.claude.review" class="review" role="region" aria-label="Claude's suggested change">
     <LvIcon name="spark" :size="15" />
     <span class="text">Claude suggests a change to <strong>{{ shell.state.claude.review.file }}</strong></span>
-    <button type="button" class="reject" @click="answer('reject')">Reject</button>
-    <button type="button" class="accept" @click="answer('accept')">
+    <LvButton class="reject" @click="answer('reject')">Reject</LvButton>
+    <LvButton class="accept" @click="answer('accept')">
       <LvIcon name="success" :size="14" />Accept
-    </button>
+    </LvButton>
   </div>
 </template>
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { LvButton } from '@lovince/ui-vue/button'
 import {
   LvDialogContent,
   LvDialogDescription,
@@ -29,8 +30,8 @@ const open = computed({
           You can restore it from the bin.
         </LvDialogDescription>
         <div class="bin-actions">
-          <button type="button" class="bin-cancel" @click="open = false">Cancel</button>
-          <button type="button" class="bin-confirm" @click="bin()">Move to Bin</button>
+          <LvButton class="bin-cancel" @click="open = false">Cancel</LvButton>
+          <LvButton class="bin-confirm" @click="bin()">Move to Bin</LvButton>
         </div>
       </LvDialogContent>
     </LvDialogPortal>

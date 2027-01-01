@@ -83,3 +83,14 @@ Built on [Neovim](https://neovim.io), [LazyVim](https://www.lazyvim.org) and [la
 ## Licence
 
 [MIT](LICENSE). Plugins keep their own licences.
+
+---
+
+<div align="center">
+<pre>
+╻  ┏━┓╻ ╻╻┏┓╻┏━╸┏━╸╺┳╸┏━╸┏━╸╻ ╻
+┃  ┃ ┃┃┏┛┃┃┗┫┃  ┣╸  ┃ ┣╸ ┃  ┣━┫
+┗━╸┗━┛┗┛ ╹╹ ╹┗━╸┗━╸ ╹ ┗━╸┗━╸╹ ╹
+</pre>
+<sub>Darkmatter is made by LovinceTech.</sub>
+</div>

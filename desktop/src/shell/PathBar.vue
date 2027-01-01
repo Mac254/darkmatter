@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { LvButton } from '@lovince/ui-vue/button'
 import { computed } from 'vue'
 import Tip from './Tip.vue'
 import { reveal } from './files'
@@ -26,21 +27,21 @@ const go = (direction: 'back' | 'forward') => {
 <template>
   <nav v-if="shell.state && !shell.state.welcome" class="pathbar" aria-label="File path">
     <Tip label="Go back" keys="Alt ←">
-      <button type="button" class="nav" aria-label="Go back" @click="go('back')">‹</button>
+      <LvButton class="nav" aria-label="Go back" @click="go('back')">‹</LvButton>
     </Tip>
     <Tip label="Go forward" keys="Alt →">
-      <button type="button" class="nav" aria-label="Go forward" @click="go('forward')">›</button>
+      <LvButton class="nav" aria-label="Go forward" @click="go('forward')">›</LvButton>
     </Tip>
     <ol class="crumbs">
       <li class="crumb root">
         <Tip label="Show in the file list">
-          <button type="button" class="crumb-button" @click="reveal(crumbs[0]?.path ?? '')">{{ shell.state.project }}</button>
+          <LvButton class="crumb-button" @click="reveal(crumbs[0]?.path ?? '')">{{ shell.state.project }}</LvButton>
         </Tip>
       </li>
       <li v-for="(crumb, index) in crumbs" :key="crumb.path" class="crumb">
         <span class="sep" aria-hidden="true">›</span>
         <Tip label="Show in the file list">
-          <button type="button" class="crumb-button" :class="{ last: index === crumbs.length - 1 }" @click="reveal(crumb.path)">
+          <LvButton class="crumb-button" :class="{ last: index === crumbs.length - 1 }" @click="reveal(crumb.path)">
             <span
               v-if="index === crumbs.length - 1"
               class="glyph"
@@ -48,7 +49,7 @@ const go = (direction: 'back' | 'forward') => {
               aria-hidden="true"
               >{{ fileGlyph({ name: crumb.name, path: crumb.path, folder: false }).icon }}</span
             >{{ crumb.name }}
-          </button>
+          </LvButton>
         </Tip>
       </li>
     </ol>

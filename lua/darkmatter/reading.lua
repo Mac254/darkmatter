@@ -11,6 +11,9 @@ function M.toggle()
 end
 
 function M.preview()
+  if require("darkmatter.preview").is_document() then
+    return require("darkmatter.preview").close()
+  end
   if vim.bo.filetype ~= "markdown" then
     return vim.notify("Open a Markdown file first.")
   end

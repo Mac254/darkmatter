@@ -6,6 +6,7 @@
       "name": "darkmatter-desktop",
       "dependencies": {
         "@lovince/icons": "^1.8.0",
+        "@lovince/product-journey": "^1.0.5",
         "@lovince/themes": "^2.0.0",
         "@lovince/tokens": "^2.0.0",
         "@lovince/ui-vue": "^1.4.0",
@@ -102,6 +103,8 @@
     "@jridgewell/trace-mapping": ["@jridgewell/trace-mapping@0.3.31", "", { "dependencies": { "@jridgewell/resolve-uri": "^3.1.0", "@jridgewell/sourcemap-codec": "^1.4.14" } }, "sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw=="],
 
     "@lovince/icons": ["@lovince/icons@1.8.0", "https://gitlab.com/api/v4/projects/88383934/packages/npm/@lovince/icons/-/@lovince/icons-1.8.0.tgz", { "peerDependencies": { "vue": "^3.3.0" } }, "sha1-paDgvgqgtSF7SU4j+y5W3dWMW/c="],
+
+    "@lovince/product-journey": ["@lovince/product-journey@1.0.5", "", { "peerDependencies": { "@nuxt/kit": ">=3.0.0", "gsap": ">=3.11.0", "vue": "^3.3.0" }, "optionalPeers": ["@nuxt/kit", "gsap"] }, "sha512-8mMoLj8VA/kyP2txxIm0V+dhYSvaEk9uTudmwHvUDiP+FZ5QcXdZSAeLp/e/uUb35QskvVmGe+OtcGIFiO4j1w=="],
 
     "@lovince/themes": ["@lovince/themes@2.0.0", "https://gitlab.com/api/v4/projects/88383934/packages/npm/@lovince/themes/-/@lovince/themes-2.0.0.tgz", { "dependencies": { "@lovince/tokens": "^2.0.0" } }, "sha1-Vn16GcH871PEjCKf3yfZUHP8A+c="],
 

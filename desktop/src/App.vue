@@ -23,12 +23,15 @@ import { keepLayout } from './shell/layout'
 import { readExtensions } from './shell/extensions'
 import ExtensionsPanel from './shell/ExtensionsPanel.vue'
 import DropZones from './shell/DropZones.vue'
+import ToolBar from './shell/ToolBar.vue'
+import { startTour, tour } from './shell/tour'
 import { startDrag } from './shell/dock'
 import { act, applyTheme, focusEditor, readCommands, readCursor, readState, readTheme, shell } from './shell/state'
 import { enableTrace, trace } from './trace'
 
 const MarkdownPreview = defineAsyncComponent(() => import('./preview/MarkdownPreview.vue'))
 const AppPreview = defineAsyncComponent(() => import('./preview/AppPreview.vue'))
+const WindowTour = defineAsyncComponent(() => import('./shell/WindowTour.vue'))
 
 const container = ref<HTMLDivElement>()
 keepLayout()
@@ -118,6 +121,11 @@ const placeCursor = () => {
   cursor.text = shape === 'block' ? (model.rows[row]?.text[col] ?? '') : ''
 }
 
+const closeMap = () => {
+  app.value = undefined
+  void act('close_map')
+}
+
 const onApp = (payload: unknown) => {
   const message = readAppMessage(payload)
   if (!message) return trace(`ignored app message ${JSON.stringify(payload).slice(0, 200)}`)
@@ -142,6 +150,8 @@ const onUi = (payload: unknown) => {
     if (cursor) shell.cursor = cursor
   } else if (kind === 'commands') {
     shell.commands = readCommands(payload)
+  } else if (kind === 'tour') {
+    startTour()
   } else if (kind === 'extensions') {
     readExtensions(payload)
   }
@@ -182,6 +192,7 @@ const ownsKeys = (event: KeyboardEvent) => {
   const target = event.target
   if (!(target instanceof Element)) return false
   if (target.closest('input, textarea, select, [contenteditable], [data-ui-keys]')) return true
+  if (tour.wanted && document.querySelector('.journey-root')) return true
   if (target.closest('[role="tree"]')) {
     if (event.key !== 'Escape') return true
     focusEditor()
@@ -313,6 +324,7 @@ onMounted(async () => {
 <template>
   <div class="app">
     <TitleBar />
+    <ToolBar />
     <div class="body">
       <ActivityRail />
       <template v-if="shell.state">
@@ -377,7 +389,15 @@ onMounted(async () => {
               :line="preview.line"
               :theme="preview.theme"
             />
-            <AppPreview v-else-if="app" class="side-body" :url="app.url" :root="app.root" @failed="(message) => (error = message)" />
+            <AppPreview
+              v-else-if="app"
+              class="side-body"
+              :url="app.url"
+              :root="app.root"
+              :title="app.title"
+              @failed="(message) => (error = message)"
+              @close="closeMap"
+            />
           </div>
         </div>
       </main>
@@ -385,6 +405,7 @@ onMounted(async () => {
     <StatusBar />
     <CommandPalette />
     <DropZones />
+    <WindowTour v-if="tour.wanted" />
   </div>
 </template>
 
