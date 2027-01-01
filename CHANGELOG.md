@@ -11,6 +11,8 @@ Versions are numbered `major.minor.patch`. A new **patch** fixes problems, a new
 - **Drag to arrange**: drag a tab to an edge to open it beside another file, drag the preview to any side and resize it
 - Panel buttons light up under the pointer, and the previews have a close button
 - [A guide to the Darkmatter window](docs/window.md)
+- **An easier terminal**: paste with `Ctrl+Shift+V`, copy with `Ctrl+Shift+C`, click to type again, and `` Ctrl+Shift+` `` for another terminal
+- Claude starts in auto mode
 - The file list colours changed and new files, with a dot on folders that contain changes
 - **Darkmatter Black**: Darkmatter Dark's colours on a near-black background
 - 22 more dark themes, including Dracula, One Dark, Nord, Monokai Pro, Night Owl, Ayu, Everforest, Carbonfox and Cyberdream; the window takes its colours from each
@@ -36,6 +38,8 @@ Versions are numbered `major.minor.patch`. A new **patch** fixes problems, a new
 
 ### Fixed
 
+- ESLint no longer shows an error again and again in projects whose ESLint setup reads other config files, such as `.oxlintrc.json`
+- Reopening a project can no longer wipe its saved files if something fails on the way; each reopen is noted in `sessions/restore.log`
 - The Code Map says so when its window does not open
 - A commit message is kept when the files cannot be prepared
 

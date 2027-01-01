@@ -60,7 +60,7 @@ The extensions icon on the side rail, or `Ctrl` `Shift` `X`. Installed extension
 
 ## Claude
 
-- **Claude** in the title bar, the rail icon, or `Alt` `C` opens and closes Claude beside the code. With text selected, `Alt` `C` asks Claude about the selection.
+- **Claude** in the title bar, the rail icon, or `Alt` `C` opens and closes Claude beside the code. Claude starts in auto mode, so it works without asking before each step. Press `Shift` `Tab` in the chat to change mode. With text selected, `Alt` `C` asks Claude about the selection.
 - When Claude suggests a change, a bar above the file names it with **Accept** and **Reject**.
 - The dot beside **Claude** in the status bar turns green once Claude can see your editor.
 - To reopen an earlier chat, search the palette for **Continue Last Chat** or **Choose a Past Chat**.
@@ -78,7 +78,18 @@ Claude, the terminal and the preview are panels you can move and resize.
 | Hide, fill the window, close | The `−`, `□` and `×` buttons on a panel's title bar. They light up when you point at them. `❐` puts a filled panel back. |
 | Put Claude and the terminal back | Search the palette for **Reset Layout**. Drag the preview back yourself. |
 
-`` Ctrl+` `` shows and hides the terminal.
+## Terminal
+
+| To | Do this |
+| --- | --- |
+| Show or hide the terminal | `` Ctrl+` ``. It keeps running while hidden. |
+| Open another terminal | `` Ctrl+Shift+` ``, or **New Terminal** in the palette |
+| Open one beside the code | **Terminal on the Right** in the palette |
+| Paste | `Ctrl` `Shift` `V` or `Shift` `Insert` |
+| Copy | Select text with the mouse, then `Ctrl` `Shift` `C` |
+| Type again after clicking elsewhere | Click in the terminal |
+| Stop a command | `Ctrl` `C` |
+| Close a terminal | × on its title bar, or type `exit` |
 
 ## Preview
 
@@ -118,6 +129,9 @@ In a file, `Space` types a space, so the `Space` shortcuts in the rest of the Da
 | `Ctrl` `Shift` `X` | Extensions |
 | `Alt` `C` | Open or close Claude |
 | `` Ctrl+` `` | Show or hide the terminal |
+| `` Ctrl+Shift+` `` | New terminal |
+| `Ctrl` `Shift` `V` | Paste, in the terminal |
+| `Ctrl` `Shift` `C` | Copy, in the terminal |
 | `Alt` `←` / `Alt` `→` | Go back or forward |
 | `F2` | Rename, in the file list |
 | `Delete` | Move to the bin, in the file list |
