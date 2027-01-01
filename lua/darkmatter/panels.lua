@@ -43,8 +43,12 @@ local function dimension(side)
   return (side == "left" or side == "right") and "width" or "height"
 end
 
+local function project_panels()
+  return vim.g.darkmatter_app == 1 and (state.get("project_panels") or {})[vim.fn.getcwd()]
+end
+
 local function saved_panels()
-  local saved = state.get("panels") or {}
+  local saved = project_panels() or state.get("panels") or {}
   return vim.iter(saved):fold({}, function(result, kind, value)
     if type(value) == "table" then
       result[kind] = value
@@ -54,6 +58,11 @@ local function saved_panels()
 end
 
 local function save_panels(saved)
+  if vim.g.darkmatter_app == 1 then
+    local projects = state.get("project_panels") or {}
+    projects[vim.fn.getcwd()] = next(saved) and saved or nil
+    return state.set("project_panels", next(projects) and projects or nil)
+  end
   state.set("panels", next(saved) and saved or nil)
 end
 
