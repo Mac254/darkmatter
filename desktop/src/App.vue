@@ -301,6 +301,12 @@ const onWheel = (event: WheelEvent) => {
   }
 }
 
+const blockPageMenu = (event: MouseEvent) => {
+  const target = event.target
+  if (target instanceof HTMLElement && target.closest('input, textarea, [contenteditable="true"]')) return
+  event.preventDefault()
+}
+
 onMounted(async () => {
   if (!canvas.value || !container.value) return
   const current = createSession(canvas.value, container.value, {
@@ -312,6 +318,7 @@ onMounted(async () => {
   session.value = current
   window.addEventListener('keydown', onKeydown)
   window.addEventListener('mouseup', onMouseUp)
+  window.addEventListener('contextmenu', blockPageMenu)
   try {
     const options = await invoke<{ bench: boolean; trace: boolean }>('launch_options')
     enableTrace(options.trace)

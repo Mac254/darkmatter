@@ -123,10 +123,14 @@ fn attach(
     on_notice: Channel<Notice>,
 ) -> CommandResult {
     let mut slot = session.attached.lock().unwrap_or_else(PoisonError::into_inner);
-    slot.take();
+    let folder = slot.take().and_then(|previous| previous.host.cwd());
     let retired = Arc::new(AtomicBool::new(false));
     let sink = WindowSink { channel: on_redraw, notices: on_notice, app, retired: Arc::clone(&retired) };
-    let host = Host::spawn(&launch(), sink)?;
+    let launch = match folder {
+        Some(folder) => launch().cwd(folder),
+        None => launch(),
+    };
+    let host = Host::spawn(&launch, sink)?;
     host.set_var("darkmatter_window", 1)?;
     host.set_var("darkmatter_app", 1)?;
     host.attach(width, height)?;
