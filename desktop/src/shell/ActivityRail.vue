@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import AppIcon from './AppIcon.vue'
 import Tip from './Tip.vue'
-import { LvIcon } from '@lovince/icons/vue'
 import type { IconName } from '@lovince/icons'
+import type { OwnIcon } from './AppIcon.vue'
 import { onMounted, onUnmounted, watch } from 'vue'
 import { git, refreshGit } from './git'
 import { claude, run, shell } from './state'
@@ -9,7 +10,7 @@ import { claude, run, shell } from './state'
 interface Item {
   readonly label: string
   readonly keys?: string
-  readonly icon: IconName
+  readonly icon: IconName | OwnIcon
   readonly action: () => void
   readonly active?: () => boolean
   readonly badge?: () => number
@@ -54,13 +55,13 @@ const top: readonly Item[] = [
   {
     label: 'Source control',
     keys: 'Ctrl Shift G',
-    icon: 'share',
+    icon: 'branch',
     action: () => show('git'),
     active: () => shell.sidebar && shell.view === 'git',
     badge: () => git.status?.changes.length ?? 0,
   },
   { label: 'Problems', icon: 'warning', action: () => void run('View', 'Problems') },
-  { label: 'Extensions', icon: 'install', action: () => void run('View', 'Extensions') },
+  { label: 'Extensions', icon: 'extensions', action: () => void run('View', 'Extensions') },
 ]
 
 const bottom: readonly Item[] = [
@@ -80,14 +81,14 @@ const bottom: readonly Item[] = [
         :aria-pressed="item.active ? item.active() : undefined"
         @click="item.action"
       >
-        <LvIcon :name="item.icon" :size="20" />
+        <AppIcon :name="item.icon" :size="20" />
         <span v-if="item.badge && item.badge() > 0" class="badge" aria-hidden="true">{{ item.badge() > 99 ? '99+' : item.badge() }}</span>
       </button>
     </Tip>
     <span class="spacer" />
     <Tip v-for="item in bottom" :key="item.label" :label="item.label" :keys="item.keys" side="right">
       <button type="button" class="rail-button" :aria-label="item.label" @click="item.action">
-        <LvIcon :name="item.icon" :size="20" />
+        <AppIcon :name="item.icon" :size="20" />
       </button>
     </Tip>
   </nav>

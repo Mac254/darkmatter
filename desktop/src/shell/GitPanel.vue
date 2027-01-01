@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppIcon from './AppIcon.vue'
 import { LvIcon } from '@lovince/icons/vue'
 import { computed, onMounted } from 'vue'
 import Tip from './Tip.vue'
@@ -49,17 +50,17 @@ onMounted(() => void refreshGit())
       <span class="title">Source Control</span>
       <Tip label="Refresh">
         <button type="button" class="head-button" aria-label="Refresh" @click="refreshGit()">
-          <LvIcon name="restart" :size="14" />
+          <AppIcon name="refresh" :size="14" />
         </button>
       </Tip>
       <Tip label="Pull new commits">
         <button type="button" class="head-button" aria-label="Pull new commits" @click="sync('Pull')">
-          <LvIcon name="download" :size="14" />
+          <AppIcon name="pull" :size="14" />
         </button>
       </Tip>
       <Tip label="Push your commits">
         <button type="button" class="head-button" aria-label="Push your commits" @click="sync('Push')">
-          <LvIcon name="upload" :size="14" />
+          <AppIcon name="push" :size="14" />
         </button>
       </Tip>
     </header>
@@ -95,7 +96,7 @@ onMounted(() => void refreshGit())
           @input="git.error = ''"
         />
         <button type="button" class="commit" :disabled="!canCommit" @click="commit()">
-          <LvIcon name="success" :size="14" />{{ git.busy ? 'Committing…' : commitLabel }}
+          <AppIcon name="success" :size="14" />{{ git.busy ? 'Committing…' : commitLabel }}
         </button>
         <p v-if="git.error" class="error-text" role="alert">{{ git.error }}</p>
         <p v-else-if="git.notice" class="notice" role="status">{{ git.notice }}</p>

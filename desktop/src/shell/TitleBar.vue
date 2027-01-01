@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppIcon from './AppIcon.vue'
 import Tip from './Tip.vue'
 import { LvIcon } from '@lovince/icons/vue'
 import { getCurrentWindow } from '@tauri-apps/api/window'
@@ -54,13 +55,13 @@ onUnmounted(() => stop?.())
       </Tip>
       <Tip label="Run the app beside the code" keys="Space c w">
         <button type="button" class="action" @click="run('View', 'App Preview')">
-          <LvIcon name="start" :size="15" />
+          <AppIcon name="play" :size="14" />
           <span>Preview</span>
         </button>
       </Tip>
       <Tip label="Run a task">
         <button type="button" class="action icon-only" aria-label="Run a task" @click="run('Run', 'Run Task')">
-          <LvIcon name="bolt" :size="15" />
+          <AppIcon name="terminal" :size="15" />
         </button>
       </Tip>
       <div class="controls">

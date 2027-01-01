@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import AppIcon from './AppIcon.vue'
 import Tip from './Tip.vue'
-import { LvIcon } from '@lovince/icons/vue'
 import { onMounted, onUnmounted } from 'vue'
 import BinDialog from './BinDialog.vue'
 import FileTree from './FileTree.vue'
@@ -17,22 +17,22 @@ onUnmounted(() => window.removeEventListener('focus', refresh))
       <span class="title">{{ shell.state?.project ?? 'Files' }}</span>
       <Tip label="New file">
         <button type="button" class="head-button" aria-label="New file" @click="startCreate('file')">
-          <LvIcon name="plus" :size="15" />
+          <AppIcon name="newFile" :size="15" />
         </button>
       </Tip>
       <Tip label="New folder">
         <button type="button" class="head-button" aria-label="New folder" @click="startCreate('folder')">
-          <LvIcon name="folder" :size="14" />
+          <AppIcon name="newFolder" :size="15" />
         </button>
       </Tip>
       <Tip label="Refresh the file list">
         <button type="button" class="head-button" aria-label="Refresh the file list" @click="refresh()">
-          <LvIcon name="restart" :size="14" />
+          <AppIcon name="refresh" :size="14" />
         </button>
       </Tip>
       <Tip label="Collapse all folders">
         <button type="button" class="head-button" aria-label="Collapse all folders" @click="collapseAll()">
-          <LvIcon name="minus" :size="14" />
+          <AppIcon name="collapse" :size="14" />
         </button>
       </Tip>
     </header>

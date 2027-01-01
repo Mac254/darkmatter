@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppIcon from './AppIcon.vue'
 import { LvIcon } from '@lovince/icons/vue'
 import { act, claude, run, shell } from './state'
 
@@ -20,10 +21,10 @@ const shortcuts = [
       <div class="columns">
         <div>
           <h2>Start</h2>
-          <button type="button" class="link" @click="act('new_file')"><LvIcon name="plus" :size="16" />New file</button>
+          <button type="button" class="link" @click="act('new_file')"><AppIcon name="newFile" :size="16" />New file</button>
           <button type="button" class="link" @click="run('File', 'Open Folder')"><LvIcon name="folder" :size="16" />Open folder…</button>
           <button type="button" class="link" @click="run('File', 'Open Project')"><LvIcon name="home" :size="16" />Open project…</button>
-          <button type="button" class="link" @click="run('View', 'App Preview')"><LvIcon name="start" :size="16" />Preview this app</button>
+          <button type="button" class="link" @click="run('View', 'App Preview')"><AppIcon name="play" :size="16" />Preview this app</button>
           <button type="button" class="link" @click="claude('toggle')"><LvIcon name="spark" :size="16" />Ask Claude</button>
 
           <h2>Shortcuts</h2>
