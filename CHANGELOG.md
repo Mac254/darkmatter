@@ -80,3 +80,5 @@ Versions are numbered `major.minor.patch`. A new **patch** fixes problems, a new
 ## 0.1.0 - 2026-12-27
 
 - The first version: extensions, themes, language tools, Claude, installer and checks
+
+- The window guide has a contents sidebar with search, and a Questions section with quick answers.

@@ -125,7 +125,7 @@ The palette icon on the side rail opens the theme list. Each theme shows as you 
 
 ## Help
 
-**Help** at the bottom of the side rail has the tour, this guide, the keyboard shortcuts and all the guides. The guides open as formatted pages beside the code. **Take the Tour** and **Window Guide** are also in the Help menu and the palette.
+**Help** at the bottom of the side rail has the tour, this guide, the keyboard shortcuts and all the guides. The guides open as formatted pages beside the code. A guide has its contents down the left, with a search box that finds words in the headings and the text under them; in a narrow panel, **Contents** shows them. **Questions** at the end of this guide has quick answers. **Take the Tour** and **Window Guide** are also in the Help menu and the palette.
 
 ## Keys
 
@@ -150,3 +150,69 @@ In a file, `Space` types a space, so the `Space` shortcuts in the rest of the Da
 | `Delete` | Move to the bin, in the file list |
 | `Ctrl` `Enter` | Commit, in the message box |
 | `Esc` | Cancel a drag or a rename |
+
+## Questions
+
+### Why does Space type a space instead of opening a menu?
+
+In a file, `Space` types, like any other editor. Use the palette, `Ctrl` `Shift` `P`, for anything the rest of the guides reach with `Space`.
+
+### How do I open a file quickly?
+
+Press `Ctrl` `Shift` `P` and type part of its name.
+
+### How do I find text in every file?
+
+Press `Ctrl` `Shift` `F`.
+
+### Where did the file list go?
+
+Press `Ctrl` `B` to show or hide the sidebar, or click the folder icon at the top of the side rail.
+
+### I deleted a file by mistake. Can I get it back?
+
+Yes. **Move to Bin** puts it in your bin, so restore it from there.
+
+### How do I commit everything at once?
+
+Open Source Control, write a message and press `Ctrl` `Enter`. With nothing staged, the button says **Commit All** and takes every change.
+
+### Where are older commits?
+
+Under **History** in Source Control. Click one to see what it changed, or **Show older commits** at the bottom for more.
+
+### Why does Claude not ask before each step?
+
+It starts in auto mode. Press `Shift` `Tab` in the chat to change mode.
+
+### How do I get an earlier Claude chat back?
+
+Search the palette for **Continue Last Chat** or **Choose a Past Chat**.
+
+### A panel is in the wrong place or too big. How do I fix it?
+
+Double-click the line between two panels to reset its size. **Reset Layout** in the palette puts Claude and the terminal back; drag the preview back yourself.
+
+### Preview does not start my app. Why?
+
+Darkmatter runs the project's `dev`, `start`, `serve` or `preview` script and waits for it to print an address. Check the project has one of them and that it runs in a terminal.
+
+### Can I use VS Code extensions?
+
+No. Extensions here are Neovim extensions. Most languages are covered in the Extensions view.
+
+### Will I lose unsaved work if the window closes?
+
+No. Your unsaved text comes back when the file reopens, with a note saying so.
+
+### How do I change the theme?
+
+Click the palette icon near the bottom of the side rail, move through the list to see each theme, and press `Enter` to keep one.
+
+### How do I reload Darkmatter after a change?
+
+Search the palette for **Reload Darkmatter**, or press `Ctrl` `Shift` `R`. The window reopens in the same project with your files.
+
+### How do I see the tour again?
+
+**Help** at the bottom of the side rail › **Take the tour**.
