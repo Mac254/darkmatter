@@ -43,6 +43,7 @@ Versions are numbered `major.minor.patch`. A new **patch** fixes problems, a new
 
 ### Fixed
 
+- Reloading the window keeps the project you were in instead of going back to the folder Darkmatter was started from, and right-clicking outside the editor no longer offers the web page's own Reload
 - A window keeps to its own project: Open Recent lists only this project's files, and opening a file from another project asks to switch the window first
 - Reload in the window reopens it in the same project instead of closing it
 - The tour's Next button stays inside the tour box

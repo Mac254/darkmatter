@@ -185,6 +185,12 @@ impl Host {
         self.client.call("nvim_set_var", vec![name.into(), value.into()], CALL_TIMEOUT).map(drop)
     }
 
+    pub fn cwd(&self) -> Option<PathBuf> {
+        let value =
+            self.client.call("nvim_call_function", vec!["getcwd".into(), Value::Array(vec![])], CALL_TIMEOUT).ok()?;
+        value.as_str().map(PathBuf::from).filter(|path| path.is_dir())
+    }
+
     pub fn attach(&self, width: u64, height: u64) -> Result<()> {
         let options = Value::Map(vec![("rgb".into(), true.into()), ("ext_linegrid".into(), true.into())]);
         self.client.call("nvim_ui_attach", vec![width.into(), height.into(), options], CALL_TIMEOUT).map(drop)
