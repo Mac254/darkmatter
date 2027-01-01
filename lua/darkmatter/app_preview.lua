@@ -170,6 +170,10 @@ function M.open(options)
     return vim.notify("The app preview needs the Darkmatter window: darkmatter --desktop", vim.log.levels.WARN)
   end
   local root = M.root(vim.api.nvim_buf_get_name(0))
+  local html = require("darkmatter.html_preview")
+  if not options.ask and html.is_html(vim.api.nvim_buf_get_name(0)) and not (root and M.dev_command(root)) then
+    return html.open()
+  end
   if not root then
     return vim.notify("Open a file from your project first.")
   end
@@ -194,6 +198,9 @@ end
 function M.toggle()
   if shown then
     return M.close()
+  end
+  if require("darkmatter.html_preview").is_open() then
+    return require("darkmatter.html_preview").stop()
   end
   M.open()
 end

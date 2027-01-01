@@ -151,6 +151,7 @@ function M.setup()
   require("darkmatter.terminal").setup()
   require("darkmatter.reading").setup()
   require("darkmatter.app_preview").setup()
+  require("darkmatter.html_preview").setup()
   require("darkmatter.extensions").setup()
   require("darkmatter.release").setup()
 end

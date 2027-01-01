@@ -510,6 +510,7 @@ M.actions = {
   end,
   close_map = function()
     require("darkmatter.map.window").stop()
+    require("darkmatter.html_preview").stop()
   end,
   apply_extensions = function()
     require("darkmatter.maintenance").sync()
