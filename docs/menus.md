@@ -10,7 +10,7 @@ Open, save and quit.
 | --- | --- | --- |
 | New File | Starts an empty file. | `Ctrl+N` |
 | Open File | Finds a file by typing part of its name. | `Ctrl+P` |
-| Open Recent | Lists files you opened before. | `Space` `f` `r` |
+| Open Recent | Lists files you opened before in this project. | `Space` `f` `r` |
 | Open Project | Switches to another project and its open files. | `Alt+P` |
 | Open Folder | Opens any folder as a project. | `Space` `f` `o` |
 | Project Trust | Chooses whether this project may run code here. |  |
