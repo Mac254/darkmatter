@@ -225,6 +225,10 @@ function M.theme()
   send("theme", theme)
 end
 
+function M.look()
+  send("look", { name = require("darkmatter.look").current() })
+end
+
 function M.gallery_fonts(downloading)
   local fonts = require("darkmatter.fonts")
   fonts.installed(function(families)
@@ -535,6 +539,9 @@ M.actions = {
   open_guide = function(args)
     M.open_guide(type(args) == "table" and args.name or "window")
   end,
+  set_look = function(args)
+    require("darkmatter.look").set(args.name)
+  end,
   gallery_theme = function(args)
     local themes = require("darkmatter.themes")
     if type(args.id) == "string" and themes.find(args.id) then
@@ -583,6 +590,7 @@ M.actions = {
     last_state = nil
     send("commands", { items = M.commands() })
     M.theme()
+    M.look()
     M.push()
   end,
 }

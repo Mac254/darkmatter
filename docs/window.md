@@ -126,6 +126,8 @@ If the window closed without saving, your unsaved text comes back when the file 
 
 The palette icon on the side rail opens the **Look** gallery. **Themes** draws every theme as a small editor in its own colours: search by name, show only dark or light ones, and click one to use it. There are 41 themes, including Darkmatter Black, a near-black version of Darkmatter Dark, and the whole window follows the theme. **Fonts** shows each installed coding font with a line of code, or your own sample text, in its letters. Click one to use it, change the size with − and +, or download a free coding font with one click.
 
+**Panels** in the Themes tab, or **Glass Look** in the palette, switches the window to frosted glass. The file list and side rail float as one glass panel over a soft wash of the theme's colours, the editor sits beside it as a rounded card, and menus, the palette, dialogs and tooltips become frosted glass over your code. It works with every theme, dark or light. If your system asks for less transparency or more contrast, the glass turns solid.
+
 ## Help
 
 **Help** at the bottom of the side rail has the tour, this guide, the keyboard shortcuts and **Documentation**. **Window Guide** and **Documentation** are also in the Help menu and the palette.

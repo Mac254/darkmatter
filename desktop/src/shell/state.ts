@@ -136,9 +136,10 @@ export const shell = reactive({
   previewSize: 0,
   view: 'files' as View,
   palette: false,
+  look: 'solid' as 'solid' | 'glass',
 })
 
-export type Action = 'open_file' | 'open_project' | 'switch' | 'close' | 'close_group' | 'gallery_theme' | 'gallery_font' | 'gallery_download' | 'new_file' | 'save' | 'command' | 'claude' | 'review' | 'moved' | 'removed' | 'show_changes' | 'back' | 'forward' | 'split' | 'extensions' | 'extension' | 'apply_extensions' | 'close_map' | 'show_commit' | 'open_guide' | 'ready'
+export type Action = 'open_file' | 'open_project' | 'switch' | 'close' | 'close_group' | 'set_look' | 'gallery_theme' | 'gallery_font' | 'gallery_download' | 'new_file' | 'save' | 'command' | 'claude' | 'review' | 'moved' | 'removed' | 'show_changes' | 'back' | 'forward' | 'split' | 'extensions' | 'extension' | 'apply_extensions' | 'close_map' | 'show_commit' | 'open_guide' | 'ready'
 
 export const act = (name: Action, args: Readonly<Record<string, unknown>> = {}) =>
   invoke('ui_action', { name, args }).catch((reason: unknown) => {
@@ -200,4 +201,22 @@ export const applyTheme = (theme: ShellTheme) => {
     'success-ink': theme.success,
   }
   for (const [role, value] of Object.entries(roles)) root.style.setProperty(`--lovince-color-${role}`, value)
+  root.style.setProperty('--glass-wash-1', theme.accent)
+  root.style.setProperty('--glass-wash-2', theme.keyword)
+  root.style.setProperty('--glass-wash-3', theme.string)
+}
+
+export const looks = ['solid', 'glass'] as const
+export type Look = (typeof looks)[number]
+
+export const isLook = (value: unknown): value is Look => looks.some((look) => look === value)
+
+export const applyLook = (look: Look) => {
+  shell.look = look
+  document.documentElement.dataset.look = look
+}
+
+export const chooseLook = (look: Look) => {
+  applyLook(look)
+  void act('set_look', { name: look })
 }
