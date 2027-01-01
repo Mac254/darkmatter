@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { quietButton } from './ui'
 import { LvButton } from '@lovince/ui-vue/button'
 import { computed, onMounted, watch } from 'vue'
 import { git } from './git'
@@ -41,166 +42,34 @@ onMounted(() => void loadHistory())
 </script>
 
 <template>
-  <section class="group history">
-    <header class="group-head">
-      <LvButton class="toggle" :aria-expanded="history.open" @click="toggleHistory">
-        <span class="chevron" :class="{ open: history.open }" aria-hidden="true">›</span>
-        History <span v-if="history.commits.length" class="count">{{ history.commits.length }}</span>
+  <section>
+    <header class="flex h-7 items-center pr-2 pl-1.5">
+      <LvButton :class="[quietButton, 'inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.06em]']" :aria-expanded="history.open" @click="toggleHistory">
+        <span class="inline-block w-2.5 transition-transform motion-reduce:transition-none" :class="{ 'rotate-90': history.open }" aria-hidden="true">›</span>
+        History <span v-if="history.commits.length" class="ml-1 rounded-full bg-muted px-1.5 font-medium tracking-normal">{{ history.commits.length }}</span>
       </LvButton>
     </header>
     <template v-if="history.open">
-      <p v-if="!history.loading && history.commits.length === 0" class="empty-text">No commits yet.</p>
+      <p v-if="!history.loading && history.commits.length === 0" class="px-3.5 py-2 text-muted-foreground">No commits yet.</p>
       <div
         v-for="row in rows"
         :key="row.commit.hash"
-        class="commit-row"
+        class="flex h-[26px] cursor-pointer items-center gap-1.5 pr-2.5 pl-2 outline-none hover:bg-hover focus-visible:bg-hover"
         role="button"
         tabindex="0"
         :title="details(row.commit.hash, row.commit.author, row.commit.time, row.commit.subject)"
         @click="show(row.commit.hash)"
         @keydown.enter="show(row.commit.hash)"
       >
-        <svg class="graph" :width="graphWidth" :height="rowHeight" aria-hidden="true">
+        <svg class="flex-none" :width="graphWidth" :height="rowHeight" aria-hidden="true">
           <path v-for="(line, index) in row.lines" :key="index" :d="path(line)" :stroke="colorOf(line.lane)" fill="none" stroke-width="1.5" />
-          <circle :cx="x(row.lane)" :cy="rowHeight / 2" :r="row.commit.parents.length > 1 ? 3 : 3.5" :fill="row.commit.parents.length > 1 ? 'var(--lovince-color-surface-raised)' : colorOf(row.lane)" :stroke="colorOf(row.lane)" stroke-width="1.5" />
+          <circle :cx="x(row.lane)" :cy="rowHeight / 2" :r="row.commit.parents.length > 1 ? 3 : 3.5" :fill="row.commit.parents.length > 1 ? 'var(--color-card)' : colorOf(row.lane)" :stroke="colorOf(row.lane)" stroke-width="1.5" />
         </svg>
-        <span class="subject">{{ row.commit.subject }}</span>
-        <span v-for="name in row.commit.refs.slice(0, 2)" :key="name" class="ref" :class="{ remote: name.includes('/') }">{{ name }}</span>
-        <span class="when">{{ ago(row.commit.time) }}</span>
+        <span class="min-w-0 flex-1 truncate">{{ row.commit.subject }}</span>
+        <span v-for="name in row.commit.refs.slice(0, 2)" :key="name" class="max-w-[90px] flex-none truncate rounded-full px-1.5 text-[11px]/[18px]" :class="name.includes('/') ? 'bg-muted text-muted-foreground' : 'bg-primary/22 text-foreground'">{{ name }}</span>
+        <span class="flex-none whitespace-nowrap text-[11px] text-subtle-foreground">{{ ago(row.commit.time) }}</span>
       </div>
-      <LvButton v-if="history.commits.length >= history.limit" class="more" @click="moreHistory">Show older commits</LvButton>
+      <LvButton v-if="history.commits.length >= history.limit" class="mx-auto mt-1.5 block cursor-pointer rounded-md border border-border-strong px-2.5 py-1 text-xs text-muted-foreground hover:text-foreground" @click="moreHistory">Show older commits</LvButton>
     </template>
   </section>
 </template>
-
-<style scoped>
-.group-head {
-  display: flex;
-  align-items: center;
-  height: 28px;
-  padding: 0 8px 0 6px;
-}
-
-.toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 6px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--lovince-color-fg-muted);
-  font: inherit;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
-.toggle:hover {
-  background: var(--lovince-color-hover);
-  color: var(--lovince-color-fg);
-}
-
-.chevron {
-  display: inline-block;
-  width: 10px;
-  transition: transform 0.15s;
-}
-
-.chevron.open {
-  transform: rotate(90deg);
-}
-
-.count {
-  margin-left: 4px;
-  padding: 0 6px;
-  border-radius: 999px;
-  background: var(--lovince-color-surface-sunken);
-  font-weight: 500;
-  letter-spacing: 0;
-}
-
-.empty-text {
-  margin: 0;
-  padding: 8px 14px;
-  color: var(--lovince-color-fg-muted);
-}
-
-.commit-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 26px;
-  padding: 0 10px 0 8px;
-  cursor: pointer;
-  outline: none;
-}
-
-.commit-row:hover,
-.commit-row:focus-visible {
-  background: var(--lovince-color-hover);
-}
-
-.graph {
-  flex: none;
-}
-
-.subject {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.ref {
-  flex: none;
-  max-width: 90px;
-  padding: 0 6px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: color-mix(in oklch, var(--lovince-color-accent) 22%, transparent);
-  color: var(--lovince-color-fg);
-  font-size: 11px;
-  line-height: 18px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.ref.remote {
-  background: var(--lovince-color-surface-sunken);
-  color: var(--lovince-color-fg-muted);
-}
-
-.when {
-  flex: none;
-  color: var(--lovince-color-fg-subtle);
-  font-size: 11px;
-  white-space: nowrap;
-}
-
-.more {
-  display: block;
-  margin: 6px auto 0;
-  padding: 4px 10px;
-  border: 1px solid var(--lovince-color-line-strong);
-  border-radius: 6px;
-  background: transparent;
-  color: var(--lovince-color-fg-muted);
-  font: inherit;
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.more:hover {
-  color: var(--lovince-color-fg);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .chevron {
-    transition: none;
-  }
-}
-</style>

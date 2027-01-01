@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { toneText } from './ui'
 import { LvTreeGroup, LvTreeItem } from '@lovince/ui-vue/tree'
 import NameBox from './NameBox.vue'
 import { files } from './files'
@@ -26,121 +27,18 @@ const creatingHere = () => files.draft !== null && files.draft.kind !== 'rename'
 </script>
 
 <template>
-  <LvTreeItem v-slot="{ expanded, selected, depth, toggle }" :value="entry.path" class="node">
+  <LvTreeItem v-slot="{ expanded, selected, depth, toggle }" :value="entry.path" class="list-none outline-none focus-visible:[&>div]:outline focus-visible:[&>div]:-outline-offset-1 focus-visible:[&>div]:outline-ring">
     <NameBox v-if="renaming()" :depth="depth - 1" :folder="entry.folder" />
-    <div v-else class="row" :class="{ selected }" :style="{ paddingLeft: `${depth * 12 - 4}px` }" @click="activate(toggle)" @dblclick="edit">
-      <span class="twisty" :class="{ open: expanded, hidden: !entry.folder }" aria-hidden="true">›</span>
-      <span class="glyph" :style="{ color: fileGlyph(entry).color }" aria-hidden="true">{{ fileGlyph(entry, expanded).icon }}</span>
-      <span class="name" :class="mark()?.tone">{{ entry.name }}</span>
-      <span v-if="mark() && entry.folder" class="dot" :class="mark()?.tone" aria-hidden="true" />
-      <span v-else-if="mark()" class="mark" :class="mark()?.tone" aria-hidden="true">{{ mark()?.short }}</span>
+    <div v-else class="flex h-6 cursor-pointer items-center gap-1.5 whitespace-nowrap pr-2 text-[13px] text-foreground" :class="selected ? 'bg-primary-subtle' : 'hover:bg-hover'" :style="{ paddingLeft: `${depth * 12 - 4}px` }" @click="activate(toggle)" @dblclick="edit">
+      <span class="inline-block w-2.5 text-center text-muted-foreground transition-transform motion-reduce:transition-none" :class="{ 'rotate-90': expanded, invisible: !entry.folder }" aria-hidden="true">›</span>
+      <span class="w-4 text-center font-icons" :style="{ color: fileGlyph(entry).color }" aria-hidden="true">{{ fileGlyph(entry, expanded).icon }}</span>
+      <span class="truncate" :class="toneText(mark()?.tone)">{{ entry.name }}</span>
+      <span v-if="mark() && entry.folder" class="mr-0.5 ml-auto size-1.5 flex-none rounded-full bg-current" :class="toneText(mark()?.tone)" aria-hidden="true" />
+      <span v-else-if="mark()" class="ml-auto pl-2 text-[11px] font-semibold" :class="toneText(mark()?.tone)" aria-hidden="true">{{ mark()?.short }}</span>
     </div>
-    <LvTreeGroup v-if="entry.folder" class="group">
+    <LvTreeGroup v-if="entry.folder" class="m-0 p-0">
       <NameBox v-if="creatingHere()" :depth="depth" :folder="files.draft?.kind === 'folder'" />
       <FileNode v-for="child in files.children.get(entry.path) ?? []" :key="child.path" :entry="child" />
     </LvTreeGroup>
   </LvTreeItem>
 </template>
-
-<style scoped>
-.node {
-  list-style: none;
-  outline: none;
-}
-
-.group {
-  margin: 0;
-  padding: 0;
-}
-
-.row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 24px;
-  padding-right: 8px;
-  color: var(--lovince-color-fg);
-  font-size: 13px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.node:focus-visible > .row {
-  outline: 1px solid var(--lovince-color-focus-ring);
-  outline-offset: -1px;
-}
-
-.row:hover {
-  background: var(--lovince-color-hover);
-}
-
-.row.selected {
-  background: var(--lovince-color-accent-subtle);
-}
-
-.twisty {
-  display: inline-block;
-  width: 10px;
-  color: var(--lovince-color-fg-muted);
-  text-align: center;
-  transition: transform 120ms ease;
-}
-
-.twisty.open {
-  transform: rotate(90deg);
-}
-
-.twisty.hidden {
-  visibility: hidden;
-}
-
-.glyph {
-  width: 16px;
-  font-family: 'JetBrainsMono Nerd Font', 'Symbols Nerd Font', monospace;
-  text-align: center;
-}
-
-.name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.mark {
-  margin-left: auto;
-  padding-left: 8px;
-  font-size: 11px;
-  font-weight: 600;
-}
-
-.dot {
-  flex: none;
-  width: 6px;
-  height: 6px;
-  margin-right: 2px;
-  margin-left: auto;
-  border-radius: 50%;
-  background: currentColor;
-}
-
-.warning {
-  color: var(--lovince-color-warning-ink);
-}
-
-.success {
-  color: var(--lovince-color-success-ink);
-}
-
-.danger {
-  color: var(--lovince-color-danger-ink);
-}
-
-.accent {
-  color: var(--lovince-color-accent-ink);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .twisty {
-    transition: none;
-  }
-}
-</style>

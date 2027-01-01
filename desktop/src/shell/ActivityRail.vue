@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { menuItem, menuPanel, quietButton } from './ui'
 import { LvButton } from '@lovince/ui-vue/button'
 import AppIcon from './AppIcon.vue'
 import { LvDropdownMenuContent, LvDropdownMenuItem, LvDropdownMenuPortal, LvDropdownMenuRoot, LvDropdownMenuTrigger } from '@lovince/ui-vue/dropdown-menu'
@@ -84,137 +85,41 @@ const bottom: readonly Item[] = [
   { label: 'Themes', icon: 'palette', action: () => void run('View', 'Themes') },
   { label: 'Settings', icon: 'settings', action: () => void run('File', 'Settings') },
 ]
+
+const railButton = `relative grid size-9 place-items-center rounded-md ${quietButton}`
 </script>
 
 <template>
-  <nav class="rail" aria-label="Views">
+  <nav class="flex w-12 flex-col items-center gap-1 border-r border-border bg-card py-2" aria-label="Views">
     <Tip v-for="item in top" :key="item.label" :label="item.label" :keys="item.keys" side="right">
       <LvButton
-        class="rail-button"
-        :class="{ active: item.active?.() }"
+        :class="[railButton, item.active?.() ? 'text-foreground before:absolute before:top-2 before:bottom-2 before:-left-1.5 before:w-0.5 before:rounded-full before:bg-primary' : '']"
         :aria-label="item.label"
         :data-tour="item.tour"
         :aria-pressed="item.active ? item.active() : undefined"
         @click="item.action"
       >
         <AppIcon :name="item.icon" :size="20" />
-        <span v-if="item.badge && item.badge() > 0" class="badge" aria-hidden="true">{{ item.badge() > 99 ? '99+' : item.badge() }}</span>
+        <span v-if="item.badge && item.badge() > 0" class="absolute right-px bottom-0.5 box-border h-[15px] min-w-[15px] rounded-full bg-primary px-[3px] text-center text-[10px]/[15px] font-bold text-primary-foreground" aria-hidden="true">{{ item.badge() > 99 ? '99+' : item.badge() }}</span>
       </LvButton>
     </Tip>
-    <span class="spacer" />
+    <span class="flex-1" />
     <LvDropdownMenuRoot v-model:open="helpOpen">
       <Tip label="Help" side="right">
-        <LvDropdownMenuTrigger class="rail-button" data-tour="help" aria-label="Help">
+        <LvDropdownMenuTrigger :class="railButton" data-tour="help" aria-label="Help">
           <AppIcon name="help" :size="20" />
         </LvDropdownMenuTrigger>
       </Tip>
       <LvDropdownMenuPortal>
-        <LvDropdownMenuContent class="help-menu" data-ui-keys>
-          <LvDropdownMenuItem v-for="entry in help" :key="entry.label" class="help-item" @select="entry.action">{{ entry.label }}</LvDropdownMenuItem>
+        <LvDropdownMenuContent :class="[menuPanel, 'min-w-[180px]']" data-ui-keys>
+          <LvDropdownMenuItem v-for="entry in help" :key="entry.label" :class="menuItem" @select="entry.action">{{ entry.label }}</LvDropdownMenuItem>
         </LvDropdownMenuContent>
       </LvDropdownMenuPortal>
     </LvDropdownMenuRoot>
     <Tip v-for="item in bottom" :key="item.label" :label="item.label" :keys="item.keys" side="right">
-      <LvButton class="rail-button" :aria-label="item.label" @click="item.action">
+      <LvButton :class="railButton" :aria-label="item.label" @click="item.action">
         <AppIcon :name="item.icon" :size="20" />
       </LvButton>
     </Tip>
   </nav>
 </template>
-
-<style scoped>
-.rail {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  width: 48px;
-  padding: 8px 0;
-  background: var(--lovince-color-surface-raised);
-  border-right: 1px solid var(--lovince-color-line);
-}
-
-.spacer {
-  flex: 1;
-}
-
-.rail-button {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--lovince-color-fg-muted);
-  cursor: pointer;
-  transition: color 120ms ease, background 120ms ease;
-}
-
-.rail-button:hover {
-  background: var(--lovince-color-hover);
-  color: var(--lovince-color-fg);
-}
-
-.rail-button.active {
-  color: var(--lovince-color-fg);
-}
-
-.badge {
-  position: absolute;
-  right: 1px;
-  bottom: 2px;
-  min-width: 15px;
-  height: 15px;
-  padding: 0 3px;
-  border-radius: 999px;
-  background: var(--lovince-color-accent);
-  color: var(--lovince-color-fg-on-accent);
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 15px;
-  text-align: center;
-  box-sizing: border-box;
-}
-
-.rail-button.active::before {
-  content: '';
-  position: absolute;
-  left: -6px;
-  top: 8px;
-  bottom: 8px;
-  width: 2px;
-  border-radius: 2px;
-  background: var(--lovince-color-accent);
-}
-.help-menu {
-  z-index: 40;
-  display: flex;
-  flex-direction: column;
-  min-width: 180px;
-  padding: 4px;
-  border: 1px solid var(--lovince-color-line);
-  border-radius: 8px;
-  background: var(--lovince-color-surface-raised);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
-}
-
-.help-item {
-  padding: 7px 10px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--lovince-color-fg);
-  font: inherit;
-  font-size: 13px;
-  text-align: left;
-  cursor: pointer;
-}
-
-.help-item:hover,
-.help-item[data-highlighted] {
-  background: var(--lovince-color-hover);
-  outline: none;
-}
-</style>

@@ -46,7 +46,7 @@ const finish = (moving: Moving, side: Side) => {
 
 export const startDrag = (moving: Moving, start: PointerEvent) => {
   if (start.button !== 0) return
-  const workspace = document.querySelector('.workspace')
+  const workspace = document.querySelector('[data-workspace]')
   if (!(workspace instanceof HTMLElement)) return
   let started = false
   const move = (event: PointerEvent) => {

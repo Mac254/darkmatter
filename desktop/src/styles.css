@@ -1,6 +1,11 @@
 @import 'tailwindcss';
 @import '@lovince/themes/tailwind.css';
 
+@theme inline {
+  --color-hover: var(--lovince-color-hover);
+  --font-icons: 'JetBrainsMono Nerd Font', 'Symbols Nerd Font', monospace;
+}
+
 html,
 body,
 #app {

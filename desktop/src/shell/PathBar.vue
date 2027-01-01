@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { quietButton } from './ui'
 import { LvButton } from '@lovince/ui-vue/button'
 import { computed } from 'vue'
 import Tip from './Tip.vue'
@@ -22,29 +23,32 @@ const go = (direction: 'back' | 'forward') => {
   void act(direction)
   focusEditor()
 }
+
+const nav = `grid size-[22px] place-items-center rounded-sm text-base/none ${quietButton}`
+const crumbButton = 'inline-flex h-5 max-w-[220px] cursor-pointer items-center gap-1 truncate rounded-sm px-1 hover:bg-hover hover:text-foreground'
 </script>
 
 <template>
-  <nav v-if="shell.state && !shell.state.welcome" class="pathbar" aria-label="File path">
+  <nav v-if="shell.state && !shell.state.welcome" class="flex h-[26px] items-center gap-0.5 border-b border-border/60 bg-background pr-2 pl-1 text-xs text-muted-foreground" aria-label="File path">
     <Tip label="Go back" keys="Alt ←">
-      <LvButton class="nav" aria-label="Go back" @click="go('back')">‹</LvButton>
+      <LvButton :class="nav" aria-label="Go back" @click="go('back')">‹</LvButton>
     </Tip>
     <Tip label="Go forward" keys="Alt →">
-      <LvButton class="nav" aria-label="Go forward" @click="go('forward')">›</LvButton>
+      <LvButton :class="nav" aria-label="Go forward" @click="go('forward')">›</LvButton>
     </Tip>
-    <ol class="crumbs">
-      <li class="crumb root">
+    <ol class="ml-1.5 flex min-w-0 list-none items-center overflow-hidden whitespace-nowrap p-0">
+      <li class="flex min-w-0 items-center">
         <Tip label="Show in the file list">
-          <LvButton class="crumb-button" @click="reveal(crumbs[0]?.path ?? '')">{{ shell.state.project }}</LvButton>
+          <LvButton :class="crumbButton" @click="reveal(crumbs[0]?.path ?? '')">{{ shell.state.project }}</LvButton>
         </Tip>
       </li>
-      <li v-for="(crumb, index) in crumbs" :key="crumb.path" class="crumb">
-        <span class="sep" aria-hidden="true">›</span>
+      <li v-for="(crumb, index) in crumbs" :key="crumb.path" class="flex min-w-0 items-center">
+        <span class="px-0.5 text-subtle-foreground" aria-hidden="true">›</span>
         <Tip label="Show in the file list">
-          <LvButton class="crumb-button" :class="{ last: index === crumbs.length - 1 }" @click="reveal(crumb.path)">
+          <LvButton :class="[crumbButton, { 'text-foreground': index === crumbs.length - 1 }]" @click="reveal(crumb.path)">
             <span
               v-if="index === crumbs.length - 1"
-              class="glyph"
+              class="font-icons"
               :style="{ color: fileGlyph({ name: crumb.name, path: crumb.path, folder: false }).color }"
               aria-hidden="true"
               >{{ fileGlyph({ name: crumb.name, path: crumb.path, folder: false }).icon }}</span
@@ -55,84 +59,3 @@ const go = (direction: 'back' | 'forward') => {
     </ol>
   </nav>
 </template>
-
-<style scoped>
-.pathbar {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  height: 26px;
-  padding: 0 8px 0 4px;
-  background: var(--lovince-color-surface);
-  border-bottom: 1px solid color-mix(in oklch, var(--lovince-color-line) 60%, transparent);
-  color: var(--lovince-color-fg-muted);
-  font-size: 12px;
-}
-
-.nav {
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  color: inherit;
-  font-size: 16px;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.nav:hover,
-.crumb-button:hover {
-  background: var(--lovince-color-hover);
-  color: var(--lovince-color-fg);
-}
-
-.crumbs {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  margin: 0 0 0 6px;
-  padding: 0;
-  overflow: hidden;
-  list-style: none;
-  white-space: nowrap;
-}
-
-.crumb {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-}
-
-.sep {
-  padding: 0 2px;
-  color: var(--lovince-color-fg-subtle);
-}
-
-.crumb-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  max-width: 220px;
-  height: 20px;
-  padding: 0 4px;
-  overflow: hidden;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-overflow: ellipsis;
-  cursor: pointer;
-}
-
-.crumb-button.last {
-  color: var(--lovince-color-fg);
-}
-
-.glyph {
-  font-family: 'JetBrainsMono Nerd Font', 'Symbols Nerd Font', monospace;
-}
-</style>

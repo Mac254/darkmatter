@@ -74,59 +74,18 @@ const onClick = (event: MouseEvent) => {
 </script>
 
 <template>
-  <aside class="preview" :style="style" aria-label="Markdown preview">
-    <header class="preview-bar">
-      <span class="preview-name" :title="path">{{ name }}</span>
-      <LvButton class="preview-close" title="Close the preview" aria-label="Close the preview" @click="run('View', 'Markdown Preview')">×</LvButton>
+  <aside class="flex min-w-0 cursor-auto select-text flex-col border-l border-(--preview-line) bg-(--preview-page) text-(--preview-ink)" :style="style" aria-label="Markdown preview">
+    <header class="flex items-center justify-between gap-3 border-b border-(--preview-line) px-4 py-2 font-sans text-xs/[1.4] font-medium">
+      <span class="truncate" :title="path">{{ name }}</span>
+      <LvButton class="grid size-6 flex-none cursor-pointer place-items-center rounded-md text-[15px]/none hover:bg-current/14" title="Close the preview" aria-label="Close the preview" @click="run('View', 'Markdown Preview')">×</LvButton>
     </header>
-    <div ref="page" class="preview-page">
-      <article ref="article" class="markdown" v-html="html" @click="onClick" />
+    <div ref="page" class="flex-1 overflow-y-auto overscroll-contain">
+      <article ref="article" class="markdown mx-auto max-w-[72ch] px-7 pt-6 pb-24 font-sans text-[15px]/[1.65] wrap-anywhere" v-html="html" @click="onClick" />
     </div>
   </aside>
 </template>
 
 <style>
-.preview {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  background: var(--preview-page);
-  color: var(--preview-ink);
-  border-left: 1px solid var(--preview-line);
-  cursor: auto;
-  user-select: text;
-}
-
-.preview-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 16px;
-  border-bottom: 1px solid var(--preview-line);
-  font: 500 12px/1.4 system-ui, sans-serif;
-}
-
-.preview-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.preview-page {
-  flex: 1;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-.markdown {
-  max-width: 72ch;
-  margin: 0 auto;
-  padding: 24px 28px 96px;
-  font: 15px/1.65 system-ui, -apple-system, 'Segoe UI', sans-serif;
-  overflow-wrap: anywhere;
-}
-
 .markdown :is(h1, h2, h3, h4, h5, h6) {
   margin: 1.6em 0 0.5em;
   line-height: 1.25;
@@ -272,22 +231,5 @@ const onClick = (event: MouseEvent) => {
 .hljs-name,
 .hljs-type {
   color: var(--preview-accent);
-}
-.preview-close {
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  flex: none;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: inherit;
-  font: 15px/1 system-ui, sans-serif;
-  cursor: pointer;
-}
-
-.preview-close:hover {
-  background: color-mix(in oklch, currentColor 14%, transparent);
 }
 </style>
