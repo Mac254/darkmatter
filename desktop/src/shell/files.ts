@@ -1,5 +1,6 @@
 import { invoke } from '@tauri-apps/api/core'
 import { nextTick, reactive } from 'vue'
+import { applyLayout, savedExpanded } from './layout'
 import { act, focusEditor, shell, type Entry } from './state'
 
 export type Draft =
@@ -58,9 +59,11 @@ export const reset = () => {
   files.root = root()
   files.children.clear()
   files.kinds.clear()
-  files.expanded = []
   files.draft = null
-  if (root()) void load(root())
+  files.expanded = root() ? savedExpanded(root()) : []
+  if (!root()) return
+  applyLayout(root())
+  for (const folder of [root(), ...files.expanded]) void load(folder)
 }
 
 export const collapseAll = () => {
