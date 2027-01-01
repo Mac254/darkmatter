@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import Tip from './Tip.vue'
 import { LvIcon } from '@lovince/icons/vue'
+import { startDrag } from './dock'
 import { fileGlyph } from './glyphs'
 import { act, focusEditor, shell, type Tab } from './state'
 
@@ -34,6 +35,7 @@ const onAux = (event: MouseEvent, tab: Tab) => {
       tabindex="0"
       @click="open(tab)"
       @auxclick="onAux($event, tab)"
+      @pointerdown="startDrag({ kind: 'tab', id: tab.id, label: tab.label }, $event)"
       @keydown.enter="open(tab)"
     >
       <span class="glyph" :style="{ color: fileGlyph({ name: tab.label, path: tab.path, folder: false }).color }" aria-hidden="true">

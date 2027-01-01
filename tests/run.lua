@@ -1601,6 +1601,7 @@ test("the app window runs only the actions it knows", function()
     "forward",
     "moved",
     "removed",
+    "split",
     "extensions",
     "extension",
     "apply_extensions",

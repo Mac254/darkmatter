@@ -7,6 +7,8 @@ interface Layout {
   readonly view: View
   readonly width: number
   readonly expanded: readonly string[]
+  readonly previewSide: typeof shell.previewSide
+  readonly previewSize: number
 }
 
 const views: readonly View[] = ['files', 'git', 'extensions']
@@ -33,6 +35,8 @@ export const applyLayout = (root: string) => {
   if (typeof saved.sidebar === 'boolean') shell.sidebar = saved.sidebar
   if (isView(saved.view)) shell.view = saved.view
   if (typeof saved.width === 'number' && saved.width >= 180 && saved.width <= 560) shell.width = saved.width
+  if (saved.previewSide === 'left' || saved.previewSide === 'right' || saved.previewSide === 'top' || saved.previewSide === 'bottom') shell.previewSide = saved.previewSide
+  if (typeof saved.previewSize === 'number' && saved.previewSize >= 0) shell.previewSize = saved.previewSize
 }
 
 let timer: ReturnType<typeof setTimeout> | undefined
@@ -40,7 +44,14 @@ let timer: ReturnType<typeof setTimeout> | undefined
 const save = () => {
   const root = files.root
   if (!root) return
-  const layout: Layout = { sidebar: shell.sidebar, view: shell.view, width: shell.width, expanded: [...files.expanded] }
+  const layout: Layout = {
+    sidebar: shell.sidebar,
+    view: shell.view,
+    width: shell.width,
+    expanded: [...files.expanded],
+    previewSide: shell.previewSide,
+    previewSize: shell.previewSize,
+  }
   try {
     localStorage.setItem(keyOf(root), JSON.stringify(layout))
   } catch {
@@ -50,7 +61,7 @@ const save = () => {
 
 export const keepLayout = () =>
   watch(
-    () => [shell.sidebar, shell.view, shell.width, files.expanded.length, files.expanded.join('\n')],
+    () => [shell.sidebar, shell.view, shell.width, shell.previewSide, shell.previewSize, files.expanded.join('\n')],
     () => {
       clearTimeout(timer)
       timer = setTimeout(save, 300)

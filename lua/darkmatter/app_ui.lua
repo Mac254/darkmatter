@@ -381,6 +381,17 @@ M.actions = {
       M.forget(args.path)
     end
   end,
+  split = function(args)
+    local buffer = tonumber(args.id)
+    local commands =
+      { left = "leftabove vsplit", right = "rightbelow vsplit", top = "leftabove split", bottom = "rightbelow split" }
+    if not (buffer and vim.api.nvim_buf_is_valid(buffer) and commands[args.side]) then
+      return
+    end
+    vim.api.nvim_set_current_win(editor_window())
+    vim.cmd(commands[args.side])
+    vim.api.nvim_win_set_buf(0, buffer)
+  end,
   extensions = function()
     send_extensions()
   end,
@@ -495,6 +506,7 @@ function M.hide_chrome()
   vim.o.showtabline = 0
   vim.o.tabline = ""
   vim.o.laststatus = 0
+  vim.o.statusline = "%#WinSeparator#%{repeat('─', winwidth(0))}"
   vim.o.ruler = false
   vim.o.showmode = false
   vim.o.cmdheight = 1
@@ -524,6 +536,7 @@ function M.setup()
     "LspDetach",
     "WinEnter",
     "WinClosed",
+    "WinResized",
     "TermOpen",
     "TermClose",
   }, { group = group, callback = M.queue })

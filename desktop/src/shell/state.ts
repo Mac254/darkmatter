@@ -132,11 +132,13 @@ export const shell = reactive({
   commands: [] as readonly Command[],
   sidebar: true,
   width: 260,
+  previewSide: 'right' as 'left' | 'right' | 'top' | 'bottom',
+  previewSize: 0,
   view: 'files' as View,
   palette: false,
 })
 
-export type Action = 'open_file' | 'open_project' | 'switch' | 'close' | 'new_file' | 'save' | 'command' | 'claude' | 'review' | 'moved' | 'removed' | 'show_changes' | 'back' | 'forward' | 'extensions' | 'extension' | 'apply_extensions' | 'ready'
+export type Action = 'open_file' | 'open_project' | 'switch' | 'close' | 'new_file' | 'save' | 'command' | 'claude' | 'review' | 'moved' | 'removed' | 'show_changes' | 'back' | 'forward' | 'split' | 'extensions' | 'extension' | 'apply_extensions' | 'ready'
 
 export const act = (name: Action, args: Readonly<Record<string, unknown>> = {}) =>
   invoke('ui_action', { name, args }).catch((reason: unknown) => {
