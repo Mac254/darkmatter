@@ -10,6 +10,7 @@ const ACTIONS: &[&str] = &[
     "open_project",
     "switch",
     "close",
+    "close_group",
     "new_file",
     "save",
     "command",
