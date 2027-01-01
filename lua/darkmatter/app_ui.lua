@@ -307,6 +307,15 @@ function M.open_guide(name)
   vim.cmd.view(vim.fn.fnameescape(path))
 end
 
+function M.relaunch()
+  if not channel() then
+    return false
+  end
+  require("darkmatter.app_session").save()
+  send("relaunch", { root = vim.fn.getcwd() })
+  return true
+end
+
 function M.tour()
   if not channel() then
     return vim.notify("The tour runs in the Darkmatter window: darkmatter --desktop")

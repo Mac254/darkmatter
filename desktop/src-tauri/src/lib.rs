@@ -182,7 +182,8 @@ pub fn run() {
             git::git_stage,
             git::git_unstage,
             git::git_commit,
-            shell::ui_action
+            shell::ui_action,
+            shell::relaunch
         ])
         .run(tauri::generate_context!())
         .expect("the Darkmatter window failed to start");

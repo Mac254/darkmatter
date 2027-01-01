@@ -2,7 +2,7 @@ use crate::{CommandResult, Session};
 use ignore::WalkBuilder;
 use serde::Serialize;
 use std::path::{Path, PathBuf};
-use tauri::State;
+use tauri::{AppHandle, State};
 
 const LIMIT: usize = 2000;
 const ACTIONS: &[&str] = &[
@@ -68,6 +68,14 @@ pub fn list_folder(path: String) -> Vec<Entry> {
     } else {
         Vec::new()
     }
+}
+
+#[tauri::command]
+pub fn relaunch(app: AppHandle, root: String) {
+    if Path::new(&root).is_dir() {
+        let _ = std::env::set_current_dir(&root);
+    }
+    app.restart();
 }
 
 #[tauri::command]
