@@ -6,6 +6,7 @@ Versions are numbered `major.minor.patch`. A new **patch** fixes problems, a new
 
 ### Added
 
+- **Close many files at once**: right-click a tab, or use the File menu, to close other files, files to the right, every saved file or all files; unsaved files are asked about once
 - **The window reopens where you left off**: each project brings back its open files, cursor positions, Claude chat, terminal, sidebar, open folders and panel places, even after a crash
 - **Extensions in the sidebar**: search, install and remove extensions like the file list, with `Ctrl+Shift+X`
 - **Drag to arrange**: drag a tab to an edge to open it beside another file, drag the preview to any side and resize it
