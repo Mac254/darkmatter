@@ -259,6 +259,9 @@ local function show_file(file)
 end
 
 function M.resume(text)
+  if vim.g.darkmatter_app == 1 then
+    return
+  end
   local saved = vim.json.decode(text)
   vim.defer_fn(function()
     require("darkmatter.projects").resume(saved.path, saved.files)
