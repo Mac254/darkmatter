@@ -94,7 +94,14 @@ M.items = {
     items = {
       { "New File", cmd("enew"), "Ctrl+N", about = "Starts an empty file." },
       { "Open File", pick("smart"), "Ctrl+P", about = "Finds a file by typing part of its name." },
-      { "Open Recent", pick("recent"), "Space f r", about = "Lists files you opened before." },
+      {
+        "Open Recent",
+        function()
+          Snacks.picker.recent({ filter = { cwd = true } })
+        end,
+        "Space f r",
+        about = "Lists files you opened before in this project.",
+      },
       { "Open Project", darkmatter("projects"), "Alt+P", about = "Switches to another project and its open files." },
       { "Open Folder", darkmatter("folder"), "Space f o", about = "Opens any folder as a project." },
       {

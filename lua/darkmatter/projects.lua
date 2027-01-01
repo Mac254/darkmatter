@@ -128,7 +128,7 @@ function M.resume(path, files)
   end
 end
 
-function M.open(path)
+function M.open(path, done)
   path = normalize(path)
   if vim.fn.isdirectory(path) == 0 then
     return vim.notify("That folder no longer exists: " .. path, vim.log.levels.WARN)
@@ -136,8 +136,14 @@ function M.open(path)
   local unsaved = vim.tbl_filter(function(buffer)
     return vim.bo[buffer].modified and vim.bo[buffer].buftype == ""
   end, vim.api.nvim_list_bufs())
+  local function go()
+    switch(path)
+    if done then
+      done()
+    end
+  end
   if #unsaved == 0 then
-    return switch(path)
+    return go()
   end
   vim.ui.select({ "Save all and switch", "Cancel" }, {
     prompt = #unsaved == 1 and "1 file has unsaved changes" or #unsaved .. " files have unsaved changes",
@@ -149,7 +155,7 @@ function M.open(path)
     if not ok then
       return vim.notify("Save these files first:\n" .. message, vim.log.levels.ERROR)
     end
-    switch(path)
+    go()
   end)
 end
 

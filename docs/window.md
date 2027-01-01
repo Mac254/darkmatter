@@ -117,6 +117,8 @@ Each project remembers what you had open, even after a crash or a restart:
 
 Files you had split side by side reopen as tabs.
 
+A window only holds its own project's files. **Open Recent** lists the files of this project, and if you open a file from another of your projects, Darkmatter asks whether to switch the window to that project or open the file here this time.
+
 If the window closed without saving, your unsaved text comes back when the file reopens, with a note saying so. If the same file is open in another window, it opens read-only instead.
 
 ## Look

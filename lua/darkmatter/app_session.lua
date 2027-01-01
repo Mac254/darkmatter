@@ -198,6 +198,47 @@ function M.restore(saved)
   return shown ~= nil
 end
 
+function M.owner(path)
+  local best
+  for _, project in ipairs(require("darkmatter.projects").list()) do
+    if inside(project.path, path) and (not best or #project.path > #best) then
+      best = project.path
+    end
+  end
+  return best
+end
+
+local function keep_to_project(event)
+  if not ready or vim.g.darkmatter_app ~= 1 or vim.bo[event.buf].buftype ~= "" then
+    return
+  end
+  local path = vim.api.nvim_buf_get_name(event.buf)
+  local root = vim.fn.getcwd()
+  local project = path ~= "" and M.owner(path)
+  if not project or project == root or inside(project, root) then
+    return
+  end
+  local name = vim.fs.basename(project)
+  local file = vim.fs.basename(path)
+  vim.schedule(function()
+    vim.ui.select({ "Switch this window to " .. name, "Open it here this time" }, {
+      prompt = ("%s belongs to %s"):format(file, name),
+    }, function(choice)
+      if choice == "Open it here this time" then
+        return
+      end
+      if vim.api.nvim_buf_is_valid(event.buf) and not vim.bo[event.buf].modified then
+        pcall(vim.api.nvim_buf_delete, event.buf, {})
+      end
+      if choice then
+        require("darkmatter.projects").open(project, function()
+          vim.cmd.edit(vim.fn.fnameescape(path))
+        end)
+      end
+    end)
+  end)
+end
+
 function M.pause()
   ready = false
 end
@@ -212,6 +253,7 @@ function M.setup()
     }
   )
   vim.api.nvim_create_autocmd("VimLeavePre", { group = group, callback = M.save })
+  vim.api.nvim_create_autocmd("BufReadPost", { group = group, callback = keep_to_project })
   vim.api.nvim_create_autocmd("BufDelete", {
     group = group,
     callback = function(event)

@@ -1722,6 +1722,21 @@ test("typing like VS Code is on by default only in the app window", function()
   vim.g.darkmatter_app = before
 end)
 
+test("a file belongs to the deepest project folder that holds it", function()
+  local home = vim.fn.tempname()
+  local shop = home .. "/code/shop"
+  local admin = shop .. "/apps/admin"
+  for _, folder in ipairs({ home, shop, admin, home .. "/notes" }) do
+    vim.fn.mkdir(folder, "p")
+  end
+  state.write(state.projects_file, { items = { { path = home }, { path = shop }, { path = admin } } })
+  local session = require("darkmatter.app_session")
+  equal(session.owner(admin .. "/src/App.vue"), admin)
+  equal(session.owner(shop .. "/package.json"), shop)
+  equal(session.owner(home .. "/notes/todo.md"), home)
+  equal(session.owner(vim.fn.tempname() .. "/elsewhere.md"), nil)
+end)
+
 io.stdout:write(("\n%d passed, %d failed\n"):format(results.passed, #results.failed))
 for _, failure in ipairs(results.failed) do
   io.stdout:write("FAIL " .. failure .. "\n")
