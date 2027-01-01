@@ -4,6 +4,13 @@ import { dock, type Side } from './dock'
 
 const sides: readonly Side[] = ['left', 'right', 'top', 'bottom']
 
+const place: Readonly<Record<Side, string>> = {
+  left: 'top-1.5 bottom-1.5 left-1.5 w-[calc(40%-9px)]',
+  right: 'top-1.5 right-1.5 bottom-1.5 w-[calc(40%-9px)]',
+  top: 'top-1.5 right-1.5 left-1.5 h-[calc(40%-9px)]',
+  bottom: 'right-1.5 bottom-1.5 left-1.5 h-[calc(40%-9px)]',
+}
+
 const words = computed(() => {
   const moving = dock.moving
   if (!moving) return ''
@@ -16,71 +23,11 @@ const words = computed(() => {
 <template>
   <div
     v-if="dock.moving && dock.area"
-    class="drop"
+    class="pointer-events-none fixed z-40"
     :style="{ left: `${dock.area.left}px`, top: `${dock.area.top}px`, width: `${dock.area.width}px`, height: `${dock.area.height}px` }"
     aria-hidden="true"
   >
-    <div v-for="side in sides" :key="side" class="zone" :class="[side, { on: dock.side === side }]" />
-    <div class="label" role="status">{{ words }}</div>
+    <div v-for="side in sides" :key="side" class="absolute rounded-md border-2 border-dashed transition-colors motion-reduce:transition-none" :class="[place[side], dock.side === side ? 'border-primary bg-primary/22' : 'border-transparent']" />
+    <div class="absolute top-1/2 left-1/2 -translate-1/2 whitespace-nowrap rounded-full bg-card px-3 py-1.5 text-[13px] text-foreground shadow-lg" role="status">{{ words }}</div>
   </div>
 </template>
-
-<style scoped>
-.drop {
-  position: fixed;
-  z-index: 40;
-  pointer-events: none;
-}
-
-.zone {
-  position: absolute;
-  border: 2px dashed transparent;
-  border-radius: 8px;
-  transition: background 120ms ease, border-color 120ms ease;
-}
-
-.zone.left {
-  inset: 6px auto 6px 6px;
-  width: calc(40% - 9px);
-}
-
-.zone.right {
-  inset: 6px 6px 6px auto;
-  width: calc(40% - 9px);
-}
-
-.zone.top {
-  inset: 6px 6px auto 6px;
-  height: calc(40% - 9px);
-}
-
-.zone.bottom {
-  inset: auto 6px 6px 6px;
-  height: calc(40% - 9px);
-}
-
-.zone.on {
-  border-color: var(--lovince-color-accent);
-  background: color-mix(in oklch, var(--lovince-color-accent) 22%, transparent);
-}
-
-.label {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: var(--lovince-color-surface-raised);
-  box-shadow: 0 4px 16px rgb(0 0 0 / 0.35);
-  color: var(--lovince-color-fg);
-  font-size: 13px;
-  white-space: nowrap;
-  transform: translate(-50%, -50%);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .zone {
-    transition: none;
-  }
-}
-</style>

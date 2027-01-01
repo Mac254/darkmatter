@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { menuItem, menuKeys, menuPanel, quietButton } from './ui'
 import { LvIcon } from '@lovince/icons/vue'
 import type { IconName } from '@lovince/icons'
 import { LvDropdownMenuItem, LvDropdownMenuPortal } from '@lovince/ui-vue/dropdown-menu'
@@ -52,26 +53,26 @@ const groups: readonly (readonly Button[])[] = [
 </script>
 
 <template>
-  <div class="toolbar">
-    <LvMenubarRoot class="tb-menus" aria-label="Menus" data-ui-keys>
+  <div class="flex h-8 items-center gap-0.5 border-b border-border bg-card pr-2 pl-1 text-[13px]">
+    <LvMenubarRoot class="flex items-center" aria-label="Menus" data-ui-keys>
       <LvMenubarMenu v-for="[menu, items] in menus" :key="menu" :value="menu">
-        <LvMenubarTrigger class="tb-menu-button">{{ menu }}</LvMenubarTrigger>
+        <LvMenubarTrigger :class="[quietButton, 'h-6 rounded-md px-[9px] data-[state=open]:bg-hover data-[state=open]:text-foreground']">{{ menu }}</LvMenubarTrigger>
         <LvDropdownMenuPortal>
-          <LvMenubarContent class="tb-menu-list" data-ui-keys>
-            <LvDropdownMenuItem v-for="item in items" :key="item.name" class="tb-menu-item" :title="item.about" @select="choose(item)">
-              <span class="tb-item-name">{{ item.name }}</span>
-              <span v-if="item.shortcut" class="tb-item-keys">{{ item.shortcut }}</span>
+          <LvMenubarContent :class="[menuPanel, 'max-h-[70vh] min-w-[240px] overflow-auto']" data-ui-keys>
+            <LvDropdownMenuItem v-for="item in items" :key="item.name" :class="menuItem" :title="item.about" @select="choose(item)">
+              <span class="flex-1 whitespace-nowrap">{{ item.name }}</span>
+              <span v-if="item.shortcut" :class="menuKeys">{{ item.shortcut }}</span>
             </LvDropdownMenuItem>
           </LvMenubarContent>
         </LvDropdownMenuPortal>
       </LvMenubarMenu>
     </LvMenubarRoot>
-    <span class="tb-spacer" />
-    <LvToolbarRoot class="tb-tools" aria-label="Actions" data-ui-keys>
+    <span class="flex-1" />
+    <LvToolbarRoot class="flex items-center gap-0.5" aria-label="Actions" data-ui-keys>
       <template v-for="(group, index) in groups" :key="index">
-        <LvToolbarSeparator v-if="index > 0" class="tb-divider" />
+        <LvToolbarSeparator v-if="index > 0" class="mx-1.5 h-4 w-px bg-border" />
         <Tip v-for="button in group" :key="button.label" :label="button.label" :keys="button.keys">
-          <LvToolbarButton class="tb-tool" :aria-label="button.label" @click="button.action">
+          <LvToolbarButton :class="[quietButton, 'grid h-[26px] w-7 place-items-center rounded-md']" :aria-label="button.label" @click="button.action">
             <AppIcon v-if="button.own" :name="button.icon" :size="15" />
             <LvIcon v-else :name="button.icon as IconName" :size="15" />
           </LvToolbarButton>
@@ -80,117 +81,3 @@ const groups: readonly (readonly Button[])[] = [
     </LvToolbarRoot>
   </div>
 </template>
-
-<style>
-.toolbar {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  height: 32px;
-  padding: 0 8px 0 4px;
-  border-bottom: 1px solid var(--lovince-color-line);
-  background: var(--lovince-color-surface-raised);
-  font-size: 13px;
-}
-
-.tb-menus {
-  display: flex;
-  align-items: center;
-}
-
-.tb-menu-button {
-  height: 24px;
-  padding: 0 9px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--lovince-color-fg-muted);
-  font: inherit;
-  cursor: pointer;
-}
-
-.tb-menu-button:hover,
-.tb-menu-button[data-state='open'] {
-  background: var(--lovince-color-hover);
-  color: var(--lovince-color-fg);
-}
-
-.tb-menu-list {
-  z-index: 50;
-  display: flex;
-  flex-direction: column;
-  min-width: 240px;
-  max-height: 70vh;
-  padding: 4px;
-  overflow: auto;
-  border: 1px solid var(--lovince-color-line);
-  border-radius: 8px;
-  background: var(--lovince-color-surface-raised);
-  box-shadow: 0 10px 28px rgb(0 0 0 / 0.35);
-}
-
-.tb-menu-item {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  padding: 6px 10px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--lovince-color-fg);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.tb-menu-item:hover,
-.tb-menu-item[data-highlighted] {
-  background: var(--lovince-color-hover);
-  outline: none;
-}
-
-.tb-item-name {
-  flex: 1;
-  white-space: nowrap;
-}
-
-.tb-item-keys {
-  color: var(--lovince-color-fg-subtle);
-  font-size: 12px;
-  white-space: nowrap;
-}
-
-.tb-tools {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
-
-.tb-spacer {
-  flex: 1;
-}
-
-.tb-divider {
-  width: 1px;
-  height: 16px;
-  margin: 0 6px;
-  background: var(--lovince-color-line);
-}
-
-.tb-tool {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 26px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--lovince-color-fg-muted);
-  cursor: pointer;
-}
-
-.tb-tool:hover {
-  background: var(--lovince-color-hover);
-  color: var(--lovince-color-fg);
-}
-</style>

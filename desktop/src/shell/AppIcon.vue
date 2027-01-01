@@ -45,15 +45,9 @@ const shared = computed(() => (isOwn(props.name) ? null : props.name))
     stroke-linecap="round"
     stroke-linejoin="round"
     aria-hidden="true"
-    class="app-icon"
+    class="flex-none"
   >
     <path v-for="d in own" :key="d" :d="d" />
   </svg>
   <LvIcon v-else-if="shared" :name="shared" :size="size" />
 </template>
-
-<style scoped>
-.app-icon {
-  flex: none;
-}
-</style>

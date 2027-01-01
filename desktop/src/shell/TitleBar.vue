@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { menuKeys } from './ui'
 import { LvButton } from '@lovince/ui-vue/button'
 import AppIcon from './AppIcon.vue'
 import Tip from './Tip.vue'
@@ -21,32 +22,34 @@ onMounted(async () => {
 })
 
 onUnmounted(() => stop?.())
+
+const action = 'inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md px-2.5 hover:bg-hover'
+const control = 'grid h-10 w-11 cursor-pointer place-items-center hover:bg-hover'
 </script>
 
 <template>
-  <header class="titlebar" data-tauri-drag-region>
-    <div class="titlebar-start" data-tauri-drag-region>
-      <span class="brand" aria-hidden="true">D</span>
-      <span class="project" data-tauri-drag-region>{{ shell.state?.project ?? 'Darkmatter' }}</span>
-      <span v-if="shell.state?.branch" class="branch" data-tauri-drag-region>
-        <span class="glyph" aria-hidden="true">&#xe725;</span>{{ shell.state.branch }}
+  <header class="grid h-10 grid-cols-[1fr_minmax(240px,520px)_1fr] items-center gap-3 border-b border-border bg-card pl-3 text-[13px]" data-tauri-drag-region>
+    <div class="flex min-w-0 items-center gap-2" data-tauri-drag-region>
+      <span class="grid size-[22px] place-items-center rounded-md bg-primary text-xs font-bold text-primary-foreground" aria-hidden="true">D</span>
+      <span class="truncate font-semibold" data-tauri-drag-region>{{ shell.state?.project ?? 'Darkmatter' }}</span>
+      <span v-if="shell.state?.branch" class="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground" data-tauri-drag-region>
+        <span class="font-icons" aria-hidden="true">&#xe725;</span>{{ shell.state.branch }}
       </span>
     </div>
 
     <Tip label="Search files and commands" keys="Ctrl Shift P">
-    <LvButton class="search" data-tour="search" @click="shell.palette = true">
+    <LvButton class="flex h-7 cursor-pointer items-center gap-2 rounded-md border border-border bg-background px-2.5 text-muted-foreground transition-colors hover:border-border-strong motion-reduce:transition-none" data-tour="search" @click="shell.palette = true">
       <LvIcon name="search" :size="14" />
-      <span>Search files and commands</span>
-      <kbd>Ctrl Shift P</kbd>
+      <span class="flex-1 text-left">Search files and commands</span>
+      <kbd :class="menuKeys">Ctrl Shift P</kbd>
     </LvButton>
     </Tip>
 
-    <div class="titlebar-end">
+    <div class="flex min-w-0 items-center justify-end gap-2">
       <Tip :label="shell.state?.claude.open ? 'Close Claude' : 'Open Claude'" keys="Alt C">
         <LvButton
-          class="action claude"
           data-tour="claude"
-          :class="{ on: shell.state?.claude.open }"
+          :class="[action, { 'bg-primary-subtle text-primary-ink hover:bg-primary-subtle': shell.state?.claude.open }]"
           :aria-pressed="shell.state?.claude.open ?? false"
           @click="claude('toggle')"
         >
@@ -55,29 +58,29 @@ onUnmounted(() => stop?.())
         </LvButton>
       </Tip>
       <Tip label="Run the app beside the code">
-        <LvButton class="action" data-tour="preview" @click="run('View', 'App Preview')">
+        <LvButton :class="action" data-tour="preview" @click="run('View', 'App Preview')">
           <AppIcon name="play" :size="14" />
           <span>Preview</span>
         </LvButton>
       </Tip>
       <Tip label="Run a task">
-        <LvButton class="action icon-only" aria-label="Run a task" @click="run('Run', 'Run Task')">
+        <LvButton :class="[action, 'w-7 justify-center px-0']" aria-label="Run a task" @click="run('Run', 'Run Task')">
           <AppIcon name="terminal" :size="15" />
         </LvButton>
       </Tip>
-      <div class="controls">
+      <div class="ml-1 flex">
         <Tip label="Minimise">
-          <LvButton class="control" aria-label="Minimise" @click="appWindow.minimize()">
+          <LvButton :class="control" aria-label="Minimise" @click="appWindow.minimize()">
             <LvIcon name="minus" :size="14" />
           </LvButton>
         </Tip>
         <Tip :label="maximized ? 'Restore' : 'Maximise'">
-          <LvButton class="control" :aria-label="maximized ? 'Restore' : 'Maximise'" @click="appWindow.toggleMaximize()">
-            <span class="square" :class="{ restore: maximized }" aria-hidden="true" />
+          <LvButton :class="control" :aria-label="maximized ? 'Restore' : 'Maximise'" @click="appWindow.toggleMaximize()">
+            <span class="rounded-[2px] border-[1.5px] border-current" :class="maximized ? 'size-[9px] shadow-[2px_-2px_0_-0.5px_var(--color-card),3px_-3px_0_0_currentColor]' : 'size-2.5'" aria-hidden="true" />
           </LvButton>
         </Tip>
         <Tip label="Close">
-          <LvButton class="control close" aria-label="Close" @click="appWindow.close()">
+          <LvButton :class="[control, 'hover:bg-destructive hover:text-destructive-foreground']" aria-label="Close" @click="appWindow.close()">
             <LvIcon name="close" :size="14" />
           </LvButton>
         </Tip>
@@ -85,157 +88,3 @@ onUnmounted(() => stop?.())
     </div>
   </header>
 </template>
-
-<style scoped>
-.titlebar {
-  display: grid;
-  grid-template-columns: 1fr minmax(240px, 520px) 1fr;
-  align-items: center;
-  gap: 12px;
-  height: 40px;
-  padding-left: 12px;
-  background: var(--lovince-color-surface-raised);
-  border-bottom: 1px solid var(--lovince-color-line);
-  font-size: 13px;
-}
-
-.titlebar-start,
-.titlebar-end {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.titlebar-end {
-  justify-content: flex-end;
-}
-
-.brand {
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
-  background: var(--lovince-color-accent);
-  color: var(--lovince-color-fg-on-accent);
-  font-weight: 700;
-  font-size: 12px;
-}
-
-.project {
-  overflow: hidden;
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.branch {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--lovince-color-surface-sunken);
-  color: var(--lovince-color-fg-muted);
-  font-size: 12px;
-  white-space: nowrap;
-}
-
-.glyph {
-  font-family: 'JetBrainsMono Nerd Font', 'Symbols Nerd Font', monospace;
-}
-
-.search {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 28px;
-  padding: 0 10px;
-  border: 1px solid var(--lovince-color-line);
-  border-radius: 8px;
-  background: var(--lovince-color-surface);
-  color: var(--lovince-color-fg-muted);
-  font: inherit;
-  cursor: pointer;
-  transition: border-color 120ms ease;
-}
-
-.search:hover {
-  border-color: var(--lovince-color-line-strong);
-}
-
-.search span {
-  flex: 1;
-  text-align: left;
-}
-
-kbd {
-  font: 11px var(--lovince-font-sans);
-  color: var(--lovince-color-fg-subtle);
-}
-
-.action {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 28px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-
-.action.claude.on {
-  background: var(--lovince-color-accent-subtle);
-  color: var(--lovince-color-accent-ink);
-}
-
-.action.icon-only {
-  width: 28px;
-  padding: 0;
-  justify-content: center;
-}
-
-.action:hover,
-.control:hover {
-  background: var(--lovince-color-hover);
-}
-
-.controls {
-  display: flex;
-  margin-left: 4px;
-}
-
-.control {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 40px;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-}
-
-.control.close:hover {
-  background: var(--lovince-color-danger);
-  color: #fff;
-}
-
-.square {
-  width: 10px;
-  height: 10px;
-  border: 1.5px solid currentColor;
-  border-radius: 2px;
-}
-
-.square.restore {
-  width: 9px;
-  height: 9px;
-  box-shadow: 2px -2px 0 -0.5px var(--lovince-color-surface-raised), 3px -3px 0 0 currentColor;
-}
-</style>

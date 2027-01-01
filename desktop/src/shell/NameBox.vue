@@ -50,14 +50,14 @@ const placeholder = () => {
 </script>
 
 <template>
-  <div v-if="files.draft" class="namebox" :style="{ paddingLeft: `${props.depth * 12 + 8}px` }" @click.stop @mousedown.stop>
-    <span class="glyph" aria-hidden="true">{{ props.folder ? '\u{f07b}' : '\u{f15b}' }}</span>
-    <div class="field">
+  <div v-if="files.draft" class="flex items-start gap-1.5 py-px pr-2" :style="{ paddingLeft: `${props.depth * 12 + 8}px` }" @click.stop @mousedown.stop>
+    <span class="mt-[3px] w-4 text-center font-icons text-muted-foreground" aria-hidden="true">{{ props.folder ? '\u{f07b}' : '\u{f15b}' }}</span>
+    <div class="min-w-0 flex-1">
       <input
         ref="input"
         v-model="files.draft.value"
-        class="input"
-        :class="{ invalid: files.draft.error }"
+        class="box-border h-[22px] w-full rounded-sm border bg-background px-1.5 font-sans text-[13px] text-foreground outline-none"
+        :class="files.draft.error ? 'border-destructive-ink' : 'border-ring'"
         :placeholder="placeholder()"
         :aria-label="files.draft.kind === 'rename' ? 'New name' : placeholder()"
         :aria-invalid="files.draft.error !== ''"
@@ -69,56 +69,7 @@ const placeholder = () => {
         @input="onInput"
         @blur="onBlur"
       />
-      <p v-if="files.draft.error" id="namebox-error" class="error-text" role="alert">{{ files.draft.error }}</p>
+      <p v-if="files.draft.error" id="namebox-error" class="mt-0.5 mb-1 whitespace-normal rounded-sm bg-[color-mix(in_oklch,var(--color-destructive-ink)_18%,var(--color-background))] px-1.5 py-1 text-xs text-foreground" role="alert">{{ files.draft.error }}</p>
     </div>
   </div>
 </template>
-
-<style scoped>
-.namebox {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  padding: 1px 8px 1px 0;
-}
-
-.glyph {
-  width: 16px;
-  margin-top: 3px;
-  color: var(--lovince-color-fg-muted);
-  font-family: 'JetBrainsMono Nerd Font', 'Symbols Nerd Font', monospace;
-  text-align: center;
-}
-
-.field {
-  flex: 1;
-  min-width: 0;
-}
-
-.input {
-  box-sizing: border-box;
-  width: 100%;
-  height: 22px;
-  padding: 0 6px;
-  border: 1px solid var(--lovince-color-focus-ring);
-  border-radius: 4px;
-  outline: none;
-  background: var(--lovince-color-surface);
-  color: var(--lovince-color-fg);
-  font: 13px var(--lovince-font-sans);
-}
-
-.input.invalid {
-  border-color: var(--lovince-color-danger-ink);
-}
-
-.error-text {
-  margin: 2px 0 4px;
-  padding: 4px 6px;
-  border-radius: 4px;
-  background: color-mix(in oklch, var(--lovince-color-danger-ink) 18%, var(--lovince-color-surface));
-  color: var(--lovince-color-fg);
-  font-size: 12px;
-  white-space: normal;
-}
-</style>

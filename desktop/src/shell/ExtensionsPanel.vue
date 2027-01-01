@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { iconButton, quietButton, sectionTitle } from './ui'
 import { LvButton } from '@lovince/ui-vue/button'
 import { computed, onMounted } from 'vue'
 import AppIcon from './AppIcon.vue'
@@ -28,42 +29,48 @@ const choose = (item: Extension) => {
 }
 
 onMounted(() => void loadExtensions())
+
+const install = 'h-6 flex-none cursor-pointer rounded-md bg-primary px-2.5 text-xs text-primary-foreground hover:bg-primary-hover'
+const remove = 'h-6 flex-none cursor-pointer rounded-md border border-border-strong px-2.5 text-xs text-foreground hover:bg-hover'
+const section = 'mt-2.5 mb-1 px-3.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground'
+const row = 'flex cursor-pointer items-center gap-2.5 py-1.5 pr-3 pl-3.5 outline-none hover:bg-hover focus-visible:bg-hover'
+const textColumn = 'flex min-w-0 flex-1 flex-col'
 </script>
 
 <template>
-  <section class="extensions" aria-label="Extensions">
-    <header class="head">
-      <span class="title">Extensions</span>
+  <section class="flex h-full min-w-0 flex-col bg-card text-[13px]" aria-label="Extensions">
+    <header class="flex h-9 items-center gap-0.5 pr-1.5 pl-3.5">
+      <span :class="[sectionTitle, 'flex-1']">Extensions</span>
       <Tip label="Refresh">
-        <LvButton class="head-button" aria-label="Refresh" @click="loadExtensions()">
+        <LvButton :class="iconButton" aria-label="Refresh" @click="loadExtensions()">
           <AppIcon name="refresh" :size="14" />
         </LvButton>
       </Tip>
     </header>
 
-    <div class="search">
+    <div class="mx-3 mb-2.5 flex items-center gap-1.5 rounded-md border border-border-strong bg-muted px-2 text-muted-foreground focus-within:border-ring">
       <AppIcon name="search" :size="13" />
-      <input v-model="extensions.query" type="search" placeholder="Search extensions" aria-label="Search extensions" data-ui-keys />
+      <input v-model="extensions.query" class="h-7 min-w-0 flex-1 bg-transparent text-foreground outline-none" type="search" placeholder="Search extensions" aria-label="Search extensions" data-ui-keys />
     </div>
 
-    <div v-if="extensions.changed" class="apply" role="status">
-      <span>Changes take effect after they are applied.</span>
-      <LvButton class="apply-button" @click="applyExtensions()">Apply now</LvButton>
+    <div v-if="extensions.changed" class="mx-3 mb-2.5 flex items-center gap-2 rounded-md bg-primary-subtle px-2.5 py-2 text-xs" role="status">
+      <span class="flex-1">Changes take effect after they are applied.</span>
+      <LvButton :class="install" @click="applyExtensions()">Apply now</LvButton>
     </div>
 
-    <div v-if="selected" class="details" aria-live="polite">
-      <LvButton class="back" @click="extensions.selected = null">‹ All extensions</LvButton>
-      <div class="details-head">
-        <span class="big-glyph" :style="{ color: selected.color ?? undefined }" aria-hidden="true">{{ selected.icon }}</span>
-        <div class="text">
-          <h2 class="details-name">{{ selected.name }}</h2>
-          <span class="about">{{ selected.category }} · {{ selected.installed ? 'Installed' : 'Not installed' }}</span>
+    <div v-if="selected" class="flex flex-1 flex-col gap-3 overflow-auto px-3.5 pt-1 pb-4" aria-live="polite">
+      <LvButton :class="[quietButton, '-ml-1.5 self-start rounded-md px-1.5 py-[3px] text-xs']" @click="extensions.selected = null">‹ All extensions</LvButton>
+      <div class="flex items-center gap-3">
+        <span class="grid size-11 flex-none place-items-center rounded-lg bg-muted font-icons text-2xl" :style="{ color: selected.color ?? undefined }" aria-hidden="true">{{ selected.icon }}</span>
+        <div :class="textColumn">
+          <h2 class="text-[15px] font-semibold">{{ selected.name }}</h2>
+          <span class="truncate text-xs text-muted-foreground">{{ selected.category }} · {{ selected.installed ? 'Installed' : 'Not installed' }}</span>
         </div>
       </div>
-      <LvButton v-if="selected.installed" class="action remove wide" @click="setExtension(selected.id, false)">Remove</LvButton>
-      <LvButton v-else class="action wide" @click="setExtension(selected.id, true)">Install</LvButton>
-      <p class="details-about">{{ selected.about }}.</p>
-      <dl class="facts">
+      <LvButton v-if="selected.installed" :class="[remove, 'h-[30px] w-full']" @click="setExtension(selected.id, false)">Remove</LvButton>
+      <LvButton v-else :class="[install, 'h-[30px] w-full']" @click="setExtension(selected.id, true)">Install</LvButton>
+      <p class="leading-normal">{{ selected.about }}.</p>
+      <dl class="grid gap-1 [&_dd]:leading-[1.45] [&_dt]:mt-2 [&_dt]:text-[11px] [&_dt]:font-semibold [&_dt]:uppercase [&_dt]:tracking-[0.06em] [&_dt]:text-muted-foreground">
         <template v-if="selected.types.length">
           <dt>Turns on for</dt>
           <dd>{{ selected.types.map((type) => `.${type}`).join(', ') }} files, and asks to install when you open one</dd>
@@ -81,306 +88,32 @@ onMounted(() => void loadExtensions())
       </dl>
     </div>
 
-    <div v-else class="list">
-      <p v-if="extensions.loaded && shown.length === 0" class="empty">No extension matches “{{ extensions.query }}”.</p>
+    <div v-else class="flex-1 overflow-y-auto pb-3">
+      <p v-if="extensions.loaded && shown.length === 0" class="px-3.5 py-2 text-muted-foreground">No extension matches “{{ extensions.query }}”.</p>
 
       <template v-if="installed.length">
-        <h3 class="section">Installed <span class="count">{{ installed.length }}</span></h3>
-        <div v-for="item in installed" :key="item.id" class="item" role="button" tabindex="0" :aria-label="`${item.name} details`" @click="choose(item)" @keydown.enter.self="choose(item)">
-          <span class="glyph" :style="{ color: item.color ?? undefined }" aria-hidden="true">{{ item.icon }}</span>
-          <div class="text">
-            <span class="name">{{ item.name }}</span>
-            <span class="about">{{ item.about }}</span>
+        <h3 :class="section">Installed <span class="ml-1 font-medium">{{ installed.length }}</span></h3>
+        <div v-for="item in installed" :key="item.id" :class="row" role="button" tabindex="0" :aria-label="`${item.name} details`" @click="choose(item)" @keydown.enter.self="choose(item)">
+          <span class="w-[18px] flex-none text-center font-icons text-base" :style="{ color: item.color ?? undefined }" aria-hidden="true">{{ item.icon }}</span>
+          <div :class="textColumn">
+            <span class="truncate text-foreground">{{ item.name }}</span>
+            <span class="truncate text-xs text-muted-foreground">{{ item.about }}</span>
           </div>
-          <LvButton class="action remove" :aria-label="`Remove ${item.name}`" @click.stop="setExtension(item.id, false)">Remove</LvButton>
+          <LvButton :class="remove" :aria-label="`Remove ${item.name}`" @click.stop="setExtension(item.id, false)">Remove</LvButton>
         </div>
       </template>
 
       <template v-for="[category, items] in groups" :key="category">
-        <h3 class="section">{{ category }} <span class="count">{{ items.length }}</span></h3>
-        <div v-for="item in items" :key="item.id" class="item" role="button" tabindex="0" :aria-label="`${item.name} details`" @click="choose(item)" @keydown.enter.self="choose(item)">
-          <span class="glyph" :style="{ color: item.color ?? undefined }" aria-hidden="true">{{ item.icon }}</span>
-          <div class="text">
-            <span class="name">{{ item.name }}</span>
-            <span class="about">{{ item.about }}</span>
+        <h3 :class="section">{{ category }} <span class="ml-1 font-medium">{{ items.length }}</span></h3>
+        <div v-for="item in items" :key="item.id" :class="row" role="button" tabindex="0" :aria-label="`${item.name} details`" @click="choose(item)" @keydown.enter.self="choose(item)">
+          <span class="w-[18px] flex-none text-center font-icons text-base" :style="{ color: item.color ?? undefined }" aria-hidden="true">{{ item.icon }}</span>
+          <div :class="textColumn">
+            <span class="truncate text-foreground">{{ item.name }}</span>
+            <span class="truncate text-xs text-muted-foreground">{{ item.about }}</span>
           </div>
-          <LvButton class="action" :aria-label="`Install ${item.name}`" @click.stop="setExtension(item.id, true)">Install</LvButton>
+          <LvButton :class="install" :aria-label="`Install ${item.name}`" @click.stop="setExtension(item.id, true)">Install</LvButton>
         </div>
       </template>
     </div>
   </section>
 </template>
-
-<style scoped>
-.extensions {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-width: 0;
-  background: var(--lovince-color-surface-raised);
-  font-size: 13px;
-}
-
-.head {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  height: 36px;
-  padding: 0 6px 0 14px;
-}
-
-.title {
-  flex: 1;
-  color: var(--lovince-color-fg-muted);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.head-button {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--lovince-color-fg-muted);
-  cursor: pointer;
-}
-
-.head-button:hover {
-  background: var(--lovince-color-hover);
-  color: var(--lovince-color-fg);
-}
-
-.search {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0 12px 10px;
-  padding: 0 8px;
-  border: 1px solid var(--lovince-color-line-strong);
-  border-radius: 6px;
-  background: var(--lovince-color-surface-sunken);
-  color: var(--lovince-color-fg-muted);
-}
-
-.search:focus-within {
-  border-color: var(--lovince-color-focus-ring);
-}
-
-.search input {
-  flex: 1;
-  min-width: 0;
-  height: 28px;
-  border: 0;
-  outline: none;
-  background: transparent;
-  color: var(--lovince-color-fg);
-  font: inherit;
-}
-
-.apply {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 12px 10px;
-  padding: 8px 10px;
-  border-radius: 6px;
-  background: var(--lovince-color-accent-subtle);
-  font-size: 12px;
-}
-
-.apply span {
-  flex: 1;
-}
-
-.apply-button,
-.action {
-  flex: none;
-  height: 24px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 6px;
-  background: var(--lovince-color-accent);
-  color: var(--lovince-color-fg-on-accent);
-  font: inherit;
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.apply-button:hover,
-.action:hover {
-  background: var(--lovince-color-accent-hover);
-}
-
-.list {
-  flex: 1;
-  overflow-y: auto;
-  padding-bottom: 12px;
-}
-
-.section {
-  margin: 10px 0 4px;
-  padding: 0 14px;
-  color: var(--lovince-color-fg-muted);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.count {
-  margin-left: 4px;
-  font-weight: 500;
-}
-
-.item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 12px 6px 14px;
-}
-
-.item:hover {
-  background: var(--lovince-color-hover);
-}
-
-.glyph {
-  flex: none;
-  width: 18px;
-  font-family: 'JetBrainsMono Nerd Font', 'Symbols Nerd Font', monospace;
-  font-size: 16px;
-  text-align: center;
-}
-
-.text {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.name,
-.about {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.name {
-  color: var(--lovince-color-fg);
-}
-
-.about {
-  color: var(--lovince-color-fg-muted);
-  font-size: 12px;
-}
-
-.action.remove {
-  border: 1px solid var(--lovince-color-line-strong);
-  background: transparent;
-  color: var(--lovince-color-fg);
-}
-
-.action.remove:hover {
-  background: var(--lovince-color-hover);
-}
-
-.empty {
-  padding: 8px 14px;
-  color: var(--lovince-color-fg-muted);
-}
-.item {
-  cursor: pointer;
-}
-
-.item:hover,
-.item:focus-visible {
-  background: var(--lovince-color-hover);
-  outline: none;
-}
-
-.details {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 12px;
-  padding: 4px 14px 16px;
-  overflow: auto;
-}
-
-.back {
-  align-self: flex-start;
-  padding: 3px 6px;
-  margin-left: -6px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--lovince-color-fg-muted);
-  font: inherit;
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.back:hover {
-  background: var(--lovince-color-hover);
-  color: var(--lovince-color-fg);
-}
-
-.details-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.big-glyph {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-  background: var(--lovince-color-surface-sunken);
-  font-family: 'JetBrainsMono Nerd Font', 'Symbols Nerd Font', monospace;
-  font-size: 24px;
-}
-
-.details-name {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.wide {
-  width: 100%;
-  height: 30px;
-}
-
-.details-about {
-  margin: 0;
-  line-height: 1.5;
-}
-
-.facts {
-  display: grid;
-  gap: 4px;
-  margin: 0;
-}
-
-.facts dt {
-  margin-top: 8px;
-  color: var(--lovince-color-fg-muted);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.facts dd {
-  margin: 0;
-  line-height: 1.45;
-}
-</style>

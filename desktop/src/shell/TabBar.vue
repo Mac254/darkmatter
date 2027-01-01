@@ -22,15 +22,17 @@ const shortPath = (tab: Tab) => {
 const onAux = (event: MouseEvent, tab: Tab) => {
   if (event.button === 1) close(tab)
 }
+
+const current = 'bg-background text-foreground before:absolute before:inset-x-0 before:top-0 before:h-0.5 before:bg-primary after:absolute after:inset-x-0 after:-bottom-px after:h-px after:bg-background'
 </script>
 
 <template>
-  <div class="tabs" role="tablist" data-tour="tabs" aria-label="Open files">
+  <div class="flex h-9 overflow-x-auto overflow-y-hidden border-b border-border bg-card [scrollbar-width:none]" role="tablist" data-tour="tabs" aria-label="Open files">
     <div
       v-for="tab in shell.state?.tabs ?? []"
       :key="tab.id"
-      class="tab"
-      :class="{ current: tab.current }"
+      class="group relative flex max-w-[220px] flex-none cursor-pointer items-center gap-1.5 border-r border-border pr-1.5 pl-3 text-[13px]"
+      :class="tab.current ? current : 'text-muted-foreground hover:text-foreground'"
       role="tab"
       :aria-selected="tab.current"
       tabindex="0"
@@ -39,139 +41,18 @@ const onAux = (event: MouseEvent, tab: Tab) => {
       @pointerdown="startDrag({ kind: 'tab', id: tab.id, label: tab.label }, $event)"
       @keydown.enter="open(tab)"
     >
-      <span class="glyph" :style="{ color: fileGlyph({ name: tab.label, path: tab.path, folder: false }).color }" aria-hidden="true">
+      <span class="font-icons" :style="{ color: fileGlyph({ name: tab.label, path: tab.path, folder: false }).color }" aria-hidden="true">
         {{ fileGlyph({ name: tab.label, path: tab.path, folder: false }).icon }}
       </span>
       <Tip :label="shortPath(tab)">
-        <span class="label" :class="{ error: tab.errors > 0 }">{{ tab.label }}</span>
+        <span class="truncate" :class="{ 'text-destructive-ink': tab.errors > 0 }">{{ tab.label }}</span>
       </Tip>
       <Tip :label="tab.modified ? 'Unsaved changes. Close.' : 'Close'">
-        <LvButton class="close" :class="{ modified: tab.modified }" :aria-label="`Close ${tab.label}`" @click.stop="close(tab)">
-          <span class="dot" aria-hidden="true" />
-          <LvIcon name="close" :size="12" />
+        <LvButton class="group/close relative grid size-5 cursor-pointer place-items-center rounded-sm hover:bg-hover" :class="tab.modified || tab.current ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100'" :aria-label="`Close ${tab.label}`" @click.stop="close(tab)">
+          <span class="size-2 rounded-full bg-current" :class="tab.modified ? 'block group-hover/close:hidden' : 'hidden'" aria-hidden="true" />
+          <LvIcon name="close" :size="12" :class="{ 'hidden group-hover/close:block': tab.modified }" />
         </LvButton>
       </Tip>
     </div>
   </div>
 </template>
-
-<style scoped>
-.tabs {
-  display: flex;
-  height: 36px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  background: var(--lovince-color-surface-raised);
-  border-bottom: 1px solid var(--lovince-color-line);
-  scrollbar-width: none;
-}
-
-.tab {
-  position: relative;
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 6px;
-  max-width: 220px;
-  padding: 0 6px 0 12px;
-  border-right: 1px solid var(--lovince-color-line);
-  color: var(--lovince-color-fg-muted);
-  font-size: 13px;
-  cursor: pointer;
-}
-
-.tab:hover {
-  color: var(--lovince-color-fg);
-}
-
-.tab.current {
-  background: var(--lovince-color-surface);
-  color: var(--lovince-color-fg);
-}
-
-.tab.current::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 1px;
-  background: var(--lovince-color-surface);
-}
-
-.tab.current::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 2px;
-  background: var(--lovince-color-accent);
-}
-
-.glyph {
-  font-family: 'JetBrainsMono Nerd Font', 'Symbols Nerd Font', monospace;
-}
-
-.label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.label.error {
-  color: var(--lovince-color-danger-ink);
-}
-
-.close {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-  opacity: 0;
-}
-
-.tab:hover .close,
-.tab.current .close,
-.close:focus-visible {
-  opacity: 1;
-}
-
-.close:hover {
-  background: var(--lovince-color-hover);
-}
-
-.dot {
-  display: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: currentColor;
-}
-
-.close.modified {
-  opacity: 1;
-}
-
-.close.modified .dot {
-  display: block;
-}
-
-.close.modified :deep(svg) {
-  display: none;
-}
-
-.close.modified:hover .dot {
-  display: none;
-}
-
-.close.modified:hover :deep(svg) {
-  display: block;
-}
-</style>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { iconButton, primaryButton, quietButton, sectionTitle, toneText } from './ui'
 import { LvButton } from '@lovince/ui-vue/button'
 import AppIcon from './AppIcon.vue'
 import { LvIcon } from '@lovince/icons/vue'
@@ -44,52 +45,57 @@ const sync = (name: 'Pull' | 'Push') => {
 }
 
 onMounted(() => void refreshGit())
+
+const rowButton = `grid size-[22px] place-items-center rounded-md ${quietButton}`
+const syncButton = 'ml-auto h-6 cursor-pointer rounded-md border border-border-strong px-2.5 text-xs'
+const file = 'max-w-[60%] flex-none truncate'
+const gone = 'line-through text-muted-foreground'
 </script>
 
 <template>
-  <section class="git" aria-label="Source control">
-    <header class="git-head">
-      <span class="title">Source Control</span>
+  <section class="flex h-full min-w-0 flex-col bg-card text-[13px]" aria-label="Source control">
+    <header class="flex h-9 items-center gap-0.5 pr-1.5 pl-3.5">
+      <span :class="[sectionTitle, 'flex-1']">Source Control</span>
       <Tip label="Refresh">
-        <LvButton class="head-button" aria-label="Refresh" @click="refreshGit()">
+        <LvButton :class="iconButton" aria-label="Refresh" @click="refreshGit()">
           <AppIcon name="refresh" :size="14" />
         </LvButton>
       </Tip>
       <Tip label="Pull new commits">
-        <LvButton class="head-button" aria-label="Pull new commits" @click="sync('Pull')">
+        <LvButton :class="iconButton" aria-label="Pull new commits" @click="sync('Pull')">
           <AppIcon name="pull" :size="14" />
         </LvButton>
       </Tip>
       <Tip label="Push your commits">
-        <LvButton class="head-button" aria-label="Push your commits" @click="sync('Push')">
+        <LvButton :class="iconButton" aria-label="Push your commits" @click="sync('Push')">
           <AppIcon name="push" :size="14" />
         </LvButton>
       </Tip>
     </header>
 
-    <div v-if="git.status && !git.status.repository" class="empty">
+    <div v-if="git.status && !git.status.repository" class="px-3.5 py-4 text-muted-foreground">
       <p>This folder does not use Git yet.</p>
     </div>
 
     <template v-else-if="git.status">
-      <div class="branch-row">
+      <div class="flex items-center gap-2 px-3 pb-2">
         <Tip label="Switch branch">
-          <LvButton class="branch" @click="run('Git', 'Switch Branch')">
-            <span class="glyph" aria-hidden="true">&#xe725;</span>{{ git.status.branch ?? 'No branch' }}
+          <LvButton class="inline-flex min-w-0 cursor-pointer items-center gap-[5px] rounded-full bg-muted px-2 py-[3px] text-xs text-foreground hover:bg-hover" @click="run('Git', 'Switch Branch')">
+            <span class="font-icons" aria-hidden="true">&#xe725;</span>{{ git.status.branch ?? 'No branch' }}
           </LvButton>
         </Tip>
-        <span v-if="git.status.upstream && (git.status.ahead || git.status.behind)" class="sync-count">
+        <span v-if="git.status.upstream && (git.status.ahead || git.status.behind)" class="flex gap-1.5 text-xs tabular-nums text-muted-foreground">
           <span v-if="git.status.behind" :title="`${git.status.behind} to pull`">↓{{ git.status.behind }}</span>
           <span v-if="git.status.ahead" :title="`${git.status.ahead} to push`">↑{{ git.status.ahead }}</span>
         </span>
-        <LvButton v-if="git.status.ahead && git.status.upstream" class="sync" @click="sync('Push')">Push</LvButton>
-        <LvButton v-else-if="git.status.behind" class="sync" @click="sync('Pull')">Pull</LvButton>
+        <LvButton v-if="git.status.ahead && git.status.upstream" :class="syncButton" @click="sync('Push')">Push</LvButton>
+        <LvButton v-else-if="git.status.behind" :class="syncButton" @click="sync('Pull')">Pull</LvButton>
       </div>
 
-      <div class="compose">
+      <div class="flex flex-col gap-2 border-b border-border px-3 pb-3">
         <textarea
           v-model="git.message"
-          class="message"
+          class="box-border min-h-[60px] w-full resize-y select-text rounded-md border border-border bg-background p-2 font-sans text-[13px]/[1.45] text-foreground outline-none focus:border-ring"
           rows="3"
           placeholder="What changed? (Ctrl+Enter to commit)"
           aria-label="Commit message"
@@ -97,55 +103,55 @@ onMounted(() => void refreshGit())
           @keydown="onMessageKey"
           @input="git.error = ''"
         />
-        <LvButton class="commit" :disabled="!canCommit" @click="commit()">
+        <LvButton :class="[primaryButton, 'disabled:opacity-45 disabled:hover:bg-primary']" :disabled="!canCommit" @click="commit()">
           <AppIcon name="success" :size="14" />{{ git.busy ? 'Committing…' : commitLabel }}
         </LvButton>
-        <p v-if="git.error" class="error-text" role="alert">{{ git.error }}</p>
-        <p v-else-if="git.notice" class="notice" role="status">{{ git.notice }}</p>
+        <p v-if="git.error" class="whitespace-pre-wrap rounded-md bg-[color-mix(in_oklch,var(--color-destructive-ink)_18%,var(--color-background))] px-2 py-1.5 text-xs wrap-anywhere" role="alert">{{ git.error }}</p>
+        <p v-else-if="git.notice" class="whitespace-pre-wrap rounded-md px-2 py-1.5 text-xs wrap-anywhere text-muted-foreground" role="status">{{ git.notice }}</p>
       </div>
 
-      <div class="lists">
-        <p v-if="total === 0" class="empty-text">No changes. Everything is committed.</p>
+      <div class="flex-1 overflow-auto pt-1 pb-3">
+        <p v-if="total === 0" class="px-3.5 py-4 text-muted-foreground">No changes. Everything is committed.</p>
 
-        <section v-if="staged.length" class="group">
-          <header class="group-head">
-            <span>Staged <span class="count">{{ staged.length }}</span></span>
+        <section v-if="staged.length">
+          <header class="flex h-7 items-center justify-between pr-2 pl-3.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+            <span>Staged <span class="ml-1 rounded-full bg-muted px-1.5 font-medium tracking-normal">{{ staged.length }}</span></span>
             <Tip label="Unstage all">
-              <LvButton class="row-button" aria-label="Unstage all" @click="unstage(staged.map((change) => change.path))">
+              <LvButton :class="rowButton" aria-label="Unstage all" @click="unstage(staged.map((change) => change.path))">
                 <LvIcon name="minus" :size="13" />
               </LvButton>
             </Tip>
           </header>
-          <div v-for="change in staged" :key="`s-${change.path}`" class="change" role="button" tabindex="0" @click="open(change, change.staged)" @keydown.enter="open(change, change.staged)">
-            <span class="glyph" :style="{ color: fileGlyph({ name: nameOf(change.path), path: change.path, folder: false }).color }" aria-hidden="true">{{ fileGlyph({ name: nameOf(change.path), path: change.path, folder: false }).icon }}</span>
-            <span class="file" :class="{ gone: change.staged === 'D' }">{{ nameOf(change.path) }}</span>
-            <span class="folder">{{ folderOf(change.path) }}</span>
-            <span class="actions">
-              <Tip label="Open file"><LvButton class="row-button" aria-label="Open file" @click.stop="openFile(change)"><LvIcon name="file" :size="13" /></LvButton></Tip>
-              <Tip label="Unstage"><LvButton class="row-button" aria-label="Unstage" @click.stop="unstage([change.path])"><LvIcon name="minus" :size="13" /></LvButton></Tip>
+          <div v-for="change in staged" :key="`s-${change.path}`" class="group flex h-6 cursor-pointer items-center gap-1.5 pr-2.5 pl-[22px] outline-none hover:bg-hover focus-visible:bg-hover" role="button" tabindex="0" @click="open(change, change.staged)" @keydown.enter="open(change, change.staged)">
+            <span class="w-4 flex-none text-center font-icons" :style="{ color: fileGlyph({ name: nameOf(change.path), path: change.path, folder: false }).color }" aria-hidden="true">{{ fileGlyph({ name: nameOf(change.path), path: change.path, folder: false }).icon }}</span>
+            <span :class="[file, { [gone]: change.staged === 'D' }]">{{ nameOf(change.path) }}</span>
+            <span class="min-w-0 flex-1 truncate text-xs text-subtle-foreground">{{ folderOf(change.path) }}</span>
+            <span class="hidden gap-0.5 group-hover:flex group-focus-within:flex">
+              <Tip label="Open file"><LvButton :class="rowButton" aria-label="Open file" @click.stop="openFile(change)"><LvIcon name="file" :size="13" /></LvButton></Tip>
+              <Tip label="Unstage"><LvButton :class="rowButton" aria-label="Unstage" @click.stop="unstage([change.path])"><LvIcon name="minus" :size="13" /></LvButton></Tip>
             </span>
-            <Tip :label="kindOf(change.staged).label"><span class="letter" :class="kindOf(change.staged).tone">{{ kindOf(change.staged).short }}</span></Tip>
+            <Tip :label="kindOf(change.staged).label"><span class="w-3.5 flex-none text-center text-xs font-bold" :class="toneText(kindOf(change.staged).tone)">{{ kindOf(change.staged).short }}</span></Tip>
           </div>
         </section>
 
-        <section v-if="unstaged.length" class="group">
-          <header class="group-head">
-            <span>Changes <span class="count">{{ unstaged.length }}</span></span>
+        <section v-if="unstaged.length">
+          <header class="flex h-7 items-center justify-between pr-2 pl-3.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+            <span>Changes <span class="ml-1 rounded-full bg-muted px-1.5 font-medium tracking-normal">{{ unstaged.length }}</span></span>
             <Tip label="Stage all">
-              <LvButton class="row-button" aria-label="Stage all" @click="stage(unstaged.map((change) => change.path))">
+              <LvButton :class="rowButton" aria-label="Stage all" @click="stage(unstaged.map((change) => change.path))">
                 <LvIcon name="plus" :size="13" />
               </LvButton>
             </Tip>
           </header>
-          <div v-for="change in unstaged" :key="`u-${change.path}`" class="change" role="button" tabindex="0" @click="open(change, change.unstaged)" @keydown.enter="open(change, change.unstaged)">
-            <span class="glyph" :style="{ color: fileGlyph({ name: nameOf(change.path), path: change.path, folder: false }).color }" aria-hidden="true">{{ fileGlyph({ name: nameOf(change.path), path: change.path, folder: false }).icon }}</span>
-            <span class="file" :class="{ gone: change.unstaged === 'D' }">{{ nameOf(change.path) }}</span>
-            <span class="folder">{{ folderOf(change.path) }}</span>
-            <span class="actions">
-              <Tip v-if="change.unstaged !== 'D'" label="Open file"><LvButton class="row-button" aria-label="Open file" @click.stop="openFile(change)"><LvIcon name="file" :size="13" /></LvButton></Tip>
-              <Tip label="Stage"><LvButton class="row-button" aria-label="Stage" @click.stop="stage([change.path])"><LvIcon name="plus" :size="13" /></LvButton></Tip>
+          <div v-for="change in unstaged" :key="`u-${change.path}`" class="group flex h-6 cursor-pointer items-center gap-1.5 pr-2.5 pl-[22px] outline-none hover:bg-hover focus-visible:bg-hover" role="button" tabindex="0" @click="open(change, change.unstaged)" @keydown.enter="open(change, change.unstaged)">
+            <span class="w-4 flex-none text-center font-icons" :style="{ color: fileGlyph({ name: nameOf(change.path), path: change.path, folder: false }).color }" aria-hidden="true">{{ fileGlyph({ name: nameOf(change.path), path: change.path, folder: false }).icon }}</span>
+            <span :class="[file, { [gone]: change.unstaged === 'D' }]">{{ nameOf(change.path) }}</span>
+            <span class="min-w-0 flex-1 truncate text-xs text-subtle-foreground">{{ folderOf(change.path) }}</span>
+            <span class="hidden gap-0.5 group-hover:flex group-focus-within:flex">
+              <Tip v-if="change.unstaged !== 'D'" label="Open file"><LvButton :class="rowButton" aria-label="Open file" @click.stop="openFile(change)"><LvIcon name="file" :size="13" /></LvButton></Tip>
+              <Tip label="Stage"><LvButton :class="rowButton" aria-label="Stage" @click.stop="stage([change.path])"><LvIcon name="plus" :size="13" /></LvButton></Tip>
             </span>
-            <Tip :label="kindOf(change.unstaged).label"><span class="letter" :class="kindOf(change.unstaged).tone">{{ kindOf(change.unstaged).short }}</span></Tip>
+            <Tip :label="kindOf(change.unstaged).label"><span class="w-3.5 flex-none text-center text-xs font-bold" :class="toneText(kindOf(change.unstaged).tone)">{{ kindOf(change.unstaged).short }}</span></Tip>
           </div>
         </section>
 
@@ -154,289 +160,3 @@ onMounted(() => void refreshGit())
     </template>
   </section>
 </template>
-
-<style scoped>
-.git {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-width: 0;
-  background: var(--lovince-color-surface-raised);
-  font-size: 13px;
-}
-
-.git-head {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  height: 36px;
-  padding: 0 6px 0 14px;
-}
-
-.title {
-  flex: 1;
-  color: var(--lovince-color-fg-muted);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.head-button,
-.row-button {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--lovince-color-fg-muted);
-  cursor: pointer;
-}
-
-.row-button {
-  width: 22px;
-  height: 22px;
-}
-
-.head-button:hover,
-.row-button:hover {
-  background: var(--lovince-color-hover);
-  color: var(--lovince-color-fg);
-}
-
-.branch-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 12px 8px;
-}
-
-.branch {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  min-width: 0;
-  padding: 3px 8px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--lovince-color-surface-sunken);
-  color: var(--lovince-color-fg);
-  font: inherit;
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.branch:hover {
-  background: var(--lovince-color-hover);
-}
-
-.sync-count {
-  display: flex;
-  gap: 6px;
-  color: var(--lovince-color-fg-muted);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-}
-
-.sync {
-  margin-left: auto;
-  height: 24px;
-  padding: 0 10px;
-  border: 1px solid var(--lovince-color-line-strong);
-  border-radius: 6px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.compose {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 0 12px 12px;
-  border-bottom: 1px solid var(--lovince-color-line);
-}
-
-.message {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 60px;
-  padding: 8px;
-  border: 1px solid var(--lovince-color-line);
-  border-radius: 6px;
-  background: var(--lovince-color-surface);
-  color: var(--lovince-color-fg);
-  font: 13px/1.45 var(--lovince-font-sans);
-  resize: vertical;
-  outline: none;
-  user-select: text;
-}
-
-.message:focus {
-  border-color: var(--lovince-color-focus-ring);
-}
-
-.commit {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 30px;
-  border: 0;
-  border-radius: 6px;
-  background: var(--lovince-color-accent);
-  color: var(--lovince-color-fg-on-accent);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.commit:hover:not(:disabled) {
-  background: var(--lovince-color-accent-hover);
-}
-
-.commit:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
-.error-text,
-.notice {
-  margin: 0;
-  padding: 6px 8px;
-  border-radius: 6px;
-  font-size: 12px;
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-}
-
-.error-text {
-  background: color-mix(in oklch, var(--lovince-color-danger-ink) 18%, var(--lovince-color-surface));
-}
-
-.notice {
-  color: var(--lovince-color-fg-muted);
-}
-
-.lists {
-  flex: 1;
-  overflow: auto;
-  padding: 4px 0 12px;
-}
-
-.empty,
-.empty-text {
-  margin: 0;
-  padding: 16px 14px;
-  color: var(--lovince-color-fg-muted);
-}
-
-.group-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 28px;
-  padding: 0 8px 0 14px;
-  color: var(--lovince-color-fg-muted);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.count {
-  margin-left: 4px;
-  padding: 0 6px;
-  border-radius: 999px;
-  background: var(--lovince-color-surface-sunken);
-  font-weight: 500;
-  letter-spacing: 0;
-}
-
-.change {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 24px;
-  padding: 0 10px 0 22px;
-  cursor: pointer;
-  outline: none;
-}
-
-.change:hover,
-.change:focus-visible {
-  background: var(--lovince-color-hover);
-}
-
-.glyph {
-  width: 16px;
-  flex: none;
-  font-family: 'JetBrainsMono Nerd Font', 'Symbols Nerd Font', monospace;
-  text-align: center;
-}
-
-.file {
-  flex: none;
-  max-width: 60%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.file.gone {
-  text-decoration: line-through;
-  color: var(--lovince-color-fg-muted);
-}
-
-.folder {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  color: var(--lovince-color-fg-subtle);
-  font-size: 12px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.actions {
-  display: none;
-  gap: 2px;
-}
-
-.change:hover .actions,
-.change:focus-within .actions {
-  display: flex;
-}
-
-.letter {
-  width: 14px;
-  flex: none;
-  font-size: 12px;
-  font-weight: 700;
-  text-align: center;
-}
-
-.letter.warning {
-  color: var(--lovince-color-warning-ink);
-}
-
-.letter.success {
-  color: var(--lovince-color-success-ink);
-}
-
-.letter.danger {
-  color: var(--lovince-color-danger-ink);
-}
-
-.letter.accent {
-  color: var(--lovince-color-accent-ink);
-}
-
-.letter.muted {
-  color: var(--lovince-color-fg-muted);
-}
-</style>

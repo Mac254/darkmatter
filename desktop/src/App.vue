@@ -41,7 +41,7 @@ const previewStyle = computed(() => (shell.previewSize > 0 ? { flexBasis: `${she
 
 const resizePreview = (start: PointerEvent) => {
   const handle = start.currentTarget
-  const workspace = document.querySelector('.workspace')
+  const workspace = document.querySelector('[data-workspace]')
   if (!(handle instanceof HTMLElement) || !(workspace instanceof HTMLElement)) return
   handle.setPointerCapture(start.pointerId)
   const move = (event: PointerEvent) => {
@@ -322,23 +322,37 @@ onMounted(async () => {
     error.value = String(reason)
   }
 })
+
+const workspaceLayout: Readonly<Record<string, string>> = {
+  right: 'flex-row',
+  left: 'flex-row-reverse',
+  top: 'flex-col-reverse',
+  bottom: 'flex-col',
+}
+
+const handlePlace: Readonly<Record<string, string>> = {
+  right: 'inset-y-0 -left-[3px] w-1.5 cursor-col-resize',
+  left: 'inset-y-0 -right-[3px] w-1.5 cursor-col-resize',
+  bottom: 'inset-x-0 -top-[3px] h-1.5 cursor-row-resize',
+  top: 'inset-x-0 -bottom-[3px] h-1.5 cursor-row-resize',
+}
 </script>
 
 <template>
-  <div class="app">
+  <div class="flex h-full flex-col">
     <TitleBar />
     <ToolBar />
-    <div class="body">
+    <div class="flex min-h-0 flex-1">
       <ActivityRail />
       <template v-if="shell.state">
-        <aside v-show="shell.sidebar" class="sidebar" :style="{ width: `${shell.width}px` }">
+        <aside v-show="shell.sidebar" class="min-w-0 flex-none border-r border-border" :style="{ width: `${shell.width}px` }">
           <Explorer v-show="shell.view === 'files'" />
           <GitPanel v-if="shell.view === 'git'" />
           <ExtensionsPanel v-if="shell.view === 'extensions'" />
         </aside>
         <div
           v-show="shell.sidebar"
-          class="sidebar-handle"
+          class="z-3 -mr-0.5 -ml-[3px] w-[5px] flex-none cursor-col-resize hover:bg-primary/60 active:bg-primary/60"
           role="separator"
           aria-orientation="vertical"
           aria-label="Resize the file list"
@@ -346,16 +360,16 @@ onMounted(async () => {
           @dblclick="shell.width = 260"
         />
       </template>
-      <main class="center">
+      <main class="flex min-w-0 flex-1 flex-col">
         <TabBar v-if="shell.state && !shell.state.welcome" />
         <PathBar />
         <ReviewBar />
-        <div class="workspace" :class="`preview-${shell.previewSide}`">
-          <div ref="container" class="stage" @mousedown="onMouseDown" @mousemove="onMouseMove" @wheel="onWheel" @contextmenu.prevent>
-            <canvas ref="canvas" />
+        <div data-workspace class="flex min-h-0 flex-1" :class="workspaceLayout[shell.previewSide]">
+          <div ref="container" class="relative h-full min-w-0 flex-1 cursor-text select-none overflow-hidden" @mousedown="onMouseDown" @mousemove="onMouseMove" @wheel="onWheel" @contextmenu.prevent>
+            <canvas ref="canvas" class="block" />
             <div
               v-show="cursor.visible"
-              class="cursor"
+              class="pointer-events-none absolute top-0 left-0 overflow-hidden whitespace-pre"
               :style="{
                 transform: `translate(${cursor.left}px, ${cursor.top}px)`,
                 width: `${cursor.width}px`,
@@ -367,26 +381,26 @@ onMounted(async () => {
               }"
             >{{ cursor.text }}</div>
             <Welcome v-if="shell.state?.welcome" />
-            <p v-if="error" class="window-error">{{ error }}</p>
-            <div v-if="showStats" class="stats">
+            <p v-if="error" class="absolute inset-x-4 bottom-4 rounded-md bg-destructive-subtle px-4 py-3 text-sm text-destructive-ink">{{ error }}</p>
+            <div v-if="showStats" class="pointer-events-none absolute top-2 right-2 rounded-md bg-black/70 px-2.5 py-1.5 font-mono text-xs text-white">
               key to drawn · median {{ stats.median }} ms · 95% {{ stats.slow }} ms · {{ stats.count }} keys
             </div>
           </div>
-          <div v-if="preview || app" class="side" :class="{ across: previewAcross }" :style="previewStyle">
+          <div v-if="preview || app" class="relative flex min-h-0 min-w-0 flex-col" :class="previewAcross ? 'basis-[clamp(320px,42%,760px)] grow-0 shrink-0' : 'basis-[clamp(200px,40%,560px)] grow-0 shrink-0'" :style="previewStyle">
             <div
-              class="side-handle"
+              class="absolute z-3 hover:bg-primary" :class="handlePlace[shell.previewSide]"
               role="separator"
               :aria-orientation="previewAcross ? 'vertical' : 'horizontal'"
               aria-label="Resize the preview"
               @pointerdown.prevent="resizePreview"
               @dblclick="shell.previewSize = 0"
             />
-            <div class="side-head" @pointerdown.prevent="startDrag({ kind: 'preview', label: 'Preview' }, $event)">
+            <div class="flex h-[18px] flex-none cursor-grab select-none items-center justify-center gap-1.5 bg-muted font-sans text-[11px] text-muted-foreground hover:text-foreground" @pointerdown.prevent="startDrag({ kind: 'preview', label: 'Preview' }, $event)">
               <span aria-hidden="true">⠿</span>Drag to move the preview
             </div>
             <MarkdownPreview
               v-if="preview"
-              class="side-body"
+              class="min-h-0 min-w-0 flex-1"
               :text="preview.text"
               :path="preview.path"
               :line="preview.line"
@@ -394,7 +408,7 @@ onMounted(async () => {
             />
             <AppPreview
               v-else-if="app"
-              class="side-body"
+              class="min-h-0 min-w-0 flex-1"
               :url="app.url"
               :root="app.root"
               :title="app.title"
@@ -411,179 +425,3 @@ onMounted(async () => {
     <WindowTour v-if="tour.wanted" />
   </div>
 </template>
-
-<style>
-.app {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-
-.body {
-  display: flex;
-  flex: 1;
-  min-height: 0;
-}
-
-.sidebar {
-  flex: none;
-  min-width: 0;
-  border-right: 1px solid var(--lovince-color-line);
-}
-
-.sidebar-handle {
-  flex: none;
-  width: 5px;
-  margin-left: -3px;
-  margin-right: -2px;
-  z-index: 3;
-  cursor: col-resize;
-}
-
-.sidebar-handle:hover,
-.sidebar-handle:active {
-  background: color-mix(in oklch, var(--lovince-color-accent) 60%, transparent);
-}
-
-.center {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.workspace {
-  display: flex;
-  flex: 1;
-  min-height: 0;
-}
-
-.workspace.preview-left {
-  flex-direction: row-reverse;
-}
-
-.workspace.preview-top {
-  flex-direction: column-reverse;
-}
-
-.workspace.preview-bottom {
-  flex-direction: column;
-}
-
-.side {
-  position: relative;
-  display: flex;
-  flex: 0 0 clamp(200px, 40%, 560px);
-  flex-direction: column;
-  min-width: 0;
-  min-height: 0;
-}
-
-.side.across {
-  flex-basis: clamp(320px, 42%, 760px);
-}
-
-.side-body {
-  flex: 1;
-  min-width: 0;
-  min-height: 0;
-}
-
-.side-head {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 18px;
-  background: var(--lovince-color-surface-sunken);
-  color: var(--lovince-color-fg-muted);
-  font: 11px system-ui, sans-serif;
-  cursor: grab;
-  user-select: none;
-}
-
-.side-head:hover {
-  color: var(--lovince-color-fg);
-}
-
-.side-handle {
-  position: absolute;
-  z-index: 3;
-  background: transparent;
-}
-
-.side-handle:hover {
-  background: var(--lovince-color-accent);
-}
-
-.preview-right .side-handle {
-  inset: 0 auto 0 -3px;
-  width: 6px;
-  cursor: col-resize;
-}
-
-.preview-left .side-handle {
-  inset: 0 -3px 0 auto;
-  width: 6px;
-  cursor: col-resize;
-}
-
-.preview-bottom .side-handle {
-  inset: -3px 0 auto 0;
-  height: 6px;
-  cursor: row-resize;
-}
-
-.preview-top .side-handle {
-  inset: auto 0 -3px 0;
-  height: 6px;
-  cursor: row-resize;
-}
-
-.stage {
-  position: relative;
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  overflow: hidden;
-  cursor: text;
-  user-select: none;
-}
-
-canvas {
-  display: block;
-}
-
-.cursor {
-  position: absolute;
-  top: 0;
-  left: 0;
-  pointer-events: none;
-  overflow: hidden;
-  white-space: pre;
-}
-
-.window-error {
-  position: absolute;
-  inset: auto 16px 16px;
-  margin: 0;
-  padding: 12px 16px;
-  border-radius: 8px;
-  background: #3b1d24;
-  color: #ffd6dc;
-  font: 14px system-ui, sans-serif;
-}
-
-.stats {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  padding: 6px 10px;
-  border-radius: 6px;
-  background: rgb(0 0 0 / 0.7);
-  color: #fff;
-  font: 12px ui-monospace, monospace;
-  pointer-events: none;
-}
-</style>
