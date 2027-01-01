@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { LvButton } from '@lovince/ui-vue/button'
 import AppIcon from './AppIcon.vue'
 import { LvIcon } from '@lovince/icons/vue'
 import { act, claude, run, shell } from './state'
@@ -21,11 +22,11 @@ const shortcuts = [
       <div class="columns">
         <div>
           <h2>Start</h2>
-          <button type="button" class="link" @click="act('new_file')"><AppIcon name="newFile" :size="16" />New file</button>
-          <button type="button" class="link" @click="run('File', 'Open Folder')"><LvIcon name="folder" :size="16" />Open folder…</button>
-          <button type="button" class="link" @click="run('File', 'Open Project')"><LvIcon name="home" :size="16" />Open project…</button>
-          <button type="button" class="link" @click="run('View', 'App Preview')"><AppIcon name="play" :size="16" />Preview this app</button>
-          <button type="button" class="link" @click="claude('toggle')"><LvIcon name="spark" :size="16" />Ask Claude</button>
+          <LvButton class="link" @click="act('new_file')"><AppIcon name="newFile" :size="16" />New file</LvButton>
+          <LvButton class="link" @click="run('File', 'Open Folder')"><LvIcon name="folder" :size="16" />Open folder…</LvButton>
+          <LvButton class="link" @click="run('File', 'Open Project')"><LvIcon name="home" :size="16" />Open project…</LvButton>
+          <LvButton class="link" @click="run('View', 'App Preview')"><AppIcon name="play" :size="16" />Preview this app</LvButton>
+          <LvButton class="link" @click="claude('toggle')"><LvIcon name="spark" :size="16" />Ask Claude</LvButton>
 
           <h2>Shortcuts</h2>
           <dl class="shortcuts">
@@ -39,16 +40,15 @@ const shortcuts = [
         <div>
           <h2>Recent</h2>
           <p v-if="!shell.state?.recent.length" class="empty">Projects you open appear here.</p>
-          <button
+          <LvButton
             v-for="project in shell.state?.recent ?? []"
             :key="project.path"
-            type="button"
             class="recent"
             @click="act('open_project', { path: project.path })"
           >
             <span class="recent-name">{{ project.name }}</span>
             <span class="recent-path">{{ project.path.replace(/^\/home\/[^/]+/, '~') }}</span>
-          </button>
+          </LvButton>
         </div>
       </div>
     </div>

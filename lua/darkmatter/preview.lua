@@ -86,11 +86,14 @@ local function schedule_push()
   timer:start(delay, 0, vim.schedule_wrap(push))
 end
 
+local document = false
+
 function M.close()
-  if not shown then
+  if not shown and not document then
     return
   end
   shown = nil
+  document = false
   vim.api.nvim_clear_autocmds({ group = group })
   send({ kind = "close" })
 end
@@ -135,7 +138,25 @@ function M.toggle(buffer)
 end
 
 function M.is_open()
-  return shown ~= nil
+  return shown ~= nil or document
+end
+
+function M.is_document()
+  return document
+end
+
+function M.document(path)
+  local file = io.open(path, "r")
+  if not file or not M.available() then
+    return false
+  end
+  local text = file:read("*a")
+  file:close()
+  M.close()
+  require("darkmatter.app_preview").close()
+  document = true
+  send({ kind = "markdown", buffer = 0, path = path, text = text, line = 1, theme = M.theme() })
+  return true
 end
 
 return M

@@ -282,11 +282,36 @@ function M.extensions()
       category = item.category,
       about = item.about,
       installed = installed[item.module] == true,
+      included = item.default == true,
+      needs = item.needs or vim.NIL,
+      types = item.ft and (type(item.ft) == "table" and item.ft or { item.ft }) or {},
       icon = ok and icon or "",
       color = color and ("#%06x"):format(color) or vim.NIL,
     }
   end
   return { items = items, changed = not vim.deep_equal(loaded_extensions or installed, installed) }
+end
+
+local guides = { window = true, guide = true, shortcuts = true, extensions = true }
+
+function M.open_guide(name)
+  name = guides[name] and name or "window"
+  local path = vim.fs.joinpath(vim.fn.resolve(vim.fn.stdpath("config")), "docs", name .. ".md")
+  if vim.fn.filereadable(path) == 0 then
+    return vim.notify("The guide is missing. Update Darkmatter to get it back.", vim.log.levels.WARN)
+  end
+  if require("darkmatter.preview").document(path) then
+    return
+  end
+  vim.api.nvim_set_current_win(require("darkmatter.changes").editor_window())
+  vim.cmd.view(vim.fn.fnameescape(path))
+end
+
+function M.tour()
+  if not channel() then
+    return vim.notify("The tour runs in the Darkmatter window: darkmatter --desktop")
+  end
+  send("tour", {})
 end
 
 local function send_extensions()
@@ -402,6 +427,34 @@ M.actions = {
     end
     require("darkmatter.extensions").set(item, args.enabled == true)
     send_extensions()
+  end,
+  show_commit = function(args)
+    local hash = type(args) == "table" and args.hash
+    if type(hash) ~= "string" or not hash:match("^%x+$") then
+      return
+    end
+    vim.api.nvim_set_current_win(require("darkmatter.changes").editor_window())
+    local has_parent = vim
+      .system({ "git", "rev-parse", "--verify", "--quiet", hash .. "^" }, { cwd = vim.fn.getcwd() })
+      :wait(2000).code == 0
+    if has_parent and vim.fn.exists(":DiffviewOpen") == 2 then
+      return vim.cmd("DiffviewOpen " .. hash .. "^!")
+    end
+    local shown = vim
+      .system({ "git", "show", "--stat", "--patch", hash }, { cwd = vim.fn.getcwd(), text = true })
+      :wait(5000)
+    local buffer = vim.api.nvim_create_buf(true, true)
+    vim.api.nvim_buf_set_lines(buffer, 0, -1, false, vim.split(shown.stdout or "", "\n", { plain = true }))
+    vim.bo[buffer].filetype = "git"
+    vim.bo[buffer].modifiable = false
+    pcall(vim.api.nvim_buf_set_name, buffer, "commit " .. hash:sub(1, 8))
+    vim.api.nvim_set_current_buf(buffer)
+  end,
+  open_guide = function(args)
+    M.open_guide(type(args) == "table" and args.name or "window")
+  end,
+  close_map = function()
+    require("darkmatter.map.window").stop()
   end,
   apply_extensions = function()
     require("darkmatter.maintenance").sync()

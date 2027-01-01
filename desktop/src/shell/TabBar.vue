@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { LvButton } from '@lovince/ui-vue/button'
 import Tip from './Tip.vue'
 import { LvIcon } from '@lovince/icons/vue'
 import { startDrag } from './dock'
@@ -24,7 +25,7 @@ const onAux = (event: MouseEvent, tab: Tab) => {
 </script>
 
 <template>
-  <div class="tabs" role="tablist" aria-label="Open files">
+  <div class="tabs" role="tablist" data-tour="tabs" aria-label="Open files">
     <div
       v-for="tab in shell.state?.tabs ?? []"
       :key="tab.id"
@@ -45,10 +46,10 @@ const onAux = (event: MouseEvent, tab: Tab) => {
         <span class="label" :class="{ error: tab.errors > 0 }">{{ tab.label }}</span>
       </Tip>
       <Tip :label="tab.modified ? 'Unsaved changes. Close.' : 'Close'">
-        <button type="button" class="close" :class="{ modified: tab.modified }" :aria-label="`Close ${tab.label}`" @click.stop="close(tab)">
+        <LvButton class="close" :class="{ modified: tab.modified }" :aria-label="`Close ${tab.label}`" @click.stop="close(tab)">
           <span class="dot" aria-hidden="true" />
           <LvIcon name="close" :size="12" />
-        </button>
+        </LvButton>
       </Tip>
     </div>
   </div>

@@ -98,6 +98,7 @@ M.items = {
   },
   {
     id = "go",
+    needs = "Go itself",
     category = "Languages",
     name = "Go",
     module = lazyvim("lang.go"),
@@ -122,6 +123,7 @@ M.items = {
   },
   {
     id = "java",
+    needs = "Java 21 or newer",
     category = "Languages",
     name = "Java",
     module = lazyvim("lang.java"),
@@ -130,6 +132,7 @@ M.items = {
   },
   {
     id = "kotlin",
+    needs = "Java 11 to 23. If your main Java is newer, Darkmatter looks for an older one",
     category = "Languages",
     name = "Kotlin",
     module = lazyvim("lang.kotlin"),
@@ -146,6 +149,7 @@ M.items = {
   },
   {
     id = "dotnet",
+    needs = "The .NET 10 SDK. Run dotnet restore once in a new project, or common names show as errors",
     category = "Languages",
     name = "C# and .NET",
     module = lazyvim("lang.dotnet"),
@@ -154,6 +158,7 @@ M.items = {
   },
   {
     id = "ruby",
+    needs = "Ruby with gem",
     category = "Languages",
     name = "Ruby",
     module = lazyvim("lang.ruby"),

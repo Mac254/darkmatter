@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import { LvButton } from '@lovince/ui-vue/button'
 import AppIcon from './AppIcon.vue'
 import { LvIcon } from '@lovince/icons/vue'
 import { computed, onMounted } from 'vue'
 import Tip from './Tip.vue'
+import HistoryList from './HistoryList.vue'
 import { commit, git, kindOf, later, refreshGit, stage, unstage, type Change } from './git'
 import { fileGlyph } from './glyphs'
 import { act, focusEditor, run, shell } from './state'
@@ -49,19 +51,19 @@ onMounted(() => void refreshGit())
     <header class="git-head">
       <span class="title">Source Control</span>
       <Tip label="Refresh">
-        <button type="button" class="head-button" aria-label="Refresh" @click="refreshGit()">
+        <LvButton class="head-button" aria-label="Refresh" @click="refreshGit()">
           <AppIcon name="refresh" :size="14" />
-        </button>
+        </LvButton>
       </Tip>
       <Tip label="Pull new commits">
-        <button type="button" class="head-button" aria-label="Pull new commits" @click="sync('Pull')">
+        <LvButton class="head-button" aria-label="Pull new commits" @click="sync('Pull')">
           <AppIcon name="pull" :size="14" />
-        </button>
+        </LvButton>
       </Tip>
       <Tip label="Push your commits">
-        <button type="button" class="head-button" aria-label="Push your commits" @click="sync('Push')">
+        <LvButton class="head-button" aria-label="Push your commits" @click="sync('Push')">
           <AppIcon name="push" :size="14" />
-        </button>
+        </LvButton>
       </Tip>
     </header>
 
@@ -72,16 +74,16 @@ onMounted(() => void refreshGit())
     <template v-else-if="git.status">
       <div class="branch-row">
         <Tip label="Switch branch">
-          <button type="button" class="branch" @click="run('Git', 'Switch Branch')">
+          <LvButton class="branch" @click="run('Git', 'Switch Branch')">
             <span class="glyph" aria-hidden="true">&#xe725;</span>{{ git.status.branch ?? 'No branch' }}
-          </button>
+          </LvButton>
         </Tip>
         <span v-if="git.status.upstream && (git.status.ahead || git.status.behind)" class="sync-count">
           <span v-if="git.status.behind" :title="`${git.status.behind} to pull`">↓{{ git.status.behind }}</span>
           <span v-if="git.status.ahead" :title="`${git.status.ahead} to push`">↑{{ git.status.ahead }}</span>
         </span>
-        <button v-if="git.status.ahead && git.status.upstream" type="button" class="sync" @click="sync('Push')">Push</button>
-        <button v-else-if="git.status.behind" type="button" class="sync" @click="sync('Pull')">Pull</button>
+        <LvButton v-if="git.status.ahead && git.status.upstream" class="sync" @click="sync('Push')">Push</LvButton>
+        <LvButton v-else-if="git.status.behind" class="sync" @click="sync('Pull')">Pull</LvButton>
       </div>
 
       <div class="compose">
@@ -95,9 +97,9 @@ onMounted(() => void refreshGit())
           @keydown="onMessageKey"
           @input="git.error = ''"
         />
-        <button type="button" class="commit" :disabled="!canCommit" @click="commit()">
+        <LvButton class="commit" :disabled="!canCommit" @click="commit()">
           <AppIcon name="success" :size="14" />{{ git.busy ? 'Committing…' : commitLabel }}
-        </button>
+        </LvButton>
         <p v-if="git.error" class="error-text" role="alert">{{ git.error }}</p>
         <p v-else-if="git.notice" class="notice" role="status">{{ git.notice }}</p>
       </div>
@@ -109,9 +111,9 @@ onMounted(() => void refreshGit())
           <header class="group-head">
             <span>Staged <span class="count">{{ staged.length }}</span></span>
             <Tip label="Unstage all">
-              <button type="button" class="row-button" aria-label="Unstage all" @click="unstage(staged.map((change) => change.path))">
+              <LvButton class="row-button" aria-label="Unstage all" @click="unstage(staged.map((change) => change.path))">
                 <LvIcon name="minus" :size="13" />
-              </button>
+              </LvButton>
             </Tip>
           </header>
           <div v-for="change in staged" :key="`s-${change.path}`" class="change" role="button" tabindex="0" @click="open(change, change.staged)" @keydown.enter="open(change, change.staged)">
@@ -119,8 +121,8 @@ onMounted(() => void refreshGit())
             <span class="file" :class="{ gone: change.staged === 'D' }">{{ nameOf(change.path) }}</span>
             <span class="folder">{{ folderOf(change.path) }}</span>
             <span class="actions">
-              <Tip label="Open file"><button type="button" class="row-button" aria-label="Open file" @click.stop="openFile(change)"><LvIcon name="file" :size="13" /></button></Tip>
-              <Tip label="Unstage"><button type="button" class="row-button" aria-label="Unstage" @click.stop="unstage([change.path])"><LvIcon name="minus" :size="13" /></button></Tip>
+              <Tip label="Open file"><LvButton class="row-button" aria-label="Open file" @click.stop="openFile(change)"><LvIcon name="file" :size="13" /></LvButton></Tip>
+              <Tip label="Unstage"><LvButton class="row-button" aria-label="Unstage" @click.stop="unstage([change.path])"><LvIcon name="minus" :size="13" /></LvButton></Tip>
             </span>
             <Tip :label="kindOf(change.staged).label"><span class="letter" :class="kindOf(change.staged).tone">{{ kindOf(change.staged).short }}</span></Tip>
           </div>
@@ -130,9 +132,9 @@ onMounted(() => void refreshGit())
           <header class="group-head">
             <span>Changes <span class="count">{{ unstaged.length }}</span></span>
             <Tip label="Stage all">
-              <button type="button" class="row-button" aria-label="Stage all" @click="stage(unstaged.map((change) => change.path))">
+              <LvButton class="row-button" aria-label="Stage all" @click="stage(unstaged.map((change) => change.path))">
                 <LvIcon name="plus" :size="13" />
-              </button>
+              </LvButton>
             </Tip>
           </header>
           <div v-for="change in unstaged" :key="`u-${change.path}`" class="change" role="button" tabindex="0" @click="open(change, change.unstaged)" @keydown.enter="open(change, change.unstaged)">
@@ -140,12 +142,14 @@ onMounted(() => void refreshGit())
             <span class="file" :class="{ gone: change.unstaged === 'D' }">{{ nameOf(change.path) }}</span>
             <span class="folder">{{ folderOf(change.path) }}</span>
             <span class="actions">
-              <Tip v-if="change.unstaged !== 'D'" label="Open file"><button type="button" class="row-button" aria-label="Open file" @click.stop="openFile(change)"><LvIcon name="file" :size="13" /></button></Tip>
-              <Tip label="Stage"><button type="button" class="row-button" aria-label="Stage" @click.stop="stage([change.path])"><LvIcon name="plus" :size="13" /></button></Tip>
+              <Tip v-if="change.unstaged !== 'D'" label="Open file"><LvButton class="row-button" aria-label="Open file" @click.stop="openFile(change)"><LvIcon name="file" :size="13" /></LvButton></Tip>
+              <Tip label="Stage"><LvButton class="row-button" aria-label="Stage" @click.stop="stage([change.path])"><LvIcon name="plus" :size="13" /></LvButton></Tip>
             </span>
             <Tip :label="kindOf(change.unstaged).label"><span class="letter" :class="kindOf(change.unstaged).tone">{{ kindOf(change.unstaged).short }}</span></Tip>
           </div>
         </section>
+
+        <HistoryList />
       </div>
     </template>
   </section>

@@ -163,6 +163,14 @@ function M.available()
 end
 
 local function show(address)
+  local channel = vim.g.darkmatter_app == 1 and require("darkmatter.preview").window_channel()
+  if channel then
+    return vim.rpcnotify(
+      channel,
+      "darkmatter_app",
+      { kind = "open", url = address, root = current.root, title = "Code Map" }
+    )
+  end
   if vim.env.DARKMATTER_MAP_BROWSER then
     return vim.system({ vim.env.DARKMATTER_MAP_BROWSER, address }, { detach = true })
   end

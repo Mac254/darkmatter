@@ -147,9 +147,73 @@ pub fn git_commit(root: String, message: String, all: bool) -> Result<String, St
     run(git(root).args(["log", "-1", "--format=%h"])).map(|hash| hash.trim().to_string())
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Commit {
+    pub hash: String,
+    pub parents: Vec<String>,
+    pub author: String,
+    pub time: i64,
+    pub refs: Vec<String>,
+    pub subject: String,
+}
+
+pub fn parse_log(output: &str) -> Vec<Commit> {
+    output
+        .split('\x1e')
+        .filter_map(|record| {
+            let mut fields = record.trim_start_matches('\n').splitn(6, '\x1f');
+            let hash = fields.next()?.to_string();
+            if hash.is_empty() {
+                return None;
+            }
+            let parents = fields.next()?.split_whitespace().map(str::to_string).collect();
+            let author = fields.next()?.to_string();
+            let time = fields.next()?.parse().unwrap_or(0);
+            let refs = fields
+                .next()?
+                .split(", ")
+                .filter(|name| !name.is_empty() && *name != "HEAD" && !name.ends_with("/HEAD"))
+                .map(|name| name.trim_start_matches("HEAD -> ").trim_start_matches("tag: ").to_string())
+                .collect();
+            let subject = fields.next().unwrap_or("").trim_end().to_string();
+            Some(Commit { hash, parents, author, time, refs, subject })
+        })
+        .collect()
+}
+
+#[tauri::command(async)]
+pub fn git_history(root: String, limit: u32) -> Vec<Commit> {
+    let count = format!("--max-count={}", limit.clamp(1, 2000));
+    run(git(Path::new(&root)).args([
+        "log",
+        "--branches",
+        "--remotes",
+        "--tags",
+        "HEAD",
+        "--date-order",
+        &count,
+        "--format=%H%x1f%P%x1f%an%x1f%at%x1f%D%x1f%s%x1e",
+    ]))
+    .map(|output| parse_log(&output))
+    .unwrap_or_default()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reads_commits_with_parents_and_branch_names() {
+        let output = "a1\x1fb2 c3\x1fAda\x1f1700000000\x1fHEAD -> main, origin/main, origin/HEAD, tag: v1.0\x1fMerge branch 'x'\x1e\nb2\x1f\x1fGrace\x1f1690000000\x1f\x1fFirst commit\x1e\n";
+        let commits = parse_log(output);
+        assert_eq!(commits.len(), 2);
+        assert_eq!(commits[0].parents, vec!["b2", "c3"]);
+        assert_eq!(commits[0].refs, vec!["main", "origin/main", "v1.0"]);
+        assert_eq!(commits[0].subject, "Merge branch 'x'");
+        assert!(commits[1].parents.is_empty());
+        assert!(commits[1].refs.is_empty());
+        assert_eq!(commits[1].time, 1690000000);
+    }
 
     #[test]
     fn reads_branch_counts_and_every_kind_of_change() {

@@ -178,6 +178,7 @@ pub fn run() {
             files::rename_entry,
             files::trash_entry,
             git::git_status,
+            git::git_history,
             git::git_stage,
             git::git_unstage,
             git::git_commit,

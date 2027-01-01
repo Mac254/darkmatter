@@ -1,12 +1,15 @@
 <script setup lang="ts">
+import { LvButton } from '@lovince/ui-vue/button'
 import AppIcon from './AppIcon.vue'
+import { LvDropdownMenuContent, LvDropdownMenuItem, LvDropdownMenuPortal, LvDropdownMenuRoot, LvDropdownMenuTrigger } from '@lovince/ui-vue/dropdown-menu'
 import Tip from './Tip.vue'
 import type { IconName } from '@lovince/icons'
 import type { OwnIcon } from './AppIcon.vue'
-import { onMounted, onUnmounted, watch } from 'vue'
+import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { git, refreshGit } from './git'
 import type { View } from './state'
-import { claude, run, shell } from './state'
+import { act, claude, run, shell } from './state'
+import { startTour } from './tour'
 
 interface Item {
   readonly label: string
@@ -15,6 +18,7 @@ interface Item {
   readonly action: () => void
   readonly active?: () => boolean
   readonly badge?: () => number
+  readonly tour?: string
 }
 
 let timer: ReturnType<typeof setTimeout> | undefined
@@ -50,20 +54,31 @@ const show = (view: View) => {
 }
 
 const top: readonly Item[] = [
-  { label: 'Files', keys: 'Ctrl B', icon: 'folder', action: () => show('files'), active: () => shell.sidebar && shell.view === 'files' },
+  { label: 'Files', keys: 'Ctrl B', icon: 'folder', tour: 'files', action: () => show('files'), active: () => shell.sidebar && shell.view === 'files' },
   { label: 'Find in workspace', keys: 'Ctrl Shift F', icon: 'search', action: () => void run('Search', 'Find in Workspace') },
   { label: 'Claude', keys: 'Alt C', icon: 'spark', action: () => void claude('toggle'), active: () => shell.state?.claude.open === true },
   {
     label: 'Source control',
     keys: 'Ctrl Shift G',
     icon: 'branch',
+    tour: 'git',
     action: () => show('git'),
     active: () => shell.sidebar && shell.view === 'git',
     badge: () => git.status?.changes.length ?? 0,
   },
   { label: 'Problems', icon: 'warning', action: () => void run('View', 'Problems') },
-  { label: 'Extensions', keys: 'Ctrl Shift X', icon: 'extensions', action: () => show('extensions'), active: () => shell.sidebar && shell.view === 'extensions' },
+  { label: 'Code Map', keys: 'Alt M', icon: 'map', tour: 'map', action: () => void run('View', 'Code Map') },
+  { label: 'Extensions', keys: 'Ctrl Shift X', icon: 'extensions', tour: 'extensions', action: () => show('extensions'), active: () => shell.sidebar && shell.view === 'extensions' },
 ]
+
+const helpOpen = ref(false)
+
+const help = [
+  { label: 'Take the tour', action: startTour },
+  { label: 'Window guide', action: () => void act('open_guide', { name: 'window' }) },
+  { label: 'Keyboard shortcuts', action: () => void act('open_guide', { name: 'shortcuts' }) },
+  { label: 'All guides', action: () => void act('open_guide', { name: 'guide' }) },
+] as const
 
 const bottom: readonly Item[] = [
   { label: 'Themes', icon: 'palette', action: () => void run('View', 'Themes') },
@@ -74,23 +89,35 @@ const bottom: readonly Item[] = [
 <template>
   <nav class="rail" aria-label="Views">
     <Tip v-for="item in top" :key="item.label" :label="item.label" :keys="item.keys" side="right">
-      <button
-        type="button"
+      <LvButton
         class="rail-button"
         :class="{ active: item.active?.() }"
         :aria-label="item.label"
+        :data-tour="item.tour"
         :aria-pressed="item.active ? item.active() : undefined"
         @click="item.action"
       >
         <AppIcon :name="item.icon" :size="20" />
         <span v-if="item.badge && item.badge() > 0" class="badge" aria-hidden="true">{{ item.badge() > 99 ? '99+' : item.badge() }}</span>
-      </button>
+      </LvButton>
     </Tip>
     <span class="spacer" />
+    <LvDropdownMenuRoot v-model:open="helpOpen">
+      <Tip label="Help" side="right">
+        <LvDropdownMenuTrigger class="rail-button" data-tour="help" aria-label="Help">
+          <AppIcon name="help" :size="20" />
+        </LvDropdownMenuTrigger>
+      </Tip>
+      <LvDropdownMenuPortal>
+        <LvDropdownMenuContent class="help-menu" data-ui-keys>
+          <LvDropdownMenuItem v-for="entry in help" :key="entry.label" class="help-item" @select="entry.action">{{ entry.label }}</LvDropdownMenuItem>
+        </LvDropdownMenuContent>
+      </LvDropdownMenuPortal>
+    </LvDropdownMenuRoot>
     <Tip v-for="item in bottom" :key="item.label" :label="item.label" :keys="item.keys" side="right">
-      <button type="button" class="rail-button" :aria-label="item.label" @click="item.action">
+      <LvButton class="rail-button" :aria-label="item.label" @click="item.action">
         <AppIcon :name="item.icon" :size="20" />
-      </button>
+      </LvButton>
     </Tip>
   </nav>
 </template>
@@ -160,5 +187,34 @@ const bottom: readonly Item[] = [
   width: 2px;
   border-radius: 2px;
   background: var(--lovince-color-accent);
+}
+.help-menu {
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  min-width: 180px;
+  padding: 4px;
+  border: 1px solid var(--lovince-color-line);
+  border-radius: 8px;
+  background: var(--lovince-color-surface-raised);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+}
+
+.help-item {
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--lovince-color-fg);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.help-item:hover,
+.help-item[data-highlighted] {
+  background: var(--lovince-color-hover);
+  outline: none;
 }
 </style>
