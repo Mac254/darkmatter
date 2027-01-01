@@ -395,6 +395,11 @@ M.actions = {
       require("darkmatter.tabs").close(buffer, editor_window())
     end
   end,
+  close_group = function(args)
+    if vim.tbl_contains(require("darkmatter.tabs").groups, args.which) then
+      require("darkmatter.tabs").close_group(args.which, tonumber(args.id))
+    end
+  end,
   new_file = function()
     vim.api.nvim_set_current_win(editor_window())
     vim.cmd.enew()

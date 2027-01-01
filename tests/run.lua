@@ -1737,6 +1737,34 @@ test("a file belongs to the deepest project folder that holds it", function()
   equal(session.owner(vim.fn.tempname() .. "/elsewhere.md"), nil)
 end)
 
+test("grouped closing picks the right files", function()
+  local tabs = require("darkmatter.tabs")
+  local folder = vim.fn.tempname()
+  vim.fn.mkdir(folder, "p")
+  local made = {}
+  for _, name in ipairs({ "a.txt", "b.txt", "c.txt" }) do
+    local buffer = vim.fn.bufadd(folder .. "/" .. name)
+    vim.bo[buffer].buflisted = true
+    vim.fn.bufload(buffer)
+    made[#made + 1] = buffer
+  end
+  vim.api.nvim_buf_set_lines(made[2], 0, -1, false, { "edited" })
+  local function only(list)
+    return vim.tbl_filter(function(buffer)
+      return vim.tbl_contains(made, buffer)
+    end, list)
+  end
+  equal(only(tabs.closable("saved", made[1])), { made[1], made[3] })
+  equal(only(tabs.closable("others", made[2])), { made[1], made[3] })
+  equal(only(tabs.closable("right", made[2])), { made[3] })
+  equal(only(tabs.closable("right", made[3])), {})
+  equal(only(tabs.closable("all", made[1])), made)
+  equal(tabs.closable("nothing", made[1]), {})
+  for _, buffer in ipairs(made) do
+    vim.api.nvim_buf_delete(buffer, { force = true })
+  end
+end)
+
 io.stdout:write(("\n%d passed, %d failed\n"):format(results.passed, #results.failed))
 for _, failure in ipairs(results.failed) do
   io.stdout:write("FAIL " .. failure .. "\n")

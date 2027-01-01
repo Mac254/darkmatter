@@ -19,7 +19,7 @@ The window opens the project in that folder. With no project, it shows the welco
 | Toolbar | The menus (File, Search, View, Git, Run, Terminal, Claude, Help) on the left, and buttons for Save, Save All, Find and Replace, Outline, Code Map, Run a Task, Debug, Breakpoint, Terminal and Claude on the right. |
 | Side rail | Files, Find in workspace, Claude, Source Control, Problems, Code Map and Extensions at the top; Help, Themes and Settings at the bottom. Hover any icon to see its name and shortcut. |
 | Sidebar | Shows Files, Source Control or Extensions. Drag its right edge to resize it. Double-click that edge to reset the width. `Ctrl` `B` hides and shows it. |
-| Tabs | One per open file. A dot means unsaved changes, and a red name means errors. Click × or middle-click to close a tab. |
+| Tabs | One per open file. A dot means unsaved changes, and a red name means errors. Click × or middle-click to close a tab. Right-click a tab for **Close Others**, **Close to the Right**, **Close Saved** (keeps the files you are editing) and **Close All**. |
 | Path bar | Where the open file is, such as `storefront › src › App.vue`. Click any part to find it in the file list. ‹ and › go back and forward. |
 | Status bar | Branch (click to switch), errors and warnings (click to list them), cursor position, language, language tools, whether Claude is connected, and the current mode. |
 

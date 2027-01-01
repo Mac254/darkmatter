@@ -213,6 +213,99 @@ function M.close(buffer, window)
   end
 end
 
+M.groups = { "others", "right", "saved", "all" }
+
+function M.closable(which, keep)
+  local buffers = M.buffers(keep)
+  if which == "all" then
+    return buffers
+  end
+  if which == "saved" then
+    return vim.tbl_filter(function(buffer)
+      return not vim.bo[buffer].modified
+    end, buffers)
+  end
+  if which == "others" then
+    return vim.tbl_filter(function(buffer)
+      return buffer ~= keep
+    end, buffers)
+  end
+  if which == "right" then
+    local index = vim.fn.index(buffers, keep)
+    return index < 0 and {} or vim.list_slice(buffers, index + 2)
+  end
+  return {}
+end
+
+local function show_remaining(closing)
+  local current = vim.api.nvim_get_current_buf()
+  local remaining = vim.tbl_filter(function(buffer)
+    return not vim.tbl_contains(closing, buffer)
+  end, M.buffers(current))
+  local shown = vim.tbl_contains(remaining, current) and current or remaining[1]
+  if not shown then
+    return
+  end
+  for _, window in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+    if is_editor(window) and vim.tbl_contains(closing, vim.api.nvim_win_get_buf(window)) then
+      vim.api.nvim_win_set_buf(window, shown)
+    end
+  end
+end
+
+local function drop(buffers)
+  show_remaining(buffers)
+  for _, buffer in ipairs(buffers) do
+    if vim.api.nvim_buf_is_valid(buffer) then
+      Snacks.bufdelete({ buf = buffer, force = true })
+    end
+  end
+end
+
+local function save_all(buffers)
+  local saved, kept = {}, {}
+  for _, buffer in ipairs(buffers) do
+    local ok = vim.api.nvim_buf_get_name(buffer) ~= ""
+      and pcall(vim.api.nvim_buf_call, buffer, function()
+        vim.cmd("silent write")
+      end)
+    table.insert(ok and saved or kept, buffer)
+  end
+  return saved, kept
+end
+
+function M.close_group(which, keep)
+  keep = keep and vim.api.nvim_buf_is_valid(keep) and keep or vim.api.nvim_get_current_buf()
+  local chosen = M.closable(which, keep)
+  local edited = vim.tbl_filter(function(buffer)
+    return vim.bo[buffer].modified
+  end, chosen)
+  drop(vim.tbl_filter(function(buffer)
+    return not vim.bo[buffer].modified
+  end, chosen))
+  if #edited == 0 then
+    return
+  end
+  local prompt = #edited == 1 and "1 file has unsaved changes" or #edited .. " files have unsaved changes"
+  vim.ui.select({ "Save and close", "Close without saving", "Keep them open" }, { prompt = prompt }, function(choice)
+    if choice == "Close without saving" then
+      return drop(edited)
+    end
+    if choice ~= "Save and close" then
+      return
+    end
+    local saved, kept = save_all(edited)
+    drop(saved)
+    if #kept > 0 then
+      vim.notify(
+        #kept == 1 and "1 file has no name yet, so it stayed open."
+          or #kept .. " files could not be saved, so they stayed open.",
+        vim.log.levels.WARN
+      )
+    end
+  end)
+end
+
 local function close(buffer)
   local window = vim.fn.getmousepos().winid
   vim.schedule(function()

@@ -12,6 +12,12 @@ local function pick(name)
   end
 end
 
+local function tabs(which)
+  return function()
+    require("darkmatter.tabs").close_group(which)
+  end
+end
+
 local function darkmatter(name)
   return function()
     require("darkmatter")[name]()
@@ -113,6 +119,9 @@ M.items = {
       },
       { "Save", cmd("write"), "Ctrl+S", about = "Saves this file." },
       { "Save All", cmd("wall"), about = "Saves every changed file." },
+      { "Close Others", tabs("others"), about = "Closes every file but this one." },
+      { "Close Saved", tabs("saved"), about = "Closes every file with no unsaved changes." },
+      { "Close All", tabs("all"), about = "Closes every file. Asks about unsaved ones." },
       { "Settings", darkmatter("settings"), "Space i s", about = "Opens your own settings files." },
       {
         "Reload Darkmatter",

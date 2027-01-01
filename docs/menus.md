@@ -16,6 +16,9 @@ Open, save and quit.
 | Project Trust | Chooses whether this project may run code here. |  |
 | Save | Saves this file. | `Ctrl+S` |
 | Save All | Saves every changed file. |  |
+| Close Others | Closes every file but this one. |  |
+| Close Saved | Closes every file with no unsaved changes. |  |
+| Close All | Closes every file. Asks about unsaved ones. |  |
 | Settings | Opens your own settings files. | `Space` `i` `s` |
 | Reload Darkmatter | Restarts in this window and reopens your files. | `Ctrl+Shift+R` |
 | Quit | Closes Darkmatter. Asks about unsaved files. | `Space` `q` `q` |
