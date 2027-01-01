@@ -13,6 +13,11 @@ Versions are numbered `major.minor.patch`. A new **patch** fixes problems, a new
 - [A guide to the Darkmatter window](docs/window.md)
 - **An easier terminal**: paste with `Ctrl+Shift+V`, copy with `Ctrl+Shift+C`, click to type again, and `` Ctrl+Shift+` `` for another terminal
 - Claude starts in auto mode
+- **A toolbar** in the window: the menus, and buttons for saving, the outline, the Code Map, tasks, debugging, the terminal and Claude
+- **Commit history** in Source Control, with a graph of branches and merges; click a commit to see its changes
+- **The Code Map opens inside the window**, with a button on the side rail again
+- **Extension details**: click an extension to see what it adds, which files it is for and what it needs
+- **Help and a first-run tour**: a short walkthrough of the window, built with `@lovince/product-journey`, and the guides open as formatted pages; the tour only loads when it is shown
 - The file list colours changed and new files, with a dot on folders that contain changes
 - **Darkmatter Black**: Darkmatter Dark's colours on a near-black background
 - 22 more dark themes, including Dracula, One Dark, Nord, Monokai Pro, Night Owl, Ayu, Everforest, Carbonfox and Cyberdream; the window takes its colours from each
