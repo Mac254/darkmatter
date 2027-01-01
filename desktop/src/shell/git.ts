@@ -1,5 +1,5 @@
 import { invoke } from '@tauri-apps/api/core'
-import { reactive } from 'vue'
+import { computed, reactive } from 'vue'
 import { shell } from './state'
 
 export interface Change {
@@ -36,9 +36,16 @@ const notify = (text: string) => {
   noticeTimer = setTimeout(() => (git.notice = ''), 4000)
 }
 
+let refreshing = false
+
 export const refreshGit = async () => {
-  if (!root()) return
-  git.status = await invoke<Status>('git_status', { root: root() }).catch(() => null)
+  if (!root() || refreshing) return
+  refreshing = true
+  try {
+    git.status = await invoke<Status>('git_status', { root: root() }).catch(() => null)
+  } finally {
+    refreshing = false
+  }
 }
 
 const runGit = async (command: string, args: Readonly<Record<string, unknown>>) => {
@@ -96,3 +103,30 @@ export const kindOf = (letter: string | null) => {
       return { label: 'Changed', short: '•', tone: 'muted' }
   }
 }
+
+export interface Mark {
+  readonly label: string
+  readonly short: string
+  readonly tone: string
+}
+
+const weight: Readonly<Record<string, number>> = { danger: 4, warning: 3, success: 2, accent: 1, muted: 0 }
+
+export const marks = computed(() => {
+  const files = new Map<string, Mark>()
+  const folders = new Map<string, Mark>()
+  const base = root()
+  if (!git.status || !base) return { files, folders }
+  for (const change of git.status.changes) {
+    const mark = kindOf(change.unstaged ?? change.staged)
+    const path = `${base}/${change.path}`
+    files.set(path, mark)
+    let folder = path.slice(0, path.lastIndexOf('/'))
+    while (folder.length > base.length) {
+      const current = folders.get(folder)
+      if (!current || (weight[mark.tone] ?? 0) > (weight[current.tone] ?? 0)) folders.set(folder, mark)
+      folder = folder.slice(0, folder.lastIndexOf('/'))
+    }
+  }
+  return { files, folders }
+})

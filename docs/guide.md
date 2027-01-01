@@ -214,6 +214,8 @@ The bar above the file shows where it is, such as `storefront › src › compon
 
 ### Source Control
 
+The file list colours what changed since the last commit: orange with **M** for a changed file, green with **U** or **A** for a new one, red for a conflict. A folder with changes inside gets a dot in the same colour. The colours update on their own, including edits Claude makes.
+
 The branch icon on the side rail shows how many files changed. It opens Source Control:
 
 - **Changes** lists what changed since the last commit, and **Staged** lists what the next commit will include. Hover a file and press **+** to stage it or **−** to unstage it, or use the buttons on each heading for all files.

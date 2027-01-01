@@ -6,6 +6,7 @@ Versions are numbered `major.minor.patch`. A new **patch** fixes problems, a new
 
 ### Added
 
+- The file list colours changed and new files, with a dot on folders that contain changes
 - **Darkmatter Black**: Darkmatter Dark's colours on a near-black background
 - 22 more dark themes, including Dracula, One Dark, Nord, Monokai Pro, Night Owl, Ayu, Everforest, Carbonfox and Cyberdream; the window takes its colours from each
 - **Loading states**: a spinner and the time taken for pushing, pulling, committing, updates and scans, which turns into the result

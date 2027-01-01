@@ -25,8 +25,18 @@ watch(
   },
 )
 
-onMounted(() => window.addEventListener('focus', refreshGit))
-onUnmounted(() => window.removeEventListener('focus', refreshGit))
+let poll: ReturnType<typeof setInterval> | undefined
+
+onMounted(() => {
+  window.addEventListener('focus', refreshGit)
+  poll = setInterval(() => {
+    if (document.visibilityState === 'visible') void refreshGit()
+  }, 4000)
+})
+onUnmounted(() => {
+  window.removeEventListener('focus', refreshGit)
+  clearInterval(poll)
+})
 
 const show = (view: 'files' | 'git') => {
   if (shell.sidebar && shell.view === view) {
