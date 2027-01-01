@@ -2,6 +2,7 @@
 import { openUrl } from '@tauri-apps/plugin-opener'
 import 'katex/dist/katex.min.css'
 import { computed, nextTick, ref, watch } from 'vue'
+import { run } from '../shell/state'
 import { renderMarkdown } from './markdown'
 import type { PreviewTheme } from './messages'
 import { renderDiagrams } from './mermaid'
@@ -76,6 +77,7 @@ const onClick = (event: MouseEvent) => {
     <header class="preview-bar">
       <span class="preview-name" :title="path">{{ name }}</span>
       <span class="preview-hint">Space c p closes</span>
+      <button type="button" class="preview-close" title="Close the preview (Space c p)" aria-label="Close the preview" @click="run('View', 'Markdown Preview')">×</button>
     </header>
     <div ref="page" class="preview-page">
       <article ref="article" class="markdown" v-html="html" @click="onClick" />
@@ -275,5 +277,22 @@ const onClick = (event: MouseEvent) => {
 .hljs-name,
 .hljs-type {
   color: var(--preview-accent);
+}
+.preview-close {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-left: 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: 15px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.preview-close:hover {
+  background: color-mix(in oklch, currentColor 14%, transparent);
 }
 </style>
