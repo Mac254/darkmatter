@@ -30,7 +30,7 @@ const language = computed(() => {
 </script>
 
 <template>
-  <footer v-if="shell.state" class="flex h-[26px] items-center border-t border-border bg-card px-1.5 text-xs text-muted-foreground" data-tour="status" aria-label="Status">
+  <footer v-if="shell.state" class="flex h-[26px] items-center border-t border-border bg-card px-1.5 text-xs text-muted-foreground" data-tour="status" data-glass="bar" aria-label="Status">
     <Tip label="Switch branch" side="top">
       <LvButton :class="button" @click="run('Git', 'Switch Branch')">
         <span class="font-icons" aria-hidden="true">&#xe725;</span>{{ shell.state.branch ?? 'No branch' }}

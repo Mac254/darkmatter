@@ -53,7 +53,7 @@ const groups: readonly (readonly Button[])[] = [
 </script>
 
 <template>
-  <div class="flex h-8 items-center gap-0.5 border-b border-border bg-card pr-2 pl-1 text-[13px]">
+  <div class="flex h-8 items-center gap-0.5 border-b border-border bg-card pr-2 pl-1 text-[13px]" data-glass="bar">
     <LvMenubarRoot class="flex items-center" aria-label="Menus" data-ui-keys>
       <LvMenubarMenu v-for="[menu, items] in menus" :key="menu" :value="menu">
         <LvMenubarTrigger :class="[quietButton, 'h-6 rounded-md px-[9px] data-[state=open]:bg-hover data-[state=open]:text-foreground']">{{ menu }}</LvMenubarTrigger>

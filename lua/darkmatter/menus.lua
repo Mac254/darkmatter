@@ -277,6 +277,13 @@ M.items = {
         about = "Keeps files ready to type in, or goes back to Vim.",
       },
       { "Themes", darkmatter("themes"), "Space i t", about = "Changes the colours, with a live preview." },
+      {
+        "Glass Look",
+        function()
+          require("darkmatter.look").toggle()
+        end,
+        about = "Switches between solid panels and frosted glass.",
+      },
       { "Fonts", darkmatter("fonts"), "Space i f", about = "Chooses or downloads a font, with a live preview." },
       { "Bigger Font", font_size(1), "Ctrl+=", about = "Makes the text in the window bigger." },
       { "Smaller Font", font_size(-1), "Ctrl+-", about = "Makes the text in the window smaller." },

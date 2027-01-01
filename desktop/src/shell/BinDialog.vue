@@ -23,8 +23,8 @@ const open = computed({
 <template>
   <LvDialogRoot v-model:open="open">
     <LvDialogPortal>
-      <LvDialogOverlay class="fixed inset-0 z-40 bg-scrim/35" />
-      <LvDialogContent class="fixed top-[30%] left-1/2 z-41 w-[min(420px,calc(100vw-48px))] -translate-x-1/2 rounded-lg border border-border bg-card p-5 text-foreground shadow-xl" data-ui-keys>
+      <LvDialogOverlay class="glass-scrim fixed inset-0 z-40 bg-scrim/35" />
+      <LvDialogContent class="glass-float fixed top-[30%] left-1/2 z-41 w-[min(420px,calc(100vw-48px))] -translate-x-1/2 rounded-lg border border-border bg-card p-5 text-foreground shadow-xl" data-ui-keys>
         <LvDialogTitle class="mb-2 text-[15px] font-semibold wrap-anywhere">Move {{ files.binning?.name }} to the bin?</LvDialogTitle>
         <LvDialogDescription class="mb-5 text-[13px]/normal wrap-anywhere text-muted-foreground">
           {{ files.binning ? relativePath(files.binning.path) : '' }}<template v-if="files.binning?.folder"> and everything in it</template>.

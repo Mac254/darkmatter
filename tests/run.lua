@@ -1819,6 +1819,17 @@ test("the gallery reads a palette and lists fonts to choose", function()
   equal(fonts.find_download("Nothing"), nil)
 end)
 
+test("the window look is solid unless glass is chosen", function()
+  local look = require("darkmatter.look")
+  equal(look.current(), "solid")
+  equal(look.set("glass"), true)
+  equal(look.current(), "glass")
+  equal(look.set("neon"), false)
+  equal(look.current(), "glass")
+  state.set("look", "neon")
+  equal(look.current(), "solid")
+end)
+
 io.stdout:write(("\n%d passed, %d failed\n"):format(results.passed, #results.failed))
 for _, failure in ipairs(results.failed) do
   io.stdout:write("FAIL " .. failure .. "\n")

@@ -6,6 +6,7 @@ Versions are numbered `major.minor.patch`. A new **patch** fixes problems, a new
 
 ### Added
 
+- **Glass look**: an Apple-style mode where the file list floats as frosted glass over a wash of the theme's colours, the editor becomes a rounded card, and menus, the palette and dialogs are frosted over your code; it turns solid when your system asks for less transparency or more contrast
 - **A theme and font gallery**: every theme drawn as a small editor in its own colours, with search and dark or light filters, and every coding font showing your own sample text in its letters, with size controls and one-click downloads
 - **Live HTML preview**: an HTML file shows beside the code and updates as you type, before you save; stylesheet changes apply without a reload, and the preview follows the page you open
 - **Close many files at once**: right-click a tab, or use the File menu, to close other files, files to the right, every saved file or all files; unsaved files are asked about once

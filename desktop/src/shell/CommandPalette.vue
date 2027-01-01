@@ -32,8 +32,8 @@ const choose = (command: Command) => {
 <template>
   <LvDialogRoot v-model:open="shell.palette">
     <LvDialogPortal>
-      <LvDialogOverlay class="fixed inset-0 z-40 bg-scrim/30" />
-      <LvDialogContent class="fixed top-[72px] left-1/2 z-41 w-[min(620px,calc(100vw-48px))] -translate-x-1/2 overflow-hidden rounded-lg border border-border bg-card text-foreground shadow-xl" data-ui-keys>
+      <LvDialogOverlay class="glass-scrim fixed inset-0 z-40 bg-scrim/30" />
+      <LvDialogContent class="glass-float fixed top-[72px] left-1/2 z-41 w-[min(620px,calc(100vw-48px))] -translate-x-1/2 overflow-hidden rounded-lg border border-border bg-card text-foreground shadow-xl" data-ui-keys>
         <LvDialogTitle class="sr-only">Commands</LvDialogTitle>
         <LvCommandRoot>
           <LvCommandInput class="box-border h-[46px] w-full border-b border-border bg-transparent px-4 text-[15px] outline-none" placeholder="Type a command, such as save or commit" />

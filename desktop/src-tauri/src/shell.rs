@@ -11,6 +11,7 @@ const ACTIONS: &[&str] = &[
     "switch",
     "close",
     "close_group",
+    "set_look",
     "gallery_theme",
     "gallery_font",
     "gallery_download",

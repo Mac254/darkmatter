@@ -2,6 +2,8 @@
 
 In the Darkmatter window, **Themes** on the side rail, **View › Themes** or `Space` `i` `t` opens the gallery. Every theme is drawn as a small editor in its own colours, so you can compare them side by side. Search by name, show only **Dark** or **Light** ones, and click a theme to use it at once. The first time, Darkmatter reads the colours of every theme, which takes a moment; after that the gallery opens straight away.
 
+**Panels** at the top of the gallery switches between **Solid** and **Glass**. Glass floats the file list over a soft wash of the theme's colours and frosts menus, the palette and dialogs. It is also **Glass Look** in the palette.
+
 In a terminal, the same shortcut opens a list instead. Move through it to preview each theme, press `Enter` to keep one, or `Esc` to go back.
 
 Darkmatter Dark, Darkmatter Black and Darkmatter Light are made for this editor. Darkmatter Black is Darkmatter Dark on a near-black background. Also included:

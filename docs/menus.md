@@ -67,6 +67,7 @@ Panels, problems, themes and reading.
 | Reset Layout | Puts every panel back in its first place. |  |
 | Type Like VS Code | Keeps files ready to type in, or goes back to Vim. | `Space` `i` `v` |
 | Themes | Changes the colours, with a live preview. | `Space` `i` `t` |
+| Glass Look | Switches between solid panels and frosted glass. |  |
 | Fonts | Chooses or downloads a font, with a live preview. | `Space` `i` `f` |
 | Bigger Font | Makes the text in the window bigger. | `Ctrl+=` |
 | Smaller Font | Makes the text in the window smaller. | `Ctrl+-` |

@@ -5,6 +5,7 @@ import { LvIcon } from '@lovince/icons/vue'
 import { computed, ref } from 'vue'
 import ThemeMock from './ThemeMock.vue'
 import { chooseFont, chooseTheme, downloadFont, fontLimits, gallery, galleryTabs, setFontSize, type GalleryTab } from './gallery'
+import { chooseLook, shell, type Look } from './state'
 import { iconButton, outlineButton, sectionTitle } from './ui'
 
 type Shade = 'all' | 'dark' | 'light'
@@ -13,6 +14,11 @@ const shades: readonly { readonly id: Shade; readonly label: string }[] = [
   { id: 'all', label: 'All' },
   { id: 'dark', label: 'Dark' },
   { id: 'light', label: 'Light' },
+]
+
+const lookLabels: readonly { readonly id: Look; readonly label: string }[] = [
+  { id: 'solid', label: 'Solid' },
+  { id: 'glass', label: 'Glass' },
 ]
 
 const tabLabels: Readonly<Record<GalleryTab, string>> = { themes: 'Themes', fonts: 'Fonts' }
@@ -45,8 +51,8 @@ const card = 'group flex cursor-pointer flex-col gap-2 rounded-lg p-1.5 text-lef
 <template>
   <LvDialogRoot v-model:open="open">
     <LvDialogPortal>
-      <LvDialogOverlay class="fixed inset-0 z-40 bg-scrim/35" />
-      <LvDialogContent class="fixed top-1/2 left-1/2 z-41 flex h-[min(780px,calc(100vh-48px))] w-[min(1180px,calc(100vw-48px))] -translate-1/2 flex-col overflow-hidden rounded-lg border border-border bg-card text-foreground shadow-xl" data-ui-keys>
+      <LvDialogOverlay class="glass-scrim fixed inset-0 z-40 bg-scrim/35" />
+      <LvDialogContent class="glass-float fixed top-1/2 left-1/2 z-41 flex h-[min(780px,calc(100vh-48px))] w-[min(1180px,calc(100vw-48px))] -translate-1/2 flex-col overflow-hidden rounded-lg border border-border bg-card text-foreground shadow-xl" data-ui-keys>
         <header class="flex shrink-0 items-center gap-6 border-b border-border px-5">
           <LvDialogTitle class="text-[15px] font-semibold">Look</LvDialogTitle>
           <div class="flex gap-5" role="tablist" aria-label="Look">
@@ -64,9 +70,17 @@ const card = 'group flex cursor-pointer flex-col gap-2 rounded-lg p-1.5 text-lef
             <LvIcon name="search" :size="14" class="text-muted-foreground" />
             <input v-model="query" class="min-w-0 flex-1 bg-transparent outline-none" type="search" :placeholder="gallery.tab === 'themes' ? 'Search themes' : 'Search fonts'" :aria-label="gallery.tab === 'themes' ? 'Search themes' : 'Search fonts'" />
           </label>
-          <div v-if="gallery.tab === 'themes'" class="flex rounded-md bg-muted p-0.5" role="group" aria-label="Shade">
-            <button v-for="item in shades" :key="item.id" :class="segment" type="button" :aria-pressed="shade === item.id" @click="shade = item.id">{{ item.label }}</button>
-          </div>
+          <template v-if="gallery.tab === 'themes'">
+            <div class="flex rounded-md bg-muted p-0.5" role="group" aria-label="Shade">
+              <button v-for="item in shades" :key="item.id" :class="segment" type="button" :aria-pressed="shade === item.id" @click="shade = item.id">{{ item.label }}</button>
+            </div>
+            <div class="flex items-center gap-2 text-[12px] text-muted-foreground">
+              Panels
+              <div class="flex rounded-md bg-muted p-0.5" role="group" aria-label="Panels">
+                <button v-for="item in lookLabels" :key="item.id" :class="segment" type="button" :aria-pressed="shell.look === item.id" @click="chooseLook(item.id)">{{ item.label }}</button>
+              </div>
+            </div>
+          </template>
           <div v-else class="flex items-center gap-2 text-[12px] text-muted-foreground">
             <LvButton :class="iconButton" aria-label="Smaller" :disabled="gallery.size <= fontLimits.smallest" @click="setFontSize(gallery.size - 1)">−</LvButton>
             <input class="w-32 accent-primary" type="range" :min="fontLimits.smallest" :max="fontLimits.largest" :value="gallery.size" aria-label="Font size" @change="setFontSize(Number(($event.target as HTMLInputElement).value))" @input="gallery.size = Number(($event.target as HTMLInputElement).value)" />

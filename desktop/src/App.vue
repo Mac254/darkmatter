@@ -27,7 +27,7 @@ import ToolBar from './shell/ToolBar.vue'
 import { startTour, tour } from './shell/tour'
 import { startDrag } from './shell/dock'
 import { onGallery, onGalleryFont, onGalleryFonts, onGalleryTheme } from './shell/gallery'
-import { act, applyTheme, focusEditor, readCommands, readCursor, readState, readTheme, shell } from './shell/state'
+import { act, applyLook, applyTheme, isLook, focusEditor, readCommands, readCursor, readState, readTheme, shell } from './shell/state'
 import { enableTrace, trace } from './trace'
 
 const MarkdownPreview = defineAsyncComponent(() => import('./preview/MarkdownPreview.vue'))
@@ -152,6 +152,9 @@ const onUi = (payload: unknown) => {
     if (cursor) shell.cursor = cursor
   } else if (kind === 'commands') {
     shell.commands = readCommands(payload)
+  } else if (kind === 'look') {
+    const name = typeof payload === 'object' && payload !== null && 'name' in payload ? payload.name : null
+    if (isLook(name)) applyLook(name)
   } else if (kind === 'gallery') {
     onGallery(payload)
   } else if (kind === 'gallery_fonts') {
@@ -359,25 +362,27 @@ const handlePlace: Readonly<Record<string, string>> = {
   <div class="flex h-full flex-col">
     <TitleBar />
     <ToolBar />
-    <div class="flex min-h-0 flex-1">
-      <ActivityRail />
-      <template v-if="shell.state">
-        <aside v-show="shell.sidebar" class="min-w-0 flex-none border-r border-border" :style="{ width: `${shell.width}px` }">
-          <Explorer v-show="shell.view === 'files'" />
-          <GitPanel v-if="shell.view === 'git'" />
-          <ExtensionsPanel v-if="shell.view === 'extensions'" />
-        </aside>
-        <div
-          v-show="shell.sidebar"
-          class="z-3 -mr-0.5 -ml-[3px] w-[5px] flex-none cursor-col-resize hover:bg-primary/60 active:bg-primary/60"
-          role="separator"
-          aria-orientation="vertical"
-          aria-label="Resize the file list"
-          @pointerdown.prevent="resizeSidebar"
-          @dblclick="shell.width = 260"
-        />
-      </template>
-      <main class="flex min-w-0 flex-1 flex-col">
+    <div class="flex min-h-0 flex-1" data-glass="row">
+      <div class="contents" data-glass="side">
+        <ActivityRail />
+        <template v-if="shell.state">
+          <aside v-show="shell.sidebar" class="min-w-0 flex-none border-r border-border" :style="{ width: `${shell.width}px` }">
+            <Explorer v-show="shell.view === 'files'" />
+            <GitPanel v-if="shell.view === 'git'" />
+            <ExtensionsPanel v-if="shell.view === 'extensions'" />
+          </aside>
+          <div
+            v-show="shell.sidebar"
+            class="z-3 -mr-0.5 -ml-[3px] w-[5px] flex-none cursor-col-resize hover:bg-primary/60 active:bg-primary/60"
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="Resize the file list"
+            @pointerdown.prevent="resizeSidebar"
+            @dblclick="shell.width = 260"
+          />
+        </template>
+      </div>
+      <main class="flex min-w-0 flex-1 flex-col" data-glass="content">
         <TabBar v-if="shell.state && !shell.state.welcome" />
         <PathBar />
         <ReviewBar />

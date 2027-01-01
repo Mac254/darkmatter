@@ -28,7 +28,7 @@ const control = 'grid h-10 w-11 cursor-pointer place-items-center hover:bg-hover
 </script>
 
 <template>
-  <header class="grid h-10 grid-cols-[1fr_minmax(240px,520px)_1fr] items-center gap-3 border-b border-border bg-card pl-3 text-[13px]" data-tauri-drag-region>
+  <header class="grid h-10 grid-cols-[1fr_minmax(240px,520px)_1fr] items-center gap-3 border-b border-border bg-card pl-3 text-[13px]" data-glass="bar" data-tauri-drag-region>
     <div class="flex min-w-0 items-center gap-2" data-tauri-drag-region>
       <span class="grid size-[22px] place-items-center rounded-md bg-primary text-xs font-bold text-primary-foreground" aria-hidden="true">D</span>
       <span class="truncate font-semibold" data-tauri-drag-region>{{ shell.state?.project ?? 'Darkmatter' }}</span>
