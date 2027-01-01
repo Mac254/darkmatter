@@ -20,6 +20,10 @@ const ACTIONS: &[&str] = &[
     "forward",
     "moved",
     "removed",
+    "split",
+    "extensions",
+    "extension",
+    "apply_extensions",
     "ready",
 ];
 

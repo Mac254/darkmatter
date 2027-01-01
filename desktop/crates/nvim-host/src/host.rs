@@ -86,6 +86,7 @@ pub enum Button {
     Right,
     Middle,
     Wheel,
+    Move,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
@@ -98,6 +99,7 @@ pub enum Action {
     Down,
     Left,
     Right,
+    Hover,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -117,6 +119,7 @@ impl Button {
             Button::Right => "right",
             Button::Middle => "middle",
             Button::Wheel => "wheel",
+            Button::Move => "move",
         }
     }
 }
@@ -131,6 +134,7 @@ impl Action {
             Action::Down => "down",
             Action::Left => "left",
             Action::Right => "right",
+            Action::Hover => "",
         }
     }
 }

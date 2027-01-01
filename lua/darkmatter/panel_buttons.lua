@@ -80,8 +80,11 @@ function M.render()
   end
   local kind = require("darkmatter.panels").kind_of(window) or (M.is_claude(buffer) and "claude" or "terminal")
   local zoomed = vim.w[window].darkmatter_zoom ~= nil
+  local hovered = vim.w[window].darkmatter_hover
   local function button(action, label)
-    return ("%%%d@v:lua.DarkmatterPanel%s@ %s %%X"):format(window, action, label)
+    local look = hovered == action and (action == "Close" and "%#DarkmatterPanelClose#" or "%#DarkmatterPanelHover#")
+      or "%#DarkmatterTab#"
+    return ("%s%%%d@v:lua.DarkmatterPanel%s@ %s %%X%%#DarkmatterTab#"):format(look, window, action, label)
   end
   if kind == "explorer" then
     local changes = vim.b[buffer].neo_tree_source == "git_status"
@@ -116,6 +119,45 @@ function M.render()
   })
 end
 
+local function hover_at(mouse)
+  local window = mouse.winid
+  if window == 0 or not vim.api.nvim_win_is_valid(window) or vim.wo[window].winbar ~= header then
+    return nil
+  end
+  local position = vim.api.nvim_win_get_position(window)
+  if mouse.screenrow - 1 ~= position[1] then
+    return window, nil
+  end
+  local from_right = position[2] + vim.api.nvim_win_get_width(window) - (mouse.screencol - 1)
+  if M.tool_title(window) or require("darkmatter.panels").kind_of(window) == "explorer" then
+    return window, from_right <= button_width and "Minimize" or nil
+  end
+  local index = math.ceil(from_right / button_width)
+  return window, ({ "Close", "Maximize", "Minimize" })[index]
+end
+
+local hovering
+
+function M.hover()
+  local window, action = hover_at(vim.fn.getmousepos())
+  local key = window and action and (window .. action) or nil
+  if key == hovering then
+    return
+  end
+  if hovering then
+    for _, other in ipairs(vim.api.nvim_list_wins()) do
+      if vim.w[other].darkmatter_hover then
+        vim.w[other].darkmatter_hover = nil
+      end
+    end
+  end
+  hovering = key
+  if window and action then
+    vim.w[window].darkmatter_hover = action
+  end
+  vim.cmd.redrawstatus({ bang = true })
+end
+
 local function origin_of(window)
   return vim.w[window].darkmatter_zoom or window
 end
@@ -128,10 +170,10 @@ function M.maximize(window)
   end
   local zoom = vim.api.nvim_open_win(vim.api.nvim_win_get_buf(window), true, {
     relative = "editor",
-    row = 1,
+    row = vim.o.showtabline == 0 and 0 or 1,
     col = 0,
     width = vim.o.columns,
-    height = vim.o.lines - vim.o.cmdheight - 2,
+    height = vim.o.lines - vim.o.cmdheight - (vim.o.showtabline == 0 and 0 or 1) - (vim.o.laststatus == 0 and 0 or 1),
     style = "minimal",
     border = "none",
     zindex = 40,
@@ -237,6 +279,21 @@ function M.setup()
     end,
   })
   vim.api.nvim_create_autocmd("VimResized", { group = group, callback = resize_zoom })
+  local function colors()
+    local hover = vim.api.nvim_get_hl(0, { name = "CursorLine", link = false }).bg
+    local danger = vim.api.nvim_get_hl(0, { name = "DiagnosticError", link = false }).fg
+    local text = vim.api.nvim_get_hl(0, { name = "Normal", link = false }).fg
+    vim.api.nvim_set_hl(0, "DarkmatterPanelHover", { bg = hover, fg = text, bold = true })
+    vim.api.nvim_set_hl(0, "DarkmatterPanelClose", { bg = danger, fg = 0xffffff, bold = true })
+  end
+  colors()
+  vim.api.nvim_create_autocmd("ColorScheme", { group = group, callback = colors })
+  local move = vim.keycode("<MouseMove>")
+  vim.on_key(function(key)
+    if key == move then
+      vim.schedule(M.hover)
+    end
+  end, vim.api.nvim_create_namespace("darkmatter_panel_hover"))
 end
 
 return M

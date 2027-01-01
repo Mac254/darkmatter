@@ -267,6 +267,32 @@ local function show(path)
   end
 end
 
+local loaded_extensions
+
+function M.extensions()
+  local extensions = require("darkmatter.extensions")
+  local installed = extensions.installed()
+  local items = {}
+  for _, item in ipairs(require("darkmatter.catalog").items) do
+    local ok, icon, group = pcall(extensions.icon, item)
+    local color = ok and group and vim.api.nvim_get_hl(0, { name = group, link = false }).fg
+    items[#items + 1] = {
+      id = item.id,
+      name = item.name,
+      category = item.category,
+      about = item.about,
+      installed = installed[item.module] == true,
+      icon = ok and icon or "",
+      color = color and ("#%06x"):format(color) or vim.NIL,
+    }
+  end
+  return { items = items, changed = not vim.deep_equal(loaded_extensions or installed, installed) }
+end
+
+local function send_extensions()
+  send("extensions", M.extensions())
+end
+
 M.actions = {
   open_file = function(args)
     local path = M.inside(vim.fn.getcwd(), args.path)
@@ -354,6 +380,31 @@ M.actions = {
     if type(args.path) == "string" then
       M.forget(args.path)
     end
+  end,
+  split = function(args)
+    local buffer = tonumber(args.id)
+    local commands =
+      { left = "leftabove vsplit", right = "rightbelow vsplit", top = "leftabove split", bottom = "rightbelow split" }
+    if not (buffer and vim.api.nvim_buf_is_valid(buffer) and commands[args.side]) then
+      return
+    end
+    vim.api.nvim_set_current_win(editor_window())
+    vim.cmd(commands[args.side])
+    vim.api.nvim_win_set_buf(0, buffer)
+  end,
+  extensions = function()
+    send_extensions()
+  end,
+  extension = function(args)
+    local item = type(args.id) == "string" and require("darkmatter.catalog").find(args.id)
+    if not item then
+      return
+    end
+    require("darkmatter.extensions").set(item, args.enabled == true)
+    send_extensions()
+  end,
+  apply_extensions = function()
+    require("darkmatter.maintenance").sync()
   end,
   ready = function()
     last_state = nil
@@ -455,6 +506,7 @@ function M.hide_chrome()
   vim.o.showtabline = 0
   vim.o.tabline = ""
   vim.o.laststatus = 0
+  vim.o.statusline = "%#WinSeparator#%{repeat('─', winwidth(0))}"
   vim.o.ruler = false
   vim.o.showmode = false
   vim.o.cmdheight = 1
@@ -468,6 +520,7 @@ function M.setup()
   if not M.enabled() then
     return
   end
+  loaded_extensions = require("darkmatter.extensions").installed()
   M.hide_chrome()
   local group = vim.api.nvim_create_augroup("darkmatter_app_ui", { clear = true })
   vim.api.nvim_create_autocmd({
@@ -483,6 +536,7 @@ function M.setup()
     "LspDetach",
     "WinEnter",
     "WinClosed",
+    "WinResized",
     "TermOpen",
     "TermClose",
   }, { group = group, callback = M.queue })

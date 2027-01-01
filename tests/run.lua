@@ -1601,6 +1601,10 @@ test("the app window runs only the actions it knows", function()
     "forward",
     "moved",
     "removed",
+    "split",
+    "extensions",
+    "extension",
+    "apply_extensions",
     "ready",
   }) do
     equal(type(ui.actions[name]), "function")
@@ -1667,6 +1671,43 @@ test("open tabs close when their file goes to the bin, unless edited", function(
   equal(vim.api.nvim_buf_is_valid(b), true)
   equal(vim.fn.buflisted(root .. "/keep.ts"), 1)
   vim.cmd("silent! %bwipeout!")
+end)
+
+test("the app window reopens the files a project had open", function()
+  local session = require("darkmatter.app_session")
+  local root = project({ ["a.ts"] = "one\ntwo\nthree", ["b.ts"] = "b", ["gone.ts"] = "x" })
+  local outside = project({ ["c.ts"] = "c" })
+  local before = vim.fn.getcwd()
+  vim.cmd.cd(root)
+  local saved = {
+    files = {
+      { path = root .. "/a.ts", cursor = { 3, 2 } },
+      { path = root .. "/b.ts", cursor = { 1, 0 } },
+      { path = root .. "/missing.ts", cursor = { 1, 0 } },
+      { path = outside .. "/c.ts", cursor = { 1, 0 } },
+    },
+    current = root .. "/b.ts",
+  }
+  equal(session.restore(saved), true)
+  equal(vim.api.nvim_buf_get_name(0), root .. "/b.ts")
+  equal(vim.fn.buflisted(root .. "/a.ts"), 1)
+  equal(vim.fn.bufexists(root .. "/missing.ts"), 0)
+  equal(vim.fn.bufexists(outside .. "/c.ts"), 0)
+  local snapshot = session.snapshot(root)
+  equal(snapshot.current, root .. "/b.ts")
+  local cursors = {}
+  for _, file in ipairs(snapshot.files) do
+    cursors[file.path] = file.cursor
+  end
+  equal(cursors[root .. "/a.ts"], { 3, 2 })
+  vim.cmd.edit(root .. "/a.ts")
+  vim.wait(100, function()
+    return vim.api.nvim_win_get_cursor(0)[1] == 3
+  end)
+  equal(vim.api.nvim_win_get_cursor(0), { 3, 2 })
+  equal(session.file_for(root) ~= session.file_for(outside), true)
+  vim.cmd("silent! %bwipeout!")
+  vim.cmd.cd(before)
 end)
 
 test("typing like VS Code is on by default only in the app window", function()

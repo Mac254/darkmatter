@@ -53,7 +53,7 @@ onUnmounted(() => stop?.())
           <span>Claude</span>
         </button>
       </Tip>
-      <Tip label="Run the app beside the code" keys="Space c w">
+      <Tip label="Run the app beside the code">
         <button type="button" class="action" @click="run('View', 'App Preview')">
           <AppIcon name="play" :size="14" />
           <span>Preview</span>

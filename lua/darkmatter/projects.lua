@@ -66,6 +66,9 @@ local function has_session()
 end
 
 local function restore()
+  if vim.g.darkmatter_app == 1 then
+    return require("darkmatter.app_session").restore()
+  end
   if has_session() then
     require("persistence").load()
   else
@@ -99,7 +102,11 @@ local function has_files()
 end
 
 local function switch(path)
-  if has_files() then
+  if vim.g.darkmatter_app == 1 then
+    local session = require("darkmatter.app_session")
+    session.save()
+    session.pause()
+  elseif has_files() then
     vim.cmd("silent! Neotree close")
     require("persistence").save()
   end

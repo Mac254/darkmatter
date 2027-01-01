@@ -6,6 +6,11 @@ Versions are numbered `major.minor.patch`. A new **patch** fixes problems, a new
 
 ### Added
 
+- **The window reopens where you left off**: each project brings back its open files, cursor positions, Claude chat, terminal, sidebar, open folders and panel places, even after a crash
+- **Extensions in the sidebar**: search, install and remove extensions like the file list, with `Ctrl+Shift+X`
+- **Drag to arrange**: drag a tab to an edge to open it beside another file, drag the preview to any side and resize it
+- Panel buttons light up under the pointer, and the previews have a close button
+- [A guide to the Darkmatter window](docs/window.md)
 - The file list colours changed and new files, with a dot on folders that contain changes
 - **Darkmatter Black**: Darkmatter Dark's colours on a near-black background
 - 22 more dark themes, including Dracula, One Dark, Nord, Monokai Pro, Night Owl, Ayu, Everforest, Carbonfox and Cyberdream; the window takes its colours from each

@@ -19,6 +19,11 @@ import TabBar from './shell/TabBar.vue'
 import TitleBar from './shell/TitleBar.vue'
 import Welcome from './shell/Welcome.vue'
 import { reveal } from './shell/files'
+import { keepLayout } from './shell/layout'
+import { readExtensions } from './shell/extensions'
+import ExtensionsPanel from './shell/ExtensionsPanel.vue'
+import DropZones from './shell/DropZones.vue'
+import { startDrag } from './shell/dock'
 import { act, applyTheme, focusEditor, readCommands, readCursor, readState, readTheme, shell } from './shell/state'
 import { enableTrace, trace } from './trace'
 
@@ -26,15 +31,37 @@ const MarkdownPreview = defineAsyncComponent(() => import('./preview/MarkdownPre
 const AppPreview = defineAsyncComponent(() => import('./preview/AppPreview.vue'))
 
 const container = ref<HTMLDivElement>()
-const sidebarWidth = ref(260)
+keepLayout()
+
+const previewAcross = computed(() => shell.previewSide === 'left' || shell.previewSide === 'right')
+const previewStyle = computed(() => (shell.previewSize > 0 ? { flexBasis: `${shell.previewSize}px` } : {}))
+
+const resizePreview = (start: PointerEvent) => {
+  const handle = start.currentTarget
+  const workspace = document.querySelector('.workspace')
+  if (!(handle instanceof HTMLElement) || !(workspace instanceof HTMLElement)) return
+  handle.setPointerCapture(start.pointerId)
+  const move = (event: PointerEvent) => {
+    const area = workspace.getBoundingClientRect()
+    const sizes = { right: area.right - event.clientX, left: event.clientX - area.left, bottom: area.bottom - event.clientY, top: event.clientY - area.top }
+    const limit = (previewAcross.value ? area.width : area.height) * 0.75
+    shell.previewSize = Math.round(Math.min(Math.max(sizes[shell.previewSide], 200), limit))
+  }
+  const stop = () => {
+    handle.removeEventListener('pointermove', move)
+    handle.removeEventListener('pointerup', stop)
+  }
+  handle.addEventListener('pointermove', move)
+  handle.addEventListener('pointerup', stop)
+}
 
 const resizeSidebar = (start: PointerEvent) => {
   const handle = start.currentTarget
   if (!(handle instanceof HTMLElement)) return
   handle.setPointerCapture(start.pointerId)
-  const origin = start.clientX - sidebarWidth.value
+  const origin = start.clientX - shell.width
   const move = (event: PointerEvent) => {
-    sidebarWidth.value = Math.min(Math.max(event.clientX - origin, 180), Math.min(560, window.innerWidth * 0.5))
+    shell.width = Math.min(Math.max(event.clientX - origin, 180), Math.min(560, window.innerWidth * 0.5))
   }
   const stop = () => {
     handle.removeEventListener('pointermove', move)
@@ -115,6 +142,8 @@ const onUi = (payload: unknown) => {
     if (cursor) shell.cursor = cursor
   } else if (kind === 'commands') {
     shell.commands = readCommands(payload)
+  } else if (kind === 'extensions') {
+    readExtensions(payload)
   }
 }
 
@@ -177,9 +206,9 @@ const onKeydown = (event: KeyboardEvent) => {
     shell.palette = true
     return
   }
-  if (event.ctrlKey && event.shiftKey && lower === 'g') {
+  if (event.ctrlKey && event.shiftKey && (lower === 'g' || lower === 'x')) {
     event.preventDefault()
-    shell.view = 'git'
+    shell.view = lower === 'g' ? 'git' : 'extensions'
     shell.sidebar = true
     return
   }
@@ -228,8 +257,17 @@ const onMouseDown = (event: MouseEvent) => {
   sendMouse(event, button, 'press')
 }
 
+let hoverCell = ''
+
 const onMouseMove = (event: MouseEvent) => {
-  if (dragging) sendMouse(event, dragging, 'drag')
+  if (dragging) return sendMouse(event, dragging, 'drag')
+  const current = session.value
+  if (!current) return
+  const { row, col } = current.cellAt(event.clientX, event.clientY)
+  const cell = `${row}:${col}`
+  if (cell === hoverCell) return
+  hoverCell = cell
+  sendMouse(event, 'move', 'hover')
 }
 
 const onMouseUp = (event: MouseEvent) => {
@@ -278,9 +316,10 @@ onMounted(async () => {
     <div class="body">
       <ActivityRail />
       <template v-if="shell.state">
-        <aside v-show="shell.sidebar" class="sidebar" :style="{ width: `${sidebarWidth}px` }">
+        <aside v-show="shell.sidebar" class="sidebar" :style="{ width: `${shell.width}px` }">
           <Explorer v-show="shell.view === 'files'" />
           <GitPanel v-if="shell.view === 'git'" />
+          <ExtensionsPanel v-if="shell.view === 'extensions'" />
         </aside>
         <div
           v-show="shell.sidebar"
@@ -289,14 +328,14 @@ onMounted(async () => {
           aria-orientation="vertical"
           aria-label="Resize the file list"
           @pointerdown.prevent="resizeSidebar"
-          @dblclick="sidebarWidth = 260"
+          @dblclick="shell.width = 260"
         />
       </template>
       <main class="center">
         <TabBar v-if="shell.state && !shell.state.welcome" />
         <PathBar />
         <ReviewBar />
-        <div class="workspace">
+        <div class="workspace" :class="`preview-${shell.previewSide}`">
           <div ref="container" class="stage" @mousedown="onMouseDown" @mousemove="onMouseMove" @wheel="onWheel" @contextmenu.prevent>
             <canvas ref="canvas" />
             <div
@@ -318,20 +357,34 @@ onMounted(async () => {
               key to drawn · median {{ stats.median }} ms · 95% {{ stats.slow }} ms · {{ stats.count }} keys
             </div>
           </div>
-          <MarkdownPreview
-            v-if="preview"
-            class="side"
-            :text="preview.text"
-            :path="preview.path"
-            :line="preview.line"
-            :theme="preview.theme"
-          />
-          <AppPreview v-else-if="app" class="side" :url="app.url" :root="app.root" @failed="(message) => (error = message)" />
+          <div v-if="preview || app" class="side" :class="{ across: previewAcross }" :style="previewStyle">
+            <div
+              class="side-handle"
+              role="separator"
+              :aria-orientation="previewAcross ? 'vertical' : 'horizontal'"
+              aria-label="Resize the preview"
+              @pointerdown.prevent="resizePreview"
+              @dblclick="shell.previewSize = 0"
+            />
+            <div class="side-head" @pointerdown.prevent="startDrag({ kind: 'preview', label: 'Preview' }, $event)">
+              <span aria-hidden="true">⠿</span>Drag to move the preview
+            </div>
+            <MarkdownPreview
+              v-if="preview"
+              class="side-body"
+              :text="preview.text"
+              :path="preview.path"
+              :line="preview.line"
+              :theme="preview.theme"
+            />
+            <AppPreview v-else-if="app" class="side-body" :url="app.url" :root="app.root" @failed="(message) => (error = message)" />
+          </div>
         </div>
       </main>
     </div>
     <StatusBar />
     <CommandPalette />
+    <DropZones />
   </div>
 </template>
 
@@ -381,8 +434,87 @@ onMounted(async () => {
   min-height: 0;
 }
 
+.workspace.preview-left {
+  flex-direction: row-reverse;
+}
+
+.workspace.preview-top {
+  flex-direction: column-reverse;
+}
+
+.workspace.preview-bottom {
+  flex-direction: column;
+}
+
 .side {
-  flex: 0 0 clamp(320px, 42%, 760px);
+  position: relative;
+  display: flex;
+  flex: 0 0 clamp(200px, 40%, 560px);
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.side.across {
+  flex-basis: clamp(320px, 42%, 760px);
+}
+
+.side-body {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.side-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 18px;
+  background: var(--lovince-color-surface-sunken);
+  color: var(--lovince-color-fg-muted);
+  font: 11px system-ui, sans-serif;
+  cursor: grab;
+  user-select: none;
+}
+
+.side-head:hover {
+  color: var(--lovince-color-fg);
+}
+
+.side-handle {
+  position: absolute;
+  z-index: 3;
+  background: transparent;
+}
+
+.side-handle:hover {
+  background: var(--lovince-color-accent);
+}
+
+.preview-right .side-handle {
+  inset: 0 auto 0 -3px;
+  width: 6px;
+  cursor: col-resize;
+}
+
+.preview-left .side-handle {
+  inset: 0 -3px 0 auto;
+  width: 6px;
+  cursor: col-resize;
+}
+
+.preview-bottom .side-handle {
+  inset: -3px 0 auto 0;
+  height: 6px;
+  cursor: row-resize;
+}
+
+.preview-top .side-handle {
+  inset: auto 0 -3px 0;
+  height: 6px;
+  cursor: row-resize;
 }
 
 .stage {
