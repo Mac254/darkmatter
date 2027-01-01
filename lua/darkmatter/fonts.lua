@@ -272,19 +272,41 @@ local function confirm_family(family)
   )
 end
 
+function M.choices(families)
+  local installed, present, downloads = {}, {}, {}
+  for _, family in ipairs(families) do
+    present[family:lower():gsub("[%s%-]", "")] = true
+    if not family:find("Blank") then
+      installed[#installed + 1] = { family = family, icons = M.has_icons(family) }
+    end
+  end
+  for _, download in ipairs(M.downloads) do
+    local key = download.id:lower():gsub("[%s%-]", "") .. "nerdfont"
+    if not present[key] and not vim.uv.fs_stat(M.folder() .. "/" .. download.id) then
+      downloads[#downloads + 1] = download
+    end
+  end
+  return installed, downloads
+end
+
+function M.find_download(id)
+  for _, download in ipairs(M.downloads) do
+    if download.id == id then
+      return download
+    end
+  end
+end
+
 function M.pick()
   local current = M.settings()
   M.installed(function(families)
-    local items, present = {}, {}
-    for _, family in ipairs(families) do
-      present[family:lower():gsub("[%s%-]", "")] = true
-      items[#items + 1] = { text = family, family = family }
+    local installed, downloads = M.choices(families)
+    local items = {}
+    for _, choice in ipairs(installed) do
+      items[#items + 1] = { text = choice.family, family = choice.family }
     end
-    for _, download in ipairs(M.downloads) do
-      local key = download.id:lower():gsub("[%s%-]", "") .. "nerdfont"
-      if not present[key] and not vim.uv.fs_stat(M.folder() .. "/" .. download.id) then
-        items[#items + 1] = { text = download.label .. " " .. (download.about or ""), download = download }
-      end
+    for _, download in ipairs(downloads) do
+      items[#items + 1] = { text = download.label .. " " .. (download.about or ""), download = download }
     end
     local chosen
     Snacks.picker.pick({

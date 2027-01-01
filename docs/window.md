@@ -103,7 +103,8 @@ The map icon on the side rail, the toolbar button, or `Alt` `M` shows how the fi
 
 - **Preview** in the title bar runs your app beside the code. Darkmatter starts the project's `dev` script, or `start`, `serve` or `preview`, and opens the app when it prints its address. ↻ reloads it. Alt+click on the page opens the code behind it.
 - For a Markdown file, search the palette for **Markdown Preview** to see the formatted page beside it.
-- Close either preview with the × in its corner, or the same command again. Closing the app preview stops its script.
+- For an HTML file, **Preview** (or **Live HTML Preview** in the palette) shows the page beside the code and updates it as you type, before you save. A stylesheet change applies without reloading, and opening another HTML file moves the preview to it. If the project has a `dev` script, **Preview** runs that instead.
+- Close any preview with the × in its corner, or the same command again. Closing the app preview stops its script.
 
 ## Where you left off
 
@@ -123,7 +124,7 @@ If the window closed without saving, your unsaved text comes back when the file 
 
 ## Look
 
-The palette icon on the side rail opens the theme list. Each theme shows as you move through the list. Press `Enter` to keep one, or `Esc` to go back to the one you had. There are 41 themes, including Darkmatter Black, a near-black version of Darkmatter Dark. The whole window follows the theme.
+The palette icon on the side rail opens the **Look** gallery. **Themes** draws every theme as a small editor in its own colours: search by name, show only dark or light ones, and click one to use it. There are 41 themes, including Darkmatter Black, a near-black version of Darkmatter Dark, and the whole window follows the theme. **Fonts** shows each installed coding font with a line of code, or your own sample text, in its letters. Click one to use it, change the size with − and +, or download a free coding font with one click.
 
 ## Help
 

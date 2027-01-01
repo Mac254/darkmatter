@@ -1797,6 +1797,28 @@ test("the live html preview serves only project files and adds live reload", fun
   equal(html.is_html("a/b.vue"), false)
 end)
 
+test("the gallery reads a palette and lists fonts to choose", function()
+  local palette = require("darkmatter.gallery").palette()
+  for _, name in ipairs({ "page", "panel", "ink", "quiet", "line", "accent", "string", "keyword", "number", "type" }) do
+    assert(type(palette[name]) == "string" and palette[name]:match("^#%x%x%x%x%x%x$"), name .. " is a colour")
+  end
+  equal(type(palette.dark), "boolean")
+  local fonts = require("darkmatter.fonts")
+  local installed, downloads = fonts.choices({ "JetBrainsMono Nerd Font", "Adobe Blank", "Fira Code" })
+  equal(installed, {
+    { family = "JetBrainsMono Nerd Font", icons = true },
+    { family = "Fira Code", icons = false },
+  })
+  equal(
+    vim.iter(downloads):any(function(download)
+      return download.id == "JetBrainsMono"
+    end),
+    false
+  )
+  equal(fonts.find_download("FiraCode").label, "Fira Code")
+  equal(fonts.find_download("Nothing"), nil)
+end)
+
 io.stdout:write(("\n%d passed, %d failed\n"):format(results.passed, #results.failed))
 for _, failure in ipairs(results.failed) do
   io.stdout:write("FAIL " .. failure .. "\n")
