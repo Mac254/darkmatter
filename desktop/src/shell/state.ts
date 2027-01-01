@@ -124,16 +124,19 @@ export const readCursor = (value: unknown): Cursor | null =>
     ? { line: value.line, column: value.column }
     : null
 
+export type View = 'files' | 'git' | 'extensions'
+
 export const shell = reactive({
   state: null as ShellState | null,
   cursor: { line: 1, column: 1 } as Cursor,
   commands: [] as readonly Command[],
   sidebar: true,
-  view: 'files' as 'files' | 'git',
+  width: 260,
+  view: 'files' as View,
   palette: false,
 })
 
-export type Action = 'open_file' | 'open_project' | 'switch' | 'close' | 'new_file' | 'save' | 'command' | 'claude' | 'review' | 'moved' | 'removed' | 'show_changes' | 'back' | 'forward' | 'ready'
+export type Action = 'open_file' | 'open_project' | 'switch' | 'close' | 'new_file' | 'save' | 'command' | 'claude' | 'review' | 'moved' | 'removed' | 'show_changes' | 'back' | 'forward' | 'extensions' | 'extension' | 'apply_extensions' | 'ready'
 
 export const act = (name: Action, args: Readonly<Record<string, unknown>> = {}) =>
   invoke('ui_action', { name, args }).catch((reason: unknown) => {

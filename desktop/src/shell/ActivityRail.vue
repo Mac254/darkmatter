@@ -5,6 +5,7 @@ import type { IconName } from '@lovince/icons'
 import type { OwnIcon } from './AppIcon.vue'
 import { onMounted, onUnmounted, watch } from 'vue'
 import { git, refreshGit } from './git'
+import type { View } from './state'
 import { claude, run, shell } from './state'
 
 interface Item {
@@ -39,7 +40,7 @@ onUnmounted(() => {
   clearInterval(poll)
 })
 
-const show = (view: 'files' | 'git') => {
+const show = (view: View) => {
   if (shell.sidebar && shell.view === view) {
     shell.sidebar = false
     return
@@ -61,7 +62,7 @@ const top: readonly Item[] = [
     badge: () => git.status?.changes.length ?? 0,
   },
   { label: 'Problems', icon: 'warning', action: () => void run('View', 'Problems') },
-  { label: 'Extensions', icon: 'extensions', action: () => void run('View', 'Extensions') },
+  { label: 'Extensions', keys: 'Ctrl Shift X', icon: 'extensions', action: () => show('extensions'), active: () => shell.sidebar && shell.view === 'extensions' },
 ]
 
 const bottom: readonly Item[] = [

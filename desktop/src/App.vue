@@ -19,6 +19,9 @@ import TabBar from './shell/TabBar.vue'
 import TitleBar from './shell/TitleBar.vue'
 import Welcome from './shell/Welcome.vue'
 import { reveal } from './shell/files'
+import { keepLayout } from './shell/layout'
+import { readExtensions } from './shell/extensions'
+import ExtensionsPanel from './shell/ExtensionsPanel.vue'
 import { act, applyTheme, focusEditor, readCommands, readCursor, readState, readTheme, shell } from './shell/state'
 import { enableTrace, trace } from './trace'
 
@@ -26,15 +29,15 @@ const MarkdownPreview = defineAsyncComponent(() => import('./preview/MarkdownPre
 const AppPreview = defineAsyncComponent(() => import('./preview/AppPreview.vue'))
 
 const container = ref<HTMLDivElement>()
-const sidebarWidth = ref(260)
+keepLayout()
 
 const resizeSidebar = (start: PointerEvent) => {
   const handle = start.currentTarget
   if (!(handle instanceof HTMLElement)) return
   handle.setPointerCapture(start.pointerId)
-  const origin = start.clientX - sidebarWidth.value
+  const origin = start.clientX - shell.width
   const move = (event: PointerEvent) => {
-    sidebarWidth.value = Math.min(Math.max(event.clientX - origin, 180), Math.min(560, window.innerWidth * 0.5))
+    shell.width = Math.min(Math.max(event.clientX - origin, 180), Math.min(560, window.innerWidth * 0.5))
   }
   const stop = () => {
     handle.removeEventListener('pointermove', move)
@@ -115,6 +118,8 @@ const onUi = (payload: unknown) => {
     if (cursor) shell.cursor = cursor
   } else if (kind === 'commands') {
     shell.commands = readCommands(payload)
+  } else if (kind === 'extensions') {
+    readExtensions(payload)
   }
 }
 
@@ -177,9 +182,9 @@ const onKeydown = (event: KeyboardEvent) => {
     shell.palette = true
     return
   }
-  if (event.ctrlKey && event.shiftKey && lower === 'g') {
+  if (event.ctrlKey && event.shiftKey && (lower === 'g' || lower === 'x')) {
     event.preventDefault()
-    shell.view = 'git'
+    shell.view = lower === 'g' ? 'git' : 'extensions'
     shell.sidebar = true
     return
   }
@@ -278,9 +283,10 @@ onMounted(async () => {
     <div class="body">
       <ActivityRail />
       <template v-if="shell.state">
-        <aside v-show="shell.sidebar" class="sidebar" :style="{ width: `${sidebarWidth}px` }">
+        <aside v-show="shell.sidebar" class="sidebar" :style="{ width: `${shell.width}px` }">
           <Explorer v-show="shell.view === 'files'" />
           <GitPanel v-if="shell.view === 'git'" />
+          <ExtensionsPanel v-if="shell.view === 'extensions'" />
         </aside>
         <div
           v-show="shell.sidebar"
@@ -289,7 +295,7 @@ onMounted(async () => {
           aria-orientation="vertical"
           aria-label="Resize the file list"
           @pointerdown.prevent="resizeSidebar"
-          @dblclick="sidebarWidth = 260"
+          @dblclick="shell.width = 260"
         />
       </template>
       <main class="center">
