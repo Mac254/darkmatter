@@ -64,6 +64,7 @@ Press `Space` and wait to see everything else.
 
 - [Install and update](docs/install.md)
 - [Using Darkmatter](docs/guide.md)
+- [The Darkmatter window](docs/window.md)
 - [Every menu action](docs/menus.md)
 - [Keyboard shortcuts](docs/shortcuts.md)
 - [Extensions](docs/extensions.md)

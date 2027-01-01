@@ -189,43 +189,7 @@ Changed words are marked inside each line. `Space` `g` `Shift+V` closes the comp
 
 ## The Darkmatter window
 
-`darkmatter --desktop` opens Darkmatter as an app. It has a title bar with a search box, a side rail, a file list, tabs, a status bar and a welcome screen with your recent projects. Typing works like any other editor: **Type like VS Code** is on by default here, so there are no modes. To turn it off, choose **Type Like VS Code** in the command palette.
-
-| Key | Action |
-| --- | --- |
-| `Ctrl` `Shift` `P` or `F1` | Search every command |
-| `Ctrl` `B` | Show or hide the file list |
-| `Alt` `C` | Open or close Claude |
-
-| `Ctrl` `Shift` `G` | Show Source Control |
-| `Ctrl` `Shift` `E` | Show the open file in the file list |
-| `Alt` `←` / `Alt` `→` | Go back or forward |
-
-### Files and folders
-
-The file list hides what `.gitignore` hides. Click a file to open it, or double-click to start typing in it. Click a folder to open it.
-
-- **New:** the buttons above the list, or right-click › **New File** or **New Folder**. A name box opens inside the selected folder. Type a path such as `components/cart/Cart.vue` to create the folders too.
-- **Rename:** `F2`, or right-click › **Rename**. Open tabs follow the new name.
-- **Delete:** `Delete`, or right-click › **Move to Bin**. Darkmatter asks first, and you can restore it from the bin.
-- **Copy Path** and **Copy Relative Path** are on the right-click menu.
-
-The bar above the file shows where it is, such as `storefront › src › components › Cart.vue`. Click any part to show it in the file list. ‹ and › go back and forward. A dot on a tab means unsaved changes. A red name means errors. Middle-click a tab to close it.
-
-### Source Control
-
-The file list colours what changed since the last commit: orange with **M** for a changed file, green with **U** or **A** for a new one, red for a conflict. A folder with changes inside gets a dot in the same colour. The colours update on their own, including edits Claude makes.
-
-The branch icon on the side rail shows how many files changed. It opens Source Control:
-
-- **Changes** lists what changed since the last commit, and **Staged** lists what the next commit will include. Hover a file and press **+** to stage it or **−** to unstage it, or use the buttons on each heading for all files.
-- Click a file to compare it with the last commit.
-- Write a message and press **Commit**, or `Ctrl` `Enter`. With nothing staged, **Commit All** includes every change.
-- **Pull** and **Push** are at the top. The counts beside the branch show commits waiting each way.
-
-When Claude suggests a change, a bar above the file names it with **Accept** and **Reject** buttons. The dot beside **Claude** in the status bar turns green once Claude can see your editor.
-
-If Darkmatter closed without saving, the window recovers your unsaved text when you open the file again. If the file is open in another window, it opens read-only instead.
+`darkmatter --desktop` opens Darkmatter as a desktop app, with a file list, Source Control, Extensions, tabs you can drag and panels that remember where you put them. See [the Darkmatter window](window.md) for the full guide.
 
 ## Read Markdown
 
@@ -283,7 +247,7 @@ three.js has no types of its own. When a file imports it, Darkmatter offers to a
 
 ## Arrange the window
 
-Drag the line between two sections to resize them. Drag a panel by its header to move it to another side. **View › Reset Layout** undoes both.
+Drag the line between two sections to resize them. Drag a panel by its header to move it to another side. **View › Reset Layout** undoes both. In the Darkmatter window you can also drag tabs and the preview; see [arrange panels](window.md#arrange-panels).
 
 ## Find bugs by running step by step
 
