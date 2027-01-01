@@ -13,10 +13,69 @@ const props = defineProps<{
   readonly path: string
   readonly line: number
   readonly theme: PreviewTheme
+  readonly guide?: boolean
 }>()
 
 const page = ref<HTMLElement>()
 const article = ref<HTMLElement>()
+
+interface Entry {
+  readonly id: string
+  readonly text: string
+  readonly level: number
+  readonly body: string
+}
+
+const outline = ref<readonly Entry[]>([])
+const query = ref('')
+const current = ref('')
+const contents = ref(false)
+
+const shown = computed(() => {
+  const words = query.value.trim().toLowerCase()
+  if (!words) return outline.value
+  return outline.value.filter((entry) => entry.text.toLowerCase().includes(words) || entry.body.includes(words))
+})
+
+const readOutline = () => {
+  const root = article.value
+  if (!props.guide || !root) return void (outline.value = [])
+  const entries: Entry[] = []
+  let open: { id: string; text: string; level: number; body: string[] } | undefined
+  const close = () => {
+    if (open) entries.push({ id: open.id, text: open.text, level: open.level, body: open.body.join(' ').toLowerCase() })
+  }
+  for (const element of root.children) {
+    const level = element.tagName === 'H2' ? 2 : element.tagName === 'H3' ? 3 : 0
+    if (level && element.id) {
+      close()
+      open = { id: element.id, text: element.textContent?.trim() ?? '', level, body: [] }
+    } else if (open) {
+      open.body.push(element.textContent ?? '')
+    }
+  }
+  close()
+  outline.value = entries
+}
+
+const onScroll = () => {
+  const scroller = page.value
+  if (!scroller || !outline.value.length) return
+  let id = outline.value[0]?.id ?? ''
+  for (const entry of outline.value) {
+    const heading = article.value?.querySelector<HTMLElement>(`[id="${CSS.escape(entry.id)}"]`)
+    if (!heading || heading.offsetTop - scroller.scrollTop > 48) break
+    id = entry.id
+  }
+  current.value = id
+}
+
+const jump = (id: string) => {
+  const heading = article.value?.querySelector<HTMLElement>(`[id="${CSS.escape(id)}"]`)
+  heading?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' })
+  current.value = id
+  contents.value = false
+}
 
 const html = computed(() => renderMarkdown(props.text))
 const name = computed(() => props.path.split(/[\\/]/).pop() || 'Untitled')
@@ -53,7 +112,9 @@ const follow = () => {
 const refresh = async () => {
   await nextTick()
   if (article.value) await renderDiagrams(article.value, props.theme.dark)
+  readOutline()
   follow()
+  onScroll()
 }
 
 watch([html, () => props.theme.dark], refresh, { immediate: true })
@@ -74,13 +135,52 @@ const onClick = (event: MouseEvent) => {
 </script>
 
 <template>
-  <aside class="flex min-w-0 cursor-auto select-text flex-col border-l border-(--preview-line) bg-(--preview-page) text-(--preview-ink)" :style="style" aria-label="Markdown preview">
+  <aside class="@container flex min-w-0 cursor-auto select-text flex-col border-l border-(--preview-line) bg-(--preview-page) text-(--preview-ink)" :style="style" aria-label="Markdown preview">
     <header class="flex items-center justify-between gap-3 border-b border-(--preview-line) px-4 py-2 font-sans text-xs/[1.4] font-medium">
-      <span class="truncate" :title="path">{{ name }}</span>
+      <LvButton
+        v-if="guide"
+        class="-ml-2 flex-none cursor-pointer rounded-md px-2 py-0.5 hover:bg-current/14 @2xl:hidden"
+        :aria-expanded="contents"
+        @click="contents = !contents"
+        >Contents</LvButton
+      >
+      <span class="flex-1 truncate" :title="path">{{ name }}</span>
       <LvButton class="grid size-6 flex-none cursor-pointer place-items-center rounded-md text-[15px]/none hover:bg-current/14" title="Close the preview" aria-label="Close the preview" @click="run('View', 'Markdown Preview')">×</LvButton>
     </header>
-    <div ref="page" class="flex-1 overflow-y-auto overscroll-contain">
-      <article ref="article" class="markdown mx-auto max-w-[72ch] px-7 pt-6 pb-24 font-sans text-[15px]/[1.65] wrap-anywhere" v-html="html" @click="onClick" />
+    <div class="flex min-h-0 flex-1">
+      <nav
+        v-if="guide && outline.length"
+        class="w-60 flex-none flex-col border-r border-(--preview-line) font-sans text-[13px]"
+        :class="contents ? 'flex' : 'hidden @2xl:flex'"
+        aria-label="Guide contents"
+      >
+        <div class="p-3">
+          <input
+            v-model="query"
+            type="search"
+            class="h-8 w-full rounded-md border border-(--preview-line) bg-transparent px-2.5 outline-none focus:border-(--preview-accent)"
+            placeholder="Search the guide"
+            aria-label="Search the guide"
+            data-ui-keys
+          />
+        </div>
+        <ol class="flex-1 overflow-y-auto px-2 pb-4">
+          <li v-for="entry in shown" :key="entry.id">
+            <LvButton
+              class="block w-full cursor-pointer rounded-md py-1 pr-2 text-left hover:bg-current/10"
+              :class="[entry.level === 3 ? 'pl-5 leading-snug text-(--preview-quiet)' : 'truncate pl-2 font-medium', { 'bg-current/10 text-(--preview-accent)': current === entry.id }]"
+              :title="entry.text"
+              :aria-current="current === entry.id ? 'location' : undefined"
+              @click="jump(entry.id)"
+              >{{ entry.text }}</LvButton
+            >
+          </li>
+          <li v-if="shown.length === 0" class="px-2 py-1 text-(--preview-quiet)">Nothing matches “{{ query }}”.</li>
+        </ol>
+      </nav>
+      <div ref="page" class="min-w-0 flex-1 overflow-y-auto overscroll-contain" @scroll.passive="onScroll">
+        <article ref="article" class="markdown mx-auto max-w-[72ch] px-7 pt-6 pb-24 font-sans text-[15px]/[1.65] wrap-anywhere" v-html="html" @click="onClick" />
+      </div>
     </div>
   </aside>
 </template>

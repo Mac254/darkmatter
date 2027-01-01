@@ -386,7 +386,7 @@ const handlePlace: Readonly<Record<string, string>> = {
               key to drawn · median {{ stats.median }} ms · 95% {{ stats.slow }} ms · {{ stats.count }} keys
             </div>
           </div>
-          <div v-if="preview || app" class="relative flex min-h-0 min-w-0 flex-col" :class="previewAcross ? 'basis-[clamp(320px,42%,760px)] grow-0 shrink-0' : 'basis-[clamp(200px,40%,560px)] grow-0 shrink-0'" :style="previewStyle">
+          <div v-if="preview || app" class="relative flex min-h-0 min-w-0 flex-col" :class="previewAcross ? (preview?.buffer === 0 ? 'basis-[clamp(480px,60%,1100px)] grow-0 shrink-0' : 'basis-[clamp(320px,42%,760px)] grow-0 shrink-0') : 'basis-[clamp(200px,40%,560px)] grow-0 shrink-0'" :style="previewStyle">
             <div
               class="absolute z-3 hover:bg-primary" :class="handlePlace[shell.previewSide]"
               role="separator"
@@ -405,6 +405,7 @@ const handlePlace: Readonly<Record<string, string>> = {
               :path="preview.path"
               :line="preview.line"
               :theme="preview.theme"
+              :guide="preview.buffer === 0"
             />
             <AppPreview
               v-else-if="app"
