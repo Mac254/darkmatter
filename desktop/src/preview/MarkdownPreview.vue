@@ -156,6 +156,7 @@ const onClick = (event: MouseEvent) => {
 .markdown :is(th, td) {
   padding: 6px 12px;
   border: 1px solid var(--preview-line);
+  overflow-wrap: break-word;
 }
 
 .markdown th {

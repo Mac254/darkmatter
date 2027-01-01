@@ -37,7 +37,7 @@ const container = ref<HTMLDivElement>()
 keepLayout()
 
 const previewAcross = computed(() => shell.previewSide === 'left' || shell.previewSide === 'right')
-const previewStyle = computed(() => (shell.previewSize > 0 ? { flexBasis: `${shell.previewSize}px` } : {}))
+const previewStyle = computed(() => (shell.previewSize > 0 ? { flexBasis: `min(${shell.previewSize}px, 75%)` } : {}))
 
 const resizePreview = (start: PointerEvent) => {
   const handle = start.currentTarget

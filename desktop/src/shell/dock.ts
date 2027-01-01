@@ -39,6 +39,7 @@ const finish = (moving: Moving, side: Side) => {
     case 'tab':
       return void act('split', { id: moving.id, side })
     case 'preview':
+      if ((shell.previewSide === 'left' || shell.previewSide === 'right') !== (side === 'left' || side === 'right')) shell.previewSize = 0
       shell.previewSide = side
       return
   }
