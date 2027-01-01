@@ -125,7 +125,11 @@ The palette icon on the side rail opens the theme list. Each theme shows as you 
 
 ## Help
 
-**Help** at the bottom of the side rail has the tour, this guide, the keyboard shortcuts and all the guides. The guides open as formatted pages beside the code. A guide has its contents down the left, with a search box that finds words in the headings and the text under them; in a narrow panel, **Contents** shows them. **Questions** at the end of this guide has quick answers. **Take the Tour** and **Window Guide** are also in the Help menu and the palette.
+**Help** at the bottom of the side rail has the tour, this guide, the keyboard shortcuts and **Documentation**. **Window Guide** and **Documentation** are also in the Help menu and the palette.
+
+Documentation opens every Darkmatter guide as formatted pages beside the code. The guides are listed down the left in three groups: getting started, using Darkmatter and how it works. The guide you are reading shows its sections under its name, with the one you are in marked. The search box looks through every guide, headings and text, and lists each match under its guide. Links between guides open in place, and ‹ and › go back and forward. In a narrow panel, **Contents** shows the list.
+
+**Questions** at the end of this guide has quick answers. **Take the Tour** is also in the Help menu and the palette.
 
 ## Keys
 

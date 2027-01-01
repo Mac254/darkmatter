@@ -78,7 +78,7 @@ const help = [
   { label: 'Take the tour', action: startTour },
   { label: 'Window guide', action: () => void act('open_guide', { name: 'window' }) },
   { label: 'Keyboard shortcuts', action: () => void act('open_guide', { name: 'shortcuts' }) },
-  { label: 'All guides', action: () => void act('open_guide', { name: 'guide' }) },
+  { label: 'Documentation', action: () => void act('open_guide', { name: 'guide' }) },
 ] as const
 
 const bottom: readonly Item[] = [

@@ -12,8 +12,28 @@ export interface PreviewTheme {
   readonly motion: 'full' | 'subtle' | 'off'
 }
 
+export interface Guide {
+  readonly name: string
+  readonly title: string
+  readonly group: string
+  readonly text: string
+}
+
+export interface Library {
+  readonly current: string
+  readonly guides: readonly Guide[]
+}
+
 export type PreviewMessage =
-  | { readonly kind: 'markdown'; readonly buffer: number; readonly path: string; readonly text: string; readonly line: number; readonly theme: PreviewTheme }
+  | {
+      readonly kind: 'markdown'
+      readonly buffer: number
+      readonly path: string
+      readonly text: string
+      readonly line: number
+      readonly theme: PreviewTheme
+      readonly library?: Library
+    }
   | { readonly kind: 'scroll'; readonly buffer: number; readonly line: number }
   | { readonly kind: 'close' }
 
@@ -42,6 +62,15 @@ const readTheme = (value: unknown): PreviewTheme | null => {
   return value as unknown as PreviewTheme
 }
 
+const isGuide = (value: unknown): value is Guide =>
+  isFields(value) && ['name', 'title', 'group', 'text'].every((key) => typeof value[key] === 'string')
+
+const readLibrary = (value: unknown): Library | undefined => {
+  if (!isFields(value) || typeof value.current !== 'string' || !Array.isArray(value.guides)) return undefined
+  const guides = value.guides.filter(isGuide)
+  return guides.length ? { current: value.current, guides } : undefined
+}
+
 export const readPreviewMessage = (payload: unknown): PreviewMessage | null => {
   if (!isFields(payload)) return null
   switch (payload.kind) {
@@ -53,7 +82,8 @@ export const readPreviewMessage = (payload: unknown): PreviewMessage | null => {
       const theme = readTheme(payload.theme)
       if (!theme || !isCount(payload.buffer) || !isCount(payload.line)) return null
       if (typeof payload.text !== 'string' || typeof payload.path !== 'string') return null
-      return { kind: 'markdown', buffer: payload.buffer, path: payload.path, text: payload.text, line: payload.line, theme }
+      const library = readLibrary(payload.library)
+      return { kind: 'markdown', buffer: payload.buffer, path: payload.path, text: payload.text, line: payload.line, theme, ...(library ? { library } : {}) }
     }
     default:
       return null

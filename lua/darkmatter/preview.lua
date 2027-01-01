@@ -145,17 +145,19 @@ function M.is_document()
   return document
 end
 
-function M.document(path)
+function M.document(path, library)
   local file = io.open(path, "r")
   if not file or not M.available() then
     return false
   end
   local text = file:read("*a")
   file:close()
-  M.close()
+  if not document then
+    M.close()
+  end
   require("darkmatter.app_preview").close()
   document = true
-  send({ kind = "markdown", buffer = 0, path = path, text = text, line = 1, theme = M.theme() })
+  send({ kind = "markdown", buffer = 0, path = path, text = text, line = 1, theme = M.theme(), library = library })
   return true
 end
 

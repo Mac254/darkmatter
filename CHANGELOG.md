@@ -43,6 +43,10 @@ Versions are numbered `major.minor.patch`. A new **patch** fixes problems, a new
 
 ### Fixed
 
+- Reload in the window reopens it in the same project instead of closing it
+- The tour's Next button stays inside the tour box
+- A preview can no longer grow past the window and cover the title bar and editor, and tables in guides keep their first column readable
+- The Code Map panel closes when the map stops, instead of staying on screen
 - ESLint no longer shows an error again and again in projects whose ESLint setup reads other config files, such as `.oxlintrc.json`
 - Reopening a project can no longer wipe its saved files if something fails on the way; each reopen is noted in `sessions/restore.log`
 - The Code Map says so when its window does not open
@@ -81,4 +85,5 @@ Versions are numbered `major.minor.patch`. A new **patch** fixes problems, a new
 
 - The first version: extensions, themes, language tools, Claude, installer and checks
 
+- Documentation, in Help and the palette, opens every Darkmatter guide in the window, with a sidebar of guides and sections, search across all of them, links between guides and back and forward.
 - The window guide has a contents sidebar with search, and a Questions section with quick answers.
