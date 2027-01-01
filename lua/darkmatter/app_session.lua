@@ -5,6 +5,8 @@ local M = {}
 local ready = false
 local timer
 local pending = {}
+local kept = 0
+local closed = false
 
 function M.file_for(root)
   return ("%s/sessions/%s.json"):format(vim.fn.stdpath("data"), vim.fn.sha256(root):sub(1, 16))
@@ -69,12 +71,24 @@ function M.snapshot(root)
   }
 end
 
+function M.log(text)
+  local file = io.open(vim.fn.stdpath("data") .. "/sessions/restore.log", "a")
+  if file then
+    file:write(os.date("%Y-%m-%d %H:%M:%S "), text, "\n")
+    file:close()
+  end
+end
+
 function M.save()
   if not ready or vim.g.darkmatter_app ~= 1 then
     return
   end
   local root = vim.fn.getcwd()
-  pcall(state.write, M.file_for(root), M.snapshot(root))
+  local snapshot = M.snapshot(root)
+  if #snapshot.files == 0 and kept > 0 and not closed then
+    return
+  end
+  pcall(state.write, M.file_for(root), snapshot)
 end
 
 function M.queue()
@@ -121,12 +135,16 @@ end
 function M.restore(saved)
   local root = vim.fn.getcwd()
   saved = saved or state.read(M.file_for(root))
+  kept = #(saved.files or {})
+  closed = false
   local window = editor_window()
   local shown
+  local opened = 0
   for _, file in ipairs(saved.files or {}) do
     if type(file.path) == "string" and inside(root, file.path) and vim.fn.filereadable(file.path) == 1 then
       local buffer = vim.fn.bufadd(file.path)
       vim.bo[buffer].buflisted = true
+      opened = opened + 1
       if type(file.cursor) == "table" then
         remember_cursor(buffer, file.path, file.cursor)
       end
@@ -135,17 +153,41 @@ function M.restore(saved)
       end
     end
   end
+  local problems = {}
+  local function step(name, action)
+    local ok, message = pcall(action)
+    if not ok then
+      problems[#problems + 1] = name .. ": " .. tostring(message)
+    end
+  end
   if shown then
-    vim.api.nvim_win_call(window, function()
-      vim.cmd.edit(vim.fn.fnameescape(shown))
+    step("file", function()
+      vim.api.nvim_win_call(window, function()
+        vim.cmd.edit(vim.fn.fnameescape(shown))
+      end)
     end)
   end
   if saved.terminal then
-    Snacks.terminal.toggle(nil, { win = { position = "bottom", height = 0.3 } })
+    step("terminal", function()
+      Snacks.terminal.toggle(nil, { win = { position = "bottom", height = 0.3 } })
+    end)
   end
   if type(saved.claude) == "table" then
-    vim.api.nvim_set_current_win(window)
-    open_claude(saved.claude)
+    step("claude", function()
+      vim.api.nvim_set_current_win(window)
+      open_claude(saved.claude)
+    end)
+  end
+  M.log(
+    ("%s: %d saved, %d reopened%s"):format(
+      root,
+      kept,
+      opened,
+      #problems > 0 and ("; " .. table.concat(problems, "; ")) or ""
+    )
+  )
+  if #problems > 0 then
+    vim.notify("Some of your last session could not reopen:\n" .. table.concat(problems, "\n"), vim.log.levels.WARN)
   end
   vim.defer_fn(function()
     if vim.api.nvim_win_is_valid(window) then
@@ -170,6 +212,14 @@ function M.setup()
     }
   )
   vim.api.nvim_create_autocmd("VimLeavePre", { group = group, callback = M.save })
+  vim.api.nvim_create_autocmd("BufDelete", {
+    group = group,
+    callback = function(event)
+      if ready and vim.bo[event.buf].buflisted and vim.bo[event.buf].buftype == "" then
+        closed = true
+      end
+    end,
+  })
   local function start()
     if vim.g.darkmatter_app == 1 and vim.fn.argc() == 0 then
       vim.schedule(function()
