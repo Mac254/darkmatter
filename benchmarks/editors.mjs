@@ -40,12 +40,19 @@ const memory = (items) =>
     }
   }, 0)
 
+const send = (items, name) => items.forEach((item) => { try { process.kill(item.pid, name) } catch { return } })
+
+const settle = async (pid, ms) => {
+  for (let spent = 0; spent < ms && family(pid).length; spent += 100) await wait(100)
+  return family(pid)
+}
+
 const stop = async (pid) => {
-  const all = family(pid)
-  const signal = (name) => all.forEach((item) => { try { process.kill(item.pid, name) } catch { return } })
-  signal('SIGTERM')
-  for (let count = 0; count < 30 && family(pid).length; count += 1) await wait(100)
-  signal('SIGKILL')
+  send([{ pid }], 'SIGTERM')
+  const left = await settle(pid, 15000)
+  if (left.length === 0) return
+  send(left, 'SIGTERM')
+  send(await settle(pid, 3000), 'SIGKILL')
   await wait(500)
 }
 
